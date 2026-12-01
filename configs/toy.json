@@ -1,0 +1,1 @@
+{"alpha":8.0,"core_end":6,"core_start":2,"heldout_prompts":8,"hidden_weight":1.0,"kl_weight":1.0,"lr":0.03,"model":"tiny","n_particles":128,"n_prompts":16,"particle_dim":4,"rank":8,"seed":17361,"seq_len":24,"steps":24,"strengths":[0.0,0.25,0.5,0.75,1.0],"student_passes":1,"teacher_passes":3,"temperature":1.0}

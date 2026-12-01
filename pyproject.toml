@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deloop-inkling-particle-slider"
+version = "0.1.0"
+description = "Deloop: pull a recurrent-depth (looped) model's T=3 behaviour back to a single T=1 pass with a particle slider"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "torch>=2.2",
+  "transformers>=4.46",
+  "safetensors>=0.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+deloop-harvest = "deloop_inkling.harvest:main"
+deloop-train = "deloop_inkling.train:main"
+deloop-eval = "deloop_inkling.eval:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

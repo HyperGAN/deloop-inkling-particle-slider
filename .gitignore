@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.venv/
+.venv-dryrun/
+.pytest_cache/
+runs/
+*.pt
+!docs/**/*.pt
+build/
+dist/
