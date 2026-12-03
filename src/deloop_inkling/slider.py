@@ -15,10 +15,8 @@ Two house invariants are load-bearing and covered by tests:
   (no arithmetic on the hidden state), so T=1 + slider @ 0 is bit-exact
   against the plain stock model.
 
-The production training path binds Particle Sliders Core 0.15.2 and the
-ParticleGAN game at run time (see README's version pin); this module is the
-plain-PyTorch binding used by the CPU contract tests and the toy pipeline,
-exactly the split the Hy4 harness uses for its ``head.py``.
+The CPU tests and toy pipeline use this plain-PyTorch binding. The README
+records the target runtime for the planned native ParticleGAN game.
 """
 from __future__ import annotations
 

@@ -89,5 +89,6 @@ with the command above).
 - No real weights wired or trained. Inkling-2-Mini is a declared target
   (`configs/inkling-2-mini.json`); the run plan is in the README and the
   go is Mikkel's.
-- The ParticleGAN game binding (Core 0.15.2) is the production path;
-  the toy path trains the same slider geometry by direct distillation.
+- The production ParticleGAN game binding is planned. The toy path trains
+  the same slider geometry by direct distillation. See the README for the
+  current target runtime.

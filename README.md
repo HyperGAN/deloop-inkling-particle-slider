@@ -116,20 +116,15 @@ Inkling slider uses). It is **declared, not wired**:
   layers or dispatch by layer identity; (b) KV-cache semantics across
   recurrent passes must be decided explicitly (the toy runs cache-free).
 
-## Version pin
+## Runtime
 
-The production training path binds **Particle Sliders Core 0.15.2** with
-**ParticleGAN 0.11.1** — the pin the house Inkling checkout trains
-against. The known footgun, stated plainly: the Inkling project's
-*v0.2.0 release checkpoint* (RAW064.pt) requires Core **0.14.4**, while
-its checkout pins **0.15.2**; the two are not interchangeable and a
-checkpoint only runs against its own core. This project pins 0.15.2
-deliberately, ships no release checkpoint, and — following the Hy4
-harness's documented precedent — implements the binding math locally in
-plain PyTorch (same init, same routing, same multiplier bypass) so the
-CPU contract tests and the production run share one code path shape.
-The ParticleGAN game itself is a production-run binding, not part of the
-toy path.
+The installed Deloop trainer uses direct PyTorch distillation. The planned
+native ParticleGAN integration targets **Particle Sliders Core 0.16.0** and
+**ParticleGAN 0.16.0**, using the upstream Unified v17 formulation for fresh
+training with `ema_decay=None` and RAW weights. The native game is still
+unwired. The separate Inkling v0.2.0 release checkpoint (RAW064.pt) retains
+its original Core 0.14.4 runtime.
+[ParticleGAN 0.16.0 release](https://github.com/HyperGAN/ParticleGAN/releases/tag/v0.16.0)
 
 ## Real-training run plan (not executed)
 
