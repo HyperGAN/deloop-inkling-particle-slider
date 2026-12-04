@@ -3,10 +3,17 @@
 ## Amendment (Mikkel, direct, 2026-12-04 11:54 MT) — supersedes where it conflicts
 
 1. **ParticleGAN only.** All training runs through the production core:
-   `ConditionalParticleGAN`, EMPF preset, ParticleGAN 0.12.0 /
-   particle-sliders-core 0.15.3. The v1 seeded entries were trained by a
-   hand-rolled loop and are therefore **ineligible — diagnostics only**.
-   The leaderboard was re-seeded through the core (`toy_pgan.py`).
+   `ConditionalParticleGAN`, ParticleGAN 0.12.0 / particle-sliders-core
+   0.15.3. The v1 seeded entries were trained by a hand-rolled loop and
+   are therefore **ineligible — diagnostics only**. The leaderboard was
+   re-seeded through the core (`toy_pgan.py`).
+   **Correction (Mikkel, 2026-12-04 11:56 MT):** the preset is NOT
+   EMPF. The campaign uses the **released base formulation of the
+   latest ParticleGAN: particlegan 0.16.0 + core 0.16.0, preset
+   `unified_v17` (the package DEFAULT_RECIPE), as-is** — tuning around
+   it is allowed, substituting it is not. All EMPF-measured entries
+   are superseded pending re-measurement under unified_v17 (install
+   of core 0.16.0 pending Mikkel's go — see LEDGER).
 2. **Toy v2 contract change (forced by the core, logged in LEDGER):**
    rows are whole input sequences (the core calls `generated()` per
    row; per-position rows made a step ~0.85 s of pure overhead), the

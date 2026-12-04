@@ -118,6 +118,39 @@ Consequences, recorded honestly:
 - Literature sweep delegated (arXiv + GitHub) → `LITERATURE.md`;
   serious candidates land as PRs against this branch.
 
+## Correction (Mikkel, 2026-12-04 11:56 MT) — EMPF is out; released base formulation
+
+Mikkel superseded the EMPF wording: **do not use EMPF — use the
+latest formulation, the released base formulation of ParticleGAN,**
+as-is (hyperparameter tuning around it is allowed; substituting the
+formulation is not).
+
+Pinned target stack (verified by reading PyPI, the PG 0.16.0 wheel,
+and the core source — 2026-12-04):
+- **particlegan 0.16.0** (PyPI wheel, released 2026-12-03)
+- **particle-sliders-core 0.16.0** (HyperGAN/particle-sliders; its
+  engine pins PG_VERSION '0.16.0')
+- **Base formulation: `unified_v17`** — particlegan 0.16.0's
+  `DEFAULT_RECIPE` ("the selected Five-Laws capability-complete
+  default"), which is also ConditionalParticleGAN's default preset
+  in core 0.16.0 (optimizer_dense_profile 'recipe').
+
+Consequences:
+- **All EMPF numbers in this campaign (the re-seeded board and both
+  candidate PRs) are superseded** and will be re-measured under
+  unified_v17 before Phase 2 builds on them. They stay in the record
+  labelled EMPF.
+- The 5×/day cron is DISABLED until the re-base lands, so no EMPF
+  iteration fires.
+- **Install blocker (pending Mikkel's go):** particlegan 0.16.0 is a
+  released PyPI wheel, but particle-sliders-core is not on PyPI —
+  installing 0.16.0 means pip-installing from the
+  HyperGAN/particle-sliders repo, and that source tripped an
+  execution-risk check on this machine when cloned for inspection.
+  The clone was deleted unprocessed beyond text greps; installing
+  from it needs Mikkel's explicit go (asked 2026-12-04 via the main
+  chat). No substitute formulation will be used in the meantime.
+
 ## Candidate PRs (from LITERATURE.md — separate from Phase-2 iteration numbering)
 
 Sweep delivered 2026-12-04: 10 candidates, all sources verified
