@@ -247,6 +247,26 @@ class DirectCritic(nn.Module):
         return self.net(torch.cat([response, condition], dim=-1)).squeeze(-1)
 
 
+class LocalCritic(nn.Module):
+    """Candidate (LITERATURE #9): PatchGAN-style local critic —
+    pix2pix, Isola et al., arXiv:1611.07004, mapped to sequences: a
+    shared per-position head scores each (response position, context
+    position) slice; the logit is the mean over positions, so every
+    wrong position keeps a live gradient instead of being washed out
+    by one global logit."""
+    score_bound = 0
+    def __init__(self):
+        super().__init__()
+        self.head = nn.Sequential(nn.Linear(D + 2 * D, 128), nn.GELU(),
+                                  nn.Linear(128, 128), nn.GELU(), nn.Linear(128, 1))
+
+    def forward(self, response, condition):
+        B = response.shape[0]
+        r = response.view(B, SEQ, D)
+        c = condition.view(B, SEQ, 2 * D)
+        return self.head(torch.cat([r, c], dim=-1)).squeeze(-1).mean(dim=-1)
+
+
 class LearnedDistance(nn.Module):
     """Bounded full-rank learned distance (v2 form from the v1 ledger):
     dist(x, cond) = 0.5*mean(a(cond)*x^2) + 0.5*mean(b(cond)*(W x)^2),
@@ -356,6 +376,8 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     backend = ToyResponse(student, net.coda, memory=memory)
     if method == "direct":
         critic = DirectCritic(2 * RESP_DIM if memory else RESP_DIM).to(device)
+    elif method == "direct-local":
+        critic = LocalCritic().to(device)
     elif method == "memory":
         critic = MemoryAnchoredCritic().to(device)
     else:
@@ -391,7 +413,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", choices=["baseline", "direct", "anchored", "memory", "swap"])
+    ap.add_argument("--method", choices=["baseline", "direct", "direct-local", "anchored", "memory", "swap"])
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--eval-at", default="500,1000,2000,3000")
