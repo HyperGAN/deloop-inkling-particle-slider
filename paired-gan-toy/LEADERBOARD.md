@@ -64,10 +64,22 @@ with no teacher state entering the critic and no regression term in
 training, at a converged budget with the training length recorded.
 Pooled-metric wins do not count.
 
+## Candidate PRs (from LITERATURE.md; all through the core, 3000 steps)
+
+| candidate | paired_mse | verdict |
+|---|---|---|
+| projection discriminator (#1) — PR #2 | 765.68 | rejected — total separation, late blow-up |
+| local / PatchGAN critic (#9) — PR #3 | 54.58 | rejected — best early reading (0.546 @250), then diverged |
+
+Leader unchanged (memory-augmented anchored, 0.2445). Three free-form
+critic architectures have now diverged through the core (concat 1.11,
+projection 765.68, local 54.58) while the bounded distance-form
+critic holds ~0.245 — see LEDGER's candidate notes.
+
 ## Phase-2 iterations
 
 *(none yet — iterations run on the campaign cron; standing best
 direct-game configuration = the seeded recipe-default direct game,
 paired_mse 1.1108, i.e. the hill starts from a diverged baseline:
 the first iterations are expected to be about training dynamics and
-critic conditioning, per the sweep in LITERATURE.md.)*
+critic functional form, per the sweep in LITERATURE.md.)*

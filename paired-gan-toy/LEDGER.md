@@ -118,6 +118,42 @@ Consequences, recorded honestly:
 - Literature sweep delegated (arXiv + GitHub) → `LITERATURE.md`;
   serious candidates land as PRs against this branch.
 
+## Candidate PRs (from LITERATURE.md — separate from Phase-2 iteration numbering)
+
+Sweep delivered 2026-12-04: 10 candidates, all sources verified
+(LITERATURE.md). Expressibility audit against the stock core is in
+LITERATURE.md's addendum: the EMPF engine owns the loss and admits
+only lr-ratio overrides, so loss-level candidates (GAN-CLS #2 —
+the sweep's top pick — RpGAN #3, ContraGAN #4, AC-GAN #5,
+feature-matching #6, hinge #7) are **not expressible without a new
+reviewed ParticleGAN arm**; architecture-level ones are. Flagged to
+Mikkel in the campaign report; campaign proceeds with the
+expressible set.
+
+- **PR #2 — projection discriminator (LITERATURE #1): REJECTED.**
+  paired_mse 765.68 (trajectory 3.11/2.46/3.64/2.17/765.68),
+  d_loss → 0.006, pair_id 0.112. Total separation, late blow-up.
+- **PR #3 — PatchGAN-style local critic (LITERATURE #9): REJECTED.**
+  paired_mse 54.58 (0.546 at step 250 — best early reading of any
+  free critic — then 0.98/29.4/20.3/54.6), pair_id 0.265.
+
+**Emerging characterization (measured, three architectures):**
+through the core's residual game, every free-form critic tried
+(concat MLP 1.11, projection 765.68, local 54.58) separates
+completely and its gradient destroys the pairing, while the bounded
+distance-form critic holds 0.245–0.247. Note what the re-base did to
+the comparison: in the core, real/fake samples are noise vs
+noise + (generated − target), so "anchored vs direct" collapses to
+critic functional form over the same residual-space samples — the
+teacher enters only through the core's own residual construction,
+identically for all formulations. The binding constraint looks like
+critic form (free vs bounded-metric) and training dynamics, not
+conditioning style. That is the hypothesis space the Phase-2
+iterations now work: lr-ratio (d_lr_mult), response_scale/sigma,
+bounded-but-free hybrid critics, FiLM (#8, expressible).
+
+Leader unchanged: memory-augmented anchored, 0.2445.
+
 ## Phase 2 — hill-climbing iterations (strictly sequential, ONE change each)
 
 Standing best at campaign start: direct game, paired_mse 0.4404.
