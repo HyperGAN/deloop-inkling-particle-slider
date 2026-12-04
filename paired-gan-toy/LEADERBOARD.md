@@ -1,5 +1,15 @@
 # Paired-GAN Toy — Leaderboard
 
+> ⚠️ **SUPERSEDED BOARD (2026-12-04, Mikkel's correction):** every
+> number below was measured under the **EMPF preset** (PG 0.12.0 /
+> core 0.15.3). Per the correction, the campaign trains on the
+> **released base formulation: particlegan 0.16.0 + core 0.16.0,
+> preset `unified_v17`**. In particular the direct game's divergence
+> (1.1108) is an **EMPF-specific verdict** until re-measured — Phase 2
+> does not build on it. This board is kept for the record and will be
+> replaced by the unified_v17 board (install of core 0.16.0 pending
+> Mikkel's go — see LEDGER).
+
 Primary metric: **held-out paired_mse** (lower is better). Secondary
 gate: **pair_id_accuracy**. Pooled distance is a diagnostic only.
 All ranked entries are trained through the production ParticleGAN
