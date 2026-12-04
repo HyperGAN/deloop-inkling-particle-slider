@@ -244,6 +244,24 @@ class DirectCritic(nn.Module):
         return self.net(torch.cat([response, condition], dim=-1)).squeeze(-1)
 
 
+class ProjectionCritic(nn.Module):
+    """Candidate (LITERATURE #1): projection discriminator — Miyato &
+    Koyama, arXiv:1802.05637. Logit = <W*condition, phi(response)> +
+    psi(phi(response)): the condition can only modulate how response
+    features are scored, never act as an additive shortcut."""
+    score_bound = 0
+    def __init__(self, resp_dim, feat=256):
+        super().__init__()
+        self.trunk = nn.Sequential(nn.Linear(resp_dim, 512), nn.GELU(),
+                                   nn.Linear(512, feat), nn.GELU())
+        self.psi = nn.Linear(feat, 1)
+        self.cond_proj = nn.Linear(COND_DIM, feat)
+
+    def forward(self, response, condition):
+        f = self.trunk(response)
+        return self.psi(f).squeeze(-1) + (self.cond_proj(condition) * f).sum(dim=-1)
+
+
 class LearnedDistance(nn.Module):
     """Bounded full-rank learned distance (v2 form from the v1 ledger):
     dist(x, cond) = 0.5*mean(a(cond)*x^2) + 0.5*mean(b(cond)*(W x)^2),
@@ -353,6 +371,8 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     backend = ToyResponse(student, net.coda, memory=memory)
     if method == "direct":
         critic = DirectCritic(2 * RESP_DIM if memory else RESP_DIM).to(device)
+    elif method == "direct-proj":
+        critic = ProjectionCritic(RESP_DIM).to(device)
     elif method == "memory":
         critic = MemoryAnchoredCritic().to(device)
     else:
@@ -388,7 +408,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", choices=["baseline", "direct", "anchored", "memory", "swap"])
+    ap.add_argument("--method", choices=["baseline", "direct", "direct-proj", "anchored", "memory", "swap"])
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--eval-at", default="500,1000,2000,3000")
