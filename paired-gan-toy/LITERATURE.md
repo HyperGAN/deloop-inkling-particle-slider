@@ -277,3 +277,38 @@ ask D the pairing question, so it should not displace any of the top three.
 Candidate 4 (ContraGAN 2C) is the strongest M-cost option if the top three stall:
 it is the only one that makes the critic's *representation* explicitly
 pairing-aware, at the price of a new loss term and a λ to tune.
+
+---
+
+## Addendum (2026-12-04, campaign): what the production core can express
+
+Mikkel's amendment requires all training to run through the stock
+ParticleGAN core. Auditing the candidates above against
+`ConditionalParticleGAN` (EMPF preset): the engine owns the loss
+(EMPF formulation + its critic penalty + particle prior); the only
+recipe overrides admitted are `lr`, `d_lr_mult`, `prior_lr_mult`
+(plus batch/steps/particle shape), and each engine step performs
+exactly one D and one G update. So candidates split:
+
+**Expressible today (critic architecture or lr ratio — campaign-legal):**
+- #1 projection discriminator → candidate PR 1 (`direct-proj`)
+- #9 local/PatchGAN critic → candidate PR 2 (`direct-local`)
+- #8 FiLM conditioning (critic architecture) → future candidate
+- #7 spectral-norm half (critic architecture; the hinge half is not)
+- #6 minibatch-discrimination layer only (feature matching is not)
+- #10 TTUR learning-rate split only, via `d_lr_mult` (update-ratio
+  and critic-freezing schedules are not exposed)
+
+**NOT expressible through the stock core (loss-level changes):**
+- #2 GAN-CLS mismatched-pair negatives — the sweep's #1 pick
+- #3 paired relativistic loss (RpGAN)
+- #4 ContraGAN 2C auxiliary contrastive loss
+- #5 AC-GAN auxiliary pairing-classification loss
+- #6 feature-matching generator objective
+- #7 hinge loss
+
+The engine's own source names the route for these: "alternative
+objectives/optimizer laws require a separately reviewed arm." That
+is a core change (a new reviewed ParticleGAN arm), not a toy change —
+flagged to Mikkel in the campaign report, not silently substituted.
+The campaign proceeds with the expressible candidates meanwhile.
