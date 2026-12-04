@@ -1,0 +1,10 @@
+{
+  "paired_mse": 0.22404344379901886,
+  "paired_cosine": 0.9612110257148743,
+  "pair_id_accuracy": 0.7721354365348816,
+  "pooled_meanstd_dist": 0.020514745265245438,
+  "baseline_paired_mse": 0.4723058044910431,
+  "paired_mse_ratio_vs_baseline": 0.4743609789857403,
+  "method": "oracle_ceiling_DIAGNOSTIC_ONLY",
+  "steps": 500
+}
