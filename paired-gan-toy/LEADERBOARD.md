@@ -1,58 +1,73 @@
-# Paired-GAN Toy — Leaderboard (seeded 2026-12-04, FROZEN baseline for Phase 2)
+# Paired-GAN Toy — Leaderboard
 
-All entries measured with `toy.py --all --steps 500` on pop-os
-(RTX A6000, torch 2.14.1+cu130, inkling-venv), seed 20261204, frozen
-held-out set (128 sequences). Raw JSON in `results/`. Wall time per
-training entry: 3.5–6.2 s. **Primary metric: paired_mse (lower wins).**
-Pooled numbers are diagnostics only.
+Primary metric: **held-out paired_mse** (lower is better). Secondary
+gate: **pair_id_accuracy**. Pooled distance is a diagnostic only.
+All ranked entries are trained through the production ParticleGAN
+core (`ConditionalParticleGAN`, EMPF preset, PG 0.12.0 / core
+0.15.3) via `toy_pgan.py` on pop-os (A6000). Raw JSON in
+`results-pgan/`. Seed 20261204 unless noted.
 
-| # | entry | paired_mse | ratio vs baseline | pair_id_acc (hard) | paired_cos | pooled_dist (diag) | critic_acc (diag) | grad_align (diag) |
-|---|---|---|---|---|---|---|---|---|
-| — | **memory-augmented anchored (incumbent, real project's best)** | **0.2325** | 0.492 | **0.794** | 0.960 | 0.0204 | 0.50* | 0.753 |
-| — | **teacher-anchored critic (incumbent to beat)** | **0.2349** | 0.497 | 0.769 | 0.959 | 0.0227 | 1.00* | 0.753 |
-| 1 | direct adversarial game (the hill's starting point) | 0.4404 | 0.932 | 0.639 | 0.924 | 0.1340 | 0.992 | 0.379 |
-| 2 | no-adapter baseline (T=1) | 0.4723 | 1.000 | 0.626 | 0.920 | 0.1990 | — | — |
-| ✗ | swap diagnostic (another input's teacher response) | 2.7088 | 5.735 | — | — | **0.0000** | — | — |
+## 🏆 Current leader: **memory-augmented anchored critic** — paired_mse 0.2445
 
-\* Anchored scores are hinge-trained scores, not calibrated classifier
-logits; the sign-based "accuracy" is reported for completeness and is
-not comparable across formulations. The direct critic's 0.992 *is* a
-real classifier accuracy — and that is the point (below).
+(Seeded 2026-12-04. The teacher-anchored critic is statistically tied
+with it — 0.2441 at its best checkpoint vs 0.2474 at the shared final
+budget; the memory variant leads on the final-budget number and on
+pair_id. Lead changes are flagged here and reported when they happen.)
 
-**Ceiling references (diagnostic only, ineligible as methods):**
-- Oracle probe (same slider, regression-trained, 500 steps):
-  paired_mse **0.2240**, ratio 0.474, pair_id 0.772. Even direct
-  regression cannot reach 0 — the reachable floor is ≈0.22.
-- Analytic: the teacher band delta's top-8 singular directions hold
-  **55.0%** of its energy; the slider's output lives in an 8-dim
-  subspace of the 64-dim band space.
+## Ranked entries (ParticleGAN, converged budgets)
 
-**Memory channel (memory entry only):** predicted pass-2 memory
-paired MSE **0.0126** vs the neutral-as-memory baseline 0.1101 — the
-memory head really learns the pass-2 state (−89%), and the band score
-improves pair_id (0.769 → 0.794) at equal paired_mse.
+| entry | paired_mse | ratio | pair_id | cosine | pooled | steps | status |
+|---|---|---|---|---|---|---|---|
+| **memory-augmented anchored** 🏆 | **0.2445** | 0.528 | **0.684** | 0.957 | 0.0229 | 3000 | incumbent (real project's best form) |
+| teacher-anchored critic | 0.2474 | 0.534 | 0.675 | 0.957 | 0.0199 | 3000 | incumbent to beat |
+| no-adapter baseline | 0.4634 | 1.000 | 0.581 | 0.922 | 0.1945 | — | reference |
+| direct game (EMPF recipe defaults) | 1.1108 | 2.397 | 0.566 | 0.852 | 0.2284 | 3000 | **diverged** — see below |
 
-## The three phenomena, verified in these numbers
+Memory channel (memory entry): pass-2 memory prediction MSE 0.0192
+vs 0.1101 for the neutral state itself (−83%) — the predicted memory
+is genuinely learned through the core, as in the real project.
 
-1. **Pooled-vs-paired trap:** the swap candidate has pooled distance
-   exactly 0.0000 (it *is* teacher responses, permuted) and paired_mse
-   2.7088 — 5.7× worse than doing nothing. A pooled-primary leaderboard
-   would crown it #1.
-2. **D separates, gradient is (mostly) useless:** the direct critic
-   hits 99.2% held-out accuracy while the generator's gradient
-   alignment with the paired direction is 0.379 (anchored: 0.753) and
-   paired_mse improves only 0.472 → 0.440 (−7%). Its training
-   trajectory oscillates (train paired_mse 0.48 → 1.29 → 0.56 → 0.86 →
-   0.43 across 500 steps); the anchored trajectory is monotone-ish
-   (0.48 → 0.23 → 0.24 → 0.24 → 0.23 → 0.22).
-3. **Reachability ceiling:** oracle floor 0.2240 and top-8 energy
-   55.0% — the anchored incumbents already sit within ~5% of the
-   regression floor. The hill is therefore *not* "get to zero"; it is
-   "close the direct game's 0.440 → ≤0.247 gap inside a reachable
-   band whose floor is 0.224".
+## Convergence (paired_mse at checkpoints — amendment 4)
 
-## The bar (from PROBLEM.md, now with numbers)
+| entry | 250 | 500 | 1000 | 2000 | 3000 | verdict |
+|---|---|---|---|---|---|---|
+| anchored | — | — | 0.2445 | 0.2441 | 0.2474 | plateaued by ~1000 |
+| memory | 0.2577 | 0.2464 | 0.2459 | — | 0.2445 | plateaued by ~500–1000 |
+| direct | 1.5709 | 1.4434 | 1.3155 | 1.0491 | 1.1108 | no plateau — divergent, critic loss ≈0.04–0.12 (total separation) throughout |
 
-A direct-game formulation cracks it at: **paired_mse ≤ 0.2466**
-(1.05 × anchored 0.2349) **and pair_id ≥ 0.769**, mean of 3 seeds,
-no teacher state as a critic input, no regression term in training.
+Entries count at the shared 3000-step budget; the incumbents had
+converged well before it. The direct game was not starved — it was
+given the same budget and the same recipe and moved *away* from the
+target the whole run.
+
+## Diagnostics (ineligible for ranking)
+
+| entry | paired_mse | note |
+|---|---|---|
+| oracle ceiling probe (MSE-trained slider) | 0.2197 | DIAGNOSTIC ONLY — reachability floor for this adapter class (pair_id 0.731) |
+| swap (another input's teacher response) | 2.7233 | pooled distance exactly 0.0000 — the pooled-vs-paired trap |
+| v1 hand-rolled entries (toy.py, `results/`) | direct 0.4404 · anchored 0.2349 · memory 0.2325 | superseded by the ParticleGAN amendment — different engine and v1 coda; kept for the record, **not comparable** |
+
+Ceiling references: oracle floor 0.2197 (the leader sits 11% above
+it); top-8 singular directions of the teacher band delta hold 55.0%
+of its energy (rank 8 of width 64 — structural).
+
+## The bar (Phase 2)
+
+A **direct-game** formulation cracks it at, mean of 3 seeds
+(20261204/05/06):
+
+- **paired_mse ≤ 0.2598** (1.05 × the anchored incumbent's 0.2474), and
+- **pair_id_accuracy ≥ 0.675**,
+
+with no teacher state entering the critic and no regression term in
+training, at a converged budget with the training length recorded.
+Pooled-metric wins do not count.
+
+## Phase-2 iterations
+
+*(none yet — iterations run on the campaign cron; standing best
+direct-game configuration = the seeded recipe-default direct game,
+paired_mse 1.1108, i.e. the hill starts from a diverged baseline:
+the first iterations are expected to be about training dynamics and
+critic conditioning, per the sweep in LITERATURE.md.)*

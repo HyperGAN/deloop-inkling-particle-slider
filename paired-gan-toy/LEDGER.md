@@ -58,6 +58,66 @@ Phase 1 deliverables: `PROBLEM.md` (frozen), `LEADERBOARD.md` (seeded),
 `paired-gan-toy`; **not pushed** (push/PR is Mikkel's call, listed in
 the Phase-1 report to the main chat).
 
+## Amendment (Mikkel, 2026-12-04 11:54 MT) — ParticleGAN-only, re-base
+
+Mikkel amended the brief within the hour: **all training must run
+through the real ParticleGAN** (production ConditionalParticleGAN,
+EMPF recipe, PG 0.12.0 / core 0.15.3); literature/code sweep with
+candidates landing as PRs; leaders marked explicitly and lead changes
+reported; training budgets must reach convergence, with training
+length recorded per entry.
+
+Consequences, recorded honestly:
+
+- **The Phase-1 seeded entries above were trained by a hand-rolled
+  GAN loop (toy.py) and are INELIGIBLE under the amendment** —
+  diagnostics only. Their qualitative findings (direct game stalls,
+  anchored signal works, ceiling ≈ oracle floor) are hypotheses the
+  re-seeded board must re-confirm through the core.
+- **Re-base built as `toy_pgan.py`**, following the GLiDE product
+  binding's shape: backend object with `.network` = adapter-only
+  trainables, `.generated(prepared_row)`, frozen conditions tensor,
+  critic (response, condition) → logits, `preset="empf"`,
+  `optimizer_dense_profile="recipe"`, `response_domain=
+  "continuous_vector"`, `penalty_input_domain="continuous"`,
+  particles passed for the prior regularizer.
+- **Toy v2 changes forced by the core contract** (PROBLEM.md
+  amendment): rows = whole sequences (engine calls generated() per
+  row; per-position rows cost ~0.85 s/step of Python overhead on CPU),
+  condition = full per-position context flattened [1536], coda made
+  position-local so sequence responses are exact. The core's game is
+  residual-based: critic sees Gaussian noise (real) vs noise +
+  (generated − target) (fake), conditioned on the row's context —
+  formulations differ in critic design/conditioning, as the amendment
+  prescribes.
+- **Venue:** pop-os A6000, inkling-venv python (torch 2.14+cu130) +
+  `PYTHONPATH=/tmp/pgan-libs` (core+PG pip-installed --target --no-deps
+  from the pinned git commits: particle-sliders @f9418834 subdir
+  packages/particle-sliders-core; ParticleGAN @v0.12.0 — neither is on
+  PyPI). Local Train-0 venv (torch 2.9.1 CPU) also runs the core but
+  at ~0.85 s/step for per-position rows it is the fallback only.
+- Re-seed run: 3000 steps, batch 32 sequences, eval checkpoints at
+  250/500/1000/2000/3000 steps double as the convergence check
+  (amendment 4). Results land in `results-pgan/`; LEADERBOARD.md is
+  rewritten around them with the leader named and training lengths
+  recorded. The bar's absolute numbers move to the re-seeded anchored
+  entry; its form does not change.
+- **Re-seed results (2026-12-04, pop-os A6000, through the core):**
+  baseline 0.4634 · **memory 0.2445 🏆 leader** (memory channel
+  0.1101 → 0.0192) · anchored 0.2474 (plateaued by ~1000 steps;
+  best checkpoint 0.2441) · **direct 1.1108 — DIVERGED** (ratio 2.40,
+  pair_id 0.566 below the no-adapter baseline, critic loss ≈0.04–0.12
+  the whole run: in the core's residual game the free MLP critic
+  separates totally and the generator is pushed away from the target;
+  the v1 hand-rolled direct game merely stalled — through the
+  production engine the failure is sharper, and it is a training-
+  dynamics/conditioning problem, not starvation: same 3000 steps,
+  same recipe). Oracle floor re-measured on the v2 backbone: 0.2197.
+  Swap 2.7233 at pooled 0. New bar: direct ≤ 0.2598 and pair_id
+  ≥ 0.675 (3-seed mean).
+- Literature sweep delegated (arXiv + GitHub) → `LITERATURE.md`;
+  serious candidates land as PRs against this branch.
+
 ## Phase 2 — hill-climbing iterations (strictly sequential, ONE change each)
 
 Standing best at campaign start: direct game, paired_mse 0.4404.

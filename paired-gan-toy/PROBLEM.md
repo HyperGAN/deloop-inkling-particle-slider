@@ -1,4 +1,32 @@
-# Paired-GAN Toy — Problem Statement (FROZEN 2026-12-04)
+# Paired-GAN Toy — Problem Statement (FROZEN 2026-12-04; amended same day, see Amendment)
+
+## Amendment (Mikkel, direct, 2026-12-04 11:54 MT) — supersedes where it conflicts
+
+1. **ParticleGAN only.** All training runs through the production core:
+   `ConditionalParticleGAN`, EMPF preset, ParticleGAN 0.12.0 /
+   particle-sliders-core 0.15.3. The v1 seeded entries were trained by a
+   hand-rolled loop and are therefore **ineligible — diagnostics only**.
+   The leaderboard was re-seeded through the core (`toy_pgan.py`).
+2. **Toy v2 contract change (forced by the core, logged in LEDGER):**
+   rows are whole input sequences (the core calls `generated()` per
+   row; per-position rows made a step ~0.85 s of pure overhead), the
+   condition is the full per-position context flattened, and the coda
+   is position-local so a sequence response is exact. Backbone seed,
+   band, slider geometry, data and metrics are unchanged in kind; all
+   seeded numbers were re-measured.
+3. **Convergence budgets.** Every entry records its training length;
+   an entry counts only at a budget where its paired_mse has plateaued
+   (see LEADERBOARD convergence table).
+4. **Leader marking.** The leaderboard names its current leader at all
+   times; a change of leader is reported to the main chat when it
+   happens, in addition to the milestone reports.
+5. **Candidate PRs.** Serious candidate formulations from the
+   literature/code sweep land as PRs against the campaign branch.
+
+The success bar's *form* is unchanged (direct ≤ 1.05 × anchored
+paired_mse, pair_id ≥ anchored, 3-seed mean, no teacher leakage, no
+regression training); its absolute numbers are the re-seeded
+ParticleGAN ones in LEADERBOARD.md.
 
 **Campaign:** make the *direct* adversarial game match or beat the
 teacher-anchored critic on the paired metric — or characterize precisely,
@@ -89,9 +117,11 @@ the frozen network.
    two learned-distance scores: band response `(y_g − y_t, n)` and
    memory `(m_hat − m_t, n)`.
 
-All methods: 500 generator steps, batch 32 sequences, Adam
-(lr_G 1e-2, lr_D 3e-3), same harvested data, same backbone, same
-held-out set. **Training is adversarial only.** MSE/KL/cosine are
+All methods (v1 text; superseded by the Amendment for the engine):
+same harvested data, same backbone, same held-out set, and — in v2 —
+the same ParticleGAN EMPF recipe, batch and convergence budget, with
+formulations differing only in critic design / conditioning / response
+augmentation. **Training is adversarial only.** MSE/KL/cosine are
 evaluation diagnostics, never training objectives — with one labelled
 exception: the *oracle ceiling probe* (regression-trained copy of the
 same slider) exists only to bound reachability, is marked

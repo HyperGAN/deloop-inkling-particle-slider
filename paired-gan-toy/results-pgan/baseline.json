@@ -1,0 +1,9 @@
+{
+  "paired_mse": 0.46342799067497253,
+  "paired_cosine": 0.9217399954795837,
+  "pair_id_accuracy": 0.5813801884651184,
+  "pooled_meanstd_dist": 0.19454771280288696,
+  "baseline_paired_mse": 0.46342799067497253,
+  "paired_mse_ratio_vs_baseline": 1.0,
+  "method": "baseline_no_adapter"
+}

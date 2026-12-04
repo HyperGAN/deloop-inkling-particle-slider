@@ -1,0 +1,12 @@
+{
+  "paired_mse": 0.21965570747852325,
+  "paired_cosine": 0.96176677942276,
+  "pair_id_accuracy": 0.7311198115348816,
+  "pooled_meanstd_dist": 0.01985146850347519,
+  "baseline_paired_mse": 0.4634280204772949,
+  "paired_mse_ratio_vs_baseline": 0.47398020355414616,
+  "method": "oracle_ceiling_probe",
+  "status": "DIAGNOSTIC_ONLY",
+  "note": "same slider, MSE-trained (house-rule exception for the ceiling probe only); ineligible for ranking",
+  "steps": 1500
+}
