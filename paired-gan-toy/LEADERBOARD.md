@@ -17,10 +17,14 @@ record.
 paired form takes the board on the canonical protocol —
 `pairform-archg-s015` scores 3-seed paired_mse **0.1117**
 (0.1036 / 0.1166 / 0.1150) vs arch-winner's 0.1121, with
-pair_id **0.936** vs 0.907. Honest context: its 5-seed mean
-is 0.1147 / 0.934 — at n=5 the paired form and the residual
-game's best are in a statistical dead heat on mse, with the
-paired form ahead on pair_id. Previous leader: ARCH-WINNER
+pair_id **0.936** vs 0.907. Full-depth context (both
+deepened to n=9 by the campaign): arch-winner **0.1131 +-
+0.0049 / 0.908**, pairform-archg-s015 **0.1160 +- 0.0066 /
+0.934** — at matched n the residual game is ~0.003 ahead
+on mse (inside either sd: a dead heat), and the paired
+form is ahead on pair_id at every n. The board is held on
+the canonical 3-seed protocol; the n=9 record is stated
+here so the claim carries its own caveat. Previous leader: ARCH-WINNER
 (Anima Branch G + per-position gmix D, stock unified_v17,
 PG 0.16.2) — 3-seed mean paired_mse 0.1121, pair_id 0.907
 

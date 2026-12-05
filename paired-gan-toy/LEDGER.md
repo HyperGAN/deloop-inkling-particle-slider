@@ -2609,3 +2609,73 @@ flattery pattern every family here showed), landing the
 two forms in a genuine dead heat on mse with the paired
 form ahead on pair_id. Whatever the numbers say is what
 the closing entry records.
+
+## CAMPAIGN CLOSE (2026-12-05, ~10:35 MT) — paired-form campaign, final record
+
+Stopped early per the FOUND condition (deadline was
+16:50 MT): the paired form was found, verified, deepened,
+and taken to the board's class. 88 pairform result JSONs in
+results-pgan/ (pf-*). All runs: stock ConditionalParticleGAN
+/ unified_v17 / particlegan 0.16.2, 3000 steps, batch 32.
+
+**FOUND — the paired form learned inside ParticleGAN:**
+1. pairform-sn-s025 (house G): 3-seed **0.2508 / 0.680**
+2. pairform-sn-s025-w256 (house G): 3-seed **0.2534 / 0.685**
+3. pairform-archg-s05 (Branch G): 3-seed 0.1570 / 0.808,
+   n=5 0.1579 / 0.820
+4. pairform-archg-s035: 3-seed 0.1391 / 0.883, n=5 0.1402 / 0.884
+5. pairform-archg-s025: 3-seed 0.1257 / 0.907, n=5 0.1265 / 0.908
+6. **pairform-archg-s015: 3-seed 0.1117 / 0.936 — BOARD on
+   the canonical protocol** (arch-winner 0.1121 / 0.907);
+   n=9: 0.1160 +- 0.0066 / 0.934 vs arch-winner n=9
+   0.1131 +- 0.0049 / 0.908 (n-matched: dead heat on mse,
+   paired form ahead on pair_id at every n).
+
+**Mechanism account — what made the paired form learn:**
+- psi's slope must be bounded (SN) or nothing else
+  matters: free psi failed at every sigma and every
+  timescale (finals 0.66-2.09 vs baseline 0.4634), by
+  separation (d_loss -> 0.04) at high sigma and by cliff
+  fields at low sigma. The score being a DIFFERENCE of two
+  psi passes doubles the stakes on each pass's slope.
+- The common noise did NOT defuse the distance-from-
+  neutral shortcut for a free critic; it changed its shape
+  (moderate d_loss, useless landscape at s025-free).
+- With SN, the sigma response inverts vs the free critic
+  and keeps descending: sharper common noise = sharper
+  pair comparison. Verified dose bottom: sigma 0.25 on
+  house G; sigma 0.15 on Branch G.
+- The night round's timescale law does NOT transfer
+  in-engine: d_lr_mult hurt monotonically on every G and
+  encoder (the recipe's own penalty already sets D's
+  effective timescale; slowing D only starves it).
+- G capacity was the starved term all along: the same
+  encoder went 0.2688 (house slider) -> 0.1570 (Branch G)
+  -> 0.1117 (Branch G + sigma dose). The old 0.2197
+  "oracle floor" was a G-geometry artifact.
+- The gmix pair encoder fails in siamese form at every
+  dose (0.568-0.654): attention psi keys on absolute pair
+  fingerprints and separates without teaching. The plain
+  slope-bounded per-position MLP psi is the paired form's
+  encoder; depth (3) and width (>128) are neutral.
+- rs is not degenerate with sigma (rs2: 0.1660): the
+  engine's penalty sees the scaled sample.
+- d_loss stayed ~0.78-0.83 for every healthy archg run —
+  the paired form's healthy band sits higher than the
+  pointwise game's ~0.5, because the real-branch score is
+  only a noise-perturbation difference.
+
+**Sharpest next hypotheses (not run):**
+1. Sigma below 0.15 with the deepened protocol from the
+   start (seed-04 said the curve continues to 0.10/0.075;
+   verified means said the bottom is ~0.15 — resolve with
+   n=5-first screening at s01/s0075 instead of seed-04).
+2. Whether the paired form's pair_id edge (+0.026 at n=9)
+   grows with the memory channel in pair form (cond
+   carries [target, neutral]; a memory-augmented pair —
+   target side [y_t, m_t] — is expressible in the same
+   construction).
+3. Transfer: the winning recipe (SN pair encoder, sigma
+   0.15, Branch G) on the real Inkling problem — the
+   campaign's toy answer says the formulation was never
+   the obstacle; G geometry and psi slope were.
