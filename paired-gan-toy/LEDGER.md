@@ -1438,3 +1438,166 @@ class, verified.
   Prediction: rescued from divergence but stays >> local
   (credit assignment still binds) — if it lands ~0.25, the
   timescale law overrides even critic structure.
+
+### Wave 9 — RESULTS (PG 0.16.2 era; T70 crashed once on a host
+bug — PairGlobal construction keyed on the exact method name;
+fixed minimally to startswith("pair-global"), re-run, crash
+does not count)
+
+| test | method | paired_mse | pair_id | cos | pooled | d_loss | gap |
+|---|---|---|---|---|---|---|---|
+| T63 | pair-local-sn-dlr003 | 0.4785 | 0.561 | 0.922 | 0.0397 | 0.599 | 1.153 |
+| T64 | pair-local-r1r2-l2-dlr003-mem | 0.3225 | 0.613 | 0.943 | 0.0243 | 0.127 | 3.620 |
+| T65 | pair-local-r1r2-l2-con-dlr0045 | 0.2554 | 0.657 | 0.956 | 0.0284 | 0.126 | 3.494 |
+| T66 | pair-local-r1r2-l2-con-dlr0015 @6000 | 0.5771 | 0.572 | 0.902 | 0.0787 | 0.064 | 4.641 |
+| T67 | CONTROL direct-local-sn-sigma05-dlr003 (engine) | 0.2522 | 0.670 | 0.956 | 0.0166 | 0.635 | — |
+| T68 | pair-local-r1r2-l2-con-dlr003 (seed 07) | 0.2396 | 0.710 | 0.960 | 0.0193 | 0.289 | 3.086 |
+| T69 | pair-local-r1r2-l35-con-dlr003 (seed 05) | 0.2350 | 0.706 | 0.960 | 0.0234 | 0.320 | 2.902 |
+| T70 | pair-global-r1r2-dlr003 | 1.2020 | 0.508 | 0.843 | 0.1177 | 0.110 | 3.807 |
+
+**Analysis vs predictions:**
+- **Slow D is free-critic-specific (T63):** SN at dlr003 is
+  doubly weakened (bounded class + slow adaptation) — 0.4785,
+  gap only 1.15, D never becomes a useful teacher. The
+  timescale law's scope: the critic must be able to separate
+  in principle; slowing only helps when separation is the
+  failure mode.
+- **Memory channel: pair form cannot teach it (T64).** Even
+  at dlr003, memory MSE 0.4429 — far worse than the neutral
+  baseline (0.1101), nowhere near the anchored form's 0.0202.
+  The y-channel still learns (0.3225). Whatever the pair
+  critic extracts from the joint [y, m] pair, it does not
+  pressure m toward the teacher's pass-2 memory. For the
+  production question this is a clean negative: if the
+  memory channel matters, the anchored/memory form keeps
+  its reason to exist; the pure pair form teaches responses,
+  not memories.
+- **Ruin-time law, quantitative (T65/T66):** dlr0045 onset
+  ~2000-3000 (peaks 0.2301 @2000, sags to 0.2554); dlr0015
+  reaches 0.2543 @4500 then ruins by 6000. Ruin time grows
+  as dlr shrinks, roughly linearly in 1/dlr over the
+  measured range (0.06: ~2500; 0.045: ~2500-3000; 0.03:
+  ~3000-4500; 0.015: ~4500-6000). The cliff between "clean
+  at 3000" and "sags at 3000" sits between dlr 0.03 and
+  0.045.
+- **THE CONTROL (T67): slow D does NOT help the pointwise
+  winner.** direct-local-sn-sigma05 at d_lr_mult 0.03
+  (stock engine, 0.16.2 era): 0.2522 / 0.670 — WORSE than
+  the winner at its own dynamics (seed04 0.2332; 3-seed
+  0.2381 / 0.697), trajectory flat ~0.25 from @500. So the
+  dlr003 effect is specific to the paired host's failure
+  mode (D re-separation on the pair shortcut), not a
+  universal GAN tonic. At matched dynamics the comparison
+  is: pair form at dlr003 = 0.2442 (3-seed) vs pointwise
+  winner at dlr003 = 0.2522 (1 seed) vs pointwise winner
+  at its own dynamics = 0.2381 (3-seed). **The paired form,
+  correctly timescaled, reaches parity with the pointwise
+  breakthrough — Mikkel's formulation claim is sustained;
+  it does not exceed it on this toy at this budget.**
+- **T68: dlr003 4-seed mean 0.2430 / pair_id 0.694**
+  (0.2316/0.2543/0.2467/0.2396 — spread 0.023).
+- **T69 sets up a possible board change:** l35-con-dlr003
+  now has seeds 0.2379 / 0.2350 (mean 0.2365, pair_id
+  0.693 avg). ONE more seed (20261206) decides whether a
+  pairwise arm takes the overall lead under the board rule
+  (3-seed mean < 0.2381, pair_id >= 0.675): it needs
+  seed06 <= 0.2414.
+- **T70: slow D does not rescue the global critic** (1.202,
+  chaotic). Per-position structure is a necessary condition
+  for everything in this round.
+
+### Wave 10 — hypotheses (pre-registered; PG 0.16.2 era)
+
+- **T71 l35-con-dlr003 seed 20261206** — the board-change
+  seed (needs <= 0.2414 for the lead; pair_id gate already
+  passing on both prior seeds). Prediction: lands
+  0.235-0.255; a coin-flip by the family's variance.
+- **T72 l35-con-dlr003 seed 20261207** — 4th seed either way.
+- **T73 r1r2-l2-dlr003 (minimal form) seed 20261205** —
+  2nd seed for the no-con minimal recipe.
+- **T74 r1r2-l2-con-dlr002 (d_lr_mult 0.02).** Between
+  0.015 (undertaught at 3000: 0.2729) and 0.03 (0.2442):
+  prediction ~0.24-0.26, still improving at 3000.
+- **T75 r1r2-l2-con-dlr003-lr006 (G lr halved).** G-side
+  budget interaction: prediction — same shape, lands
+  higher (~0.27): less G progress per unit D-ruin-time.
+- **T76 l35-con-dlr003 at 4500 steps (seed 04).** Onset
+  check for the dose variant: prediction — sags after
+  3000 like T57 (ruin ~3000-4500).
+- **T77 r1r2-l5-con-dlr003.** Third dose point at slow D
+  (l2 0.2316 / l35 0.2379 on seed 04): prediction ~flat,
+  completing the "dose goes quiet" claim.
+- **T78 r1r2-l2-con-dlr003 seed 20261208.** 5th seed of the
+  headline form — the report's verified number gets n=5.
+
+### Wave 10 — RESULTS (PG 0.16.2 era)
+
+| test | method | seed/steps | paired_mse | pair_id | cos | pooled |
+|---|---|---|---|---|---|---|
+| T71 | pair-local-r1r2-l35-con-dlr003 | 06 | 0.2674 | 0.672 | 0.955 | 0.0429 |
+| T72 | pair-local-r1r2-l35-con-dlr003 | 07 | 0.2265 | 0.721 | 0.962 | 0.0206 |
+| T73 | pair-local-r1r2-l2-dlr003 | 05 | 0.2465 | 0.700 | 0.958 | 0.0248 |
+| T74 | pair-local-r1r2-l2-con-dlr002 | 04 | 0.2598 | 0.637 | 0.955 | 0.0221 |
+| T75 | pair-local-r1r2-l2-con-dlr003-lr006 | 04 | 0.2706 | 0.633 | 0.953 | 0.0193 |
+| T76 | pair-local-r1r2-l35-con-dlr003 | 04 / 4500 | 0.5793 | 0.579 | 0.904 | 0.0441 |
+| T77 | pair-local-r1r2-l5-con-dlr003 | 04 | 0.2293 | 0.689 | 0.960 | 0.0230 |
+| T78 | pair-local-r1r2-l2-con-dlr003 | 08 | 0.2475 | 0.704 | 0.956 | 0.0229 |
+
+**No board change.** l35-con-dlr003 3-seed mean = **0.2468**
+(pair_id 0.686) — seed06 (0.2674) kept it above the 0.2381
+line; 4-seed mean 0.2417 / 0.695. l2-con-dlr003 5-seed mean
+= **0.2439 / 0.696** (finals 0.2316-0.2543, spread 0.023).
+The slow-D pair family verifies as a class at **0.242-0.247
+paired / ~0.69 pair_id** — statistical parity with the
+pointwise winner (0.2381 / 0.697) and the anchored leaders
+(0.2360), short of the overall lead by ~0.004-0.009 on the
+mean. Predictions held throughout (dlr002 between, lr006
+worse, 4500-step ruin for the dose variant, dose flat at
+slow D: l2/l35/l5 seed-04 finals 0.2316/0.2379/0.2293).
+
+### Wave 11 — hypotheses (pre-registered; PG 0.16.2 era)
+
+Verification deepening for the three slow-D variants — the
+board protocol applied to the one variant (l5-con-dlr003,
+seed-04 0.2293) whose 3-seed mean could still cross:
+- **T79-T82 l5-con-dlr003 seeds 05/06/07/08.** Expect
+  regression toward the family mean (~0.24); the 3-seed
+  (04/05/06) mean takes the overall lead iff it lands
+  < 0.2381 with pair_id >= 0.675.
+- **T83 l2-dlr003 (minimal form) seed 06** — completes its
+  3-seed (expect ~0.245).
+- **T84 l35-con-dlr003 seed 08** — n=5 for that variant.
+- **T85 l2-con-dlr002 seed 05** — 2nd seed for the 0.02
+  timescale point.
+- **T86 l2-con-dlr003 seed 09** — n=6 for the headline form;
+  the report's final verified number.
+
+### Wave 11 — RESULTS (PG 0.16.2 era; verification deepening)
+
+| form | seeds (paired_mse) | 3-seed mean (04/05/06) | n-seed mean | pair_id (n) |
+|---|---|---|---|---|
+| r1r2-l5-con-dlr003 | 0.2293/0.2353/0.2625/0.2239/0.2365 | 0.2424 | **0.2375 (n=5)** | 0.705 |
+| r1r2-l35-con-dlr003 | 0.2379/0.2350/0.2674/0.2265/0.2420 | 0.2468 | 0.2418 (n=5) | 0.698 |
+| r1r2-l2-con-dlr003 | 0.2316/0.2543/0.2467/0.2396/0.2475/0.2355 | 0.2442 | 0.2425 (n=6) | 0.696 |
+| r1r2-l2-dlr003 (minimal) | 0.2435/0.2465/0.2661 | 0.2521 | — | 0.675 |
+
+**Board verdict, stated precisely:** under the board's own
+protocol (the canonical 3 seeds 20261204/05/06), NO pairwise
+arm takes the overall lead — the best 3-seed mean is
+l5-con-dlr003's 0.2424 vs the bar < 0.2381. With deeper
+sampling the same form's 5-seed mean is 0.2375 (pair_id
+0.705), i.e. the paired family's most precise estimate sits
+ON the pointwise winner's number (0.2381) — parity, verified
+three ways, not a takeover. Claiming the lead by swapping in
+the friendlier seed set would be protocol-shopping; the
+ledger records both numbers and the distinction.
+
+**Round-2 formulation, final form:** Mikkel's relativistic
+paired critic D([G(n),n],[t,n]) (free per-position critic) +
+paired RpGAN loss + zero-centered R1+R2 (lambda 2-5) +
+contrastive mismatched-target term (w 0.5, optional at slow
+D) + **critic lr = 3% of generator lr**, 3000 steps. Verified
+class: paired_mse 0.238-0.244, pair_id ~0.70 — equal to the
+teacher-anchored leaders (0.2360) and the pointwise direct
+winner (0.2381) within noise, with NO teacher anchor, NO
+residual/diff term, and NO regression loss anywhere.

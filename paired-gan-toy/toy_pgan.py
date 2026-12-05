@@ -626,6 +626,11 @@ PAIR_CFG = {
     "pair-local-r1r2-l2-dlr003-mem": {"r1r2": 2.0, "d_lr_mult": 0.03, "memory": True},
     "pair-local-r1r2-l2-con-dlr0045": {"r1r2": 2.0, "cross": 0.5, "d_lr_mult": 0.045},
     "pair-global-r1r2-dlr003": {"r1r2": 2.0, "d_lr_mult": 0.03},
+    # Round-2 wave-10 (LEDGER): timescale fine points + dose at
+    # slow D.
+    "pair-local-r1r2-l2-con-dlr002": {"r1r2": 2.0, "cross": 0.5, "d_lr_mult": 0.02},
+    "pair-local-r1r2-l2-con-dlr003-lr006": {"r1r2": 2.0, "cross": 0.5, "d_lr_mult": 0.03, "lr": 0.006},
+    "pair-local-r1r2-l5-con-dlr003": {"r1r2": 5.0, "cross": 0.5, "d_lr_mult": 0.03},
 }
 PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
                     "pair-local-sn-lr006": PairLocalSN, "pair-local-sn-lr024": PairLocalSN,
@@ -664,7 +669,10 @@ PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
                     "pair-local-sn-dlr003": PairLocalSN,
                     "pair-local-r1r2-l2-dlr003-mem": PairLocal,
                     "pair-local-r1r2-l2-con-dlr0045": PairLocal,
-                    "pair-global-r1r2-dlr003": PairGlobal}
+                    "pair-global-r1r2-dlr003": PairGlobal,
+                    "pair-local-r1r2-l2-con-dlr002": PairLocal,
+                    "pair-local-r1r2-l2-con-dlr003-lr006": PairLocal,
+                    "pair-local-r1r2-l5-con-dlr003": PairLocal}
 
 
 def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=True, device=None):
@@ -683,7 +691,7 @@ def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=
     heldout = {k: (v.to(device) if isinstance(v, torch.Tensor) else v) for k, v in heldout.items()}
     student = StudentNet(memory=memory).to(device)
     critic_cls = PAIR_CRITICS.get(method) or PAIR_BASE_CRITIC[method]
-    critic = (critic_cls(RESP_DIM) if method == "pair-global" else critic_cls()).to(device)
+    critic = (critic_cls(RESP_DIM) if method.startswith("pair-global") else critic_cls()).to(device)
     lr = cfg.get("lr", 0.012)
     opt_g = torch.optim.Adam(student.parameters(), lr=lr, betas=(0.0, 0.999))
     opt_d = torch.optim.Adam(critic.parameters(), lr=lr * cfg.get("d_lr_mult", 1.0), betas=(0.0, 0.999))
@@ -1080,7 +1088,9 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pair-local-r1r2-l35-con-dlr003", "pair-local-r1r2-l2-con-dlr003-noise01",
                "pair-local-r1r2-l2-dlr003", "pair-local-sn-dlr003",
                "pair-local-r1r2-l2-dlr003-mem", "pair-local-r1r2-l2-con-dlr0045",
-               "pair-global-r1r2-dlr003", "direct-local-sn-sigma05-dlr003"]
+               "pair-global-r1r2-dlr003", "direct-local-sn-sigma05-dlr003",
+               "pair-local-r1r2-l2-con-dlr002", "pair-local-r1r2-l2-con-dlr003-lr006",
+               "pair-local-r1r2-l5-con-dlr003"]
 
 
 def main():
