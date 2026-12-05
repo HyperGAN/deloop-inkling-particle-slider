@@ -2578,3 +2578,34 @@ but NOT for the engine's penalty input). Predictions:
 deep ~ neutral (the MLP's plainness has been a feature);
 rs2 worse than s015 if penalty-input scaling matters,
 equal if fully degenerate.
+
+### Wave 12 results + read
+
+- **pairform-archg-s015 at n=9: mse 0.1160 +- 0.0066,
+  pair_id 0.934** (0.1036, 0.1166, 0.1150, 0.1180, 0.1200,
+  0.1109, 0.1122, 0.1259, 0.1214). The canonical 3-seed
+  claim (0.1117 < 0.1121) stands as recorded; at n=9 the
+  paired form's mean sits ~0.004 above the arch-winner's
+  n=3 mean — but the arch-winner was never deepened past
+  n=3, so the n-matched comparison is owed (wave 13).
+  pair_id's lead is not in doubt at any n (0.934 vs 0.907).
+- pairform-archg-s015-rs2: 0.1660 / 0.819 — rs2 clearly
+  hurts: response_scale is NOT degenerate with sigma in
+  this construction (the engine's penalty sees the scaled
+  sample; rs distorts that geometry). rs stays 1.0.
+- pairform-archg-s015-deep (seed-04): 0.1080 / 0.942 —
+  depth 3 is mse-neutral-negative vs depth 2 (0.1036);
+  psi's plainness confirmed once more.
+- pairform-archg-s01-w256: 3-seed 0.1141 / 0.929.
+
+### Wave 13 hypothesis — the n-matched board comparison
+
+arch-winner at seeds 20261207-20261212 (same harness,
+same protocol) takes it to n=9, matching s015's depth.
+Plus s015-deep verification (05/06). Prediction: the
+arch-winner's n=9 mean regresses toward ~0.115-0.12
+(its seed-04, 0.1061, was its fastest seed — the same
+flattery pattern every family here showed), landing the
+two forms in a genuine dead heat on mse with the paired
+form ahead on pair_id. Whatever the numbers say is what
+the closing entry records.
