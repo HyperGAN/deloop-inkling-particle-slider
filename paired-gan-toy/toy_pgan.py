@@ -648,7 +648,7 @@ def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=
     metrics = evaluate(student, net.coda, heldout, memory=memory)
     metrics.update({"method": method, "engine": "RelativisticPairedHost",
                     "preset": "pairwise-relativistic (reviewed core arm; additive, not unified_v17)",
-                    "pg_version": "0.16.0", "core_version": "0.16.0",
+                    "pg_version": _pkg_version("particlegan"), "core_version": _pkg_version("particle-sliders-core"),
                     "seed": seed, "steps": steps, "batch_size": batch_size,
                     "recipe_overrides": cfg, "wall_seconds": round(time.time() - t0, 2),
                     "trainable_params": sum(p.numel() for p in student.parameters()),
@@ -656,6 +656,13 @@ def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=
                     "eval_at": {str(k): v for k, v in evals.items()}})
     return metrics
 
+
+def _pkg_version(name):
+    try:
+        from importlib.metadata import version
+        return version(name)
+    except Exception:
+        return "unknown"
 
 # ---------------------------------------------------------------- metrics (diagnostics only)
 
@@ -885,7 +892,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
                       f"d_loss {last['d_loss']:.3f} g_loss {last['g_loss']:.3f}", flush=True)
     metrics = evaluate(student, net.coda, heldout, memory=memory)
     metrics.update({"method": method, "engine": "ConditionalParticleGAN",
-                    "preset": "unified_v17", "pg_version": "0.16.0", "core_version": "0.16.0",
+                    "preset": "unified_v17", "pg_version": _pkg_version("particlegan"), "core_version": _pkg_version("particle-sliders-core"),
                     "seed": seed, "steps": steps, "batch_size": batch_size,
                     "recipe_overrides": rates or {},
                     "wall_seconds": round(time.time() - t0, 2),
