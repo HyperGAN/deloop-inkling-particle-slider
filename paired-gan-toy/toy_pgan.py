@@ -860,7 +860,9 @@ PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
                "pairform-sn-s05-dlr003", "pairform-sn-dlr01",
                "pairform-sn-s05-lr05", "pairform-sn-s035",
                "pairform-sn-s075", "pairform-sn-s05-w256",
-               "pairform-sn-s05-w64"}
+               "pairform-sn-s05-w64", "pairform-sn-s035-w256",
+               "pairform-sn-s025", "pairform-sn-s025-w256",
+               "pairform-sn-s035-w384"}
 
 
 # ================================================================
@@ -1161,6 +1163,10 @@ METHOD_ENGINE = {
     "pairform-sn-s075": {"sigma": 0.75},
     "pairform-sn-s05-w256": {"sigma": 0.5},
     "pairform-sn-s05-w64": {"sigma": 0.5},
+    "pairform-sn-s035-w256": {"sigma": 0.35},
+    "pairform-sn-s025": {"sigma": 0.25},
+    "pairform-sn-s025-w256": {"sigma": 0.25},
+    "pairform-sn-s035-w384": {"sigma": 0.35},
     # Wave 3 (vs standing best sn-sigma05, iters 13-18). Entries that
     # build on sn-sigma05 carry sigma 0.5 as inherited context; the ONE
     # change per entry is named in its comment.
@@ -1259,7 +1265,9 @@ def _seed_key(method):
     return method
 
 
-PAIRFORM_WIDTH = {"pairform-sn-s05-w256": 256, "pairform-sn-s05-w64": 64}
+PAIRFORM_WIDTH = {"pairform-sn-s05-w256": 256, "pairform-sn-s05-w64": 64,
+                  "pairform-sn-s035-w256": 256, "pairform-sn-s025-w256": 256,
+                  "pairform-sn-s035-w384": 384}
 
 
 def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
@@ -1392,7 +1400,9 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pairform-sn-s05-dlr03", "pairform-sn-s05-dlr01",
                "pairform-sn-s05-dlr003", "pairform-sn-dlr01",
                "pairform-sn-s05-lr05", "pairform-sn-s035", "pairform-sn-s075",
-               "pairform-sn-s05-w256", "pairform-sn-s05-w64"]
+               "pairform-sn-s05-w256", "pairform-sn-s05-w64",
+               "pairform-sn-s035-w256", "pairform-sn-s025",
+               "pairform-sn-s025-w256", "pairform-sn-s035-w384"]
 
 
 def main():

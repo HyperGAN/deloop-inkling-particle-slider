@@ -2177,3 +2177,56 @@ for row-specific structure, the pair_id candidate; w64 =
 smoother psi), the isolated sigma-1.0 + dlr03 point, and the
 free-critic timescale control at the host's winning dose
 (predict: still fail — slope binds before timescale).
+
+### Wave 4 results (seed 20261204) + mechanism read
+
+| method | paired_mse | pair_id | trajectory (250/500/1000/2000/3000) |
+|---|---|---|---|
+| pairform-sn-s035 | 0.2644 | 0.668 | 0.236 / 0.235 / 0.256 / 0.253 / 0.264 |
+| pairform-sn-s075 | 0.3297 | 0.635 | 0.257 / 0.294 / 0.321 / 0.340 / 0.330 |
+| pairform-sn-s05-w256 | **0.2582** | 0.669 | 0.242 / 0.248 / 0.274 / 0.290 / 0.258 |
+| pairform-sn-s05-w64 | 0.2762 | 0.651 | 0.245 / 0.253 / 0.287 / 0.302 / 0.276 |
+| pairform-sn-dlr03 (genuine) | 0.4090 | 0.600 | 0.438 / 0.429 / 0.402 / 0.424 / 0.409 |
+| pairform-dlr003 (free, genuine) | 0.8882 | 0.502 | 0.262 / 0.542 / 0.699 / 1.028 / 0.888 |
+
+Reads:
+- **Sigma bracket on SN inverts the free-critic response:**
+  0.35 < 0.5 < 0.75 (finals 0.2644 / 0.2688 / 0.3297). With
+  psi's slope bounded, LESS common noise sharpens the pair
+  comparison usefully instead of carving cliffs; s035's
+  trajectory is also the flattest yet (orbit damped). The
+  bracket is not closed at the bottom: s025 on SN is untested
+  (free s025 was catastrophic, but that was unbounded psi).
+- **Width helps mildly, monotonically:** w256 (0.2582 /
+  0.669) > w128 (0.2688 / 0.663) > w64 (0.2762 / 0.651) at
+  sigma 0.5. w256's seed-04 final is under the FOUND mse bar;
+  its trajectory is noisier (peak 0.290 @2000, recovers).
+- **Timescale closed for good:** genuine sn-dlr03 (0.409)
+  confirms dlr hurts at sigma 1.0; genuine free dlr003 found
+  0.262 @250 then blew up (0.888) — the host's early-peak-
+  then-diverge in miniature. Free psi fails at every
+  timescale (3 seeds at dlr 1.0 + this); slope binds first,
+  always.
+- **pair_id is pinned ~0.66-0.67 across every SN arm** (best
+  0.669). No scale/capacity lever has moved it more than
+  ~0.006. If wave 5's compositions don't move it either,
+  the binding constraint is the pair encoder's GEOMETRY
+  (shared per-position psi, mean over positions — no
+  cross-position mixing) and wave 6 changes the encoder,
+  not the doses.
+
+### Wave 5 hypothesis (written BEFORE the runs)
+
+Compose the two mild levers and verify the leaders. Arms:
+pairform-sn-s035-w256 and pairform-sn-s025-w256 (composition),
+pairform-sn-s025 (bracket bottom), pairform-sn-s035-w384
+(width dose), plus 3-seed verification runs for the two
+standing leaders (pairform-sn-s05-w256, pairform-sn-s035;
+seeds 20261205/06). Predictions: s035-w256 final ~0.25-0.26
+with the flattest trajectory; s025-w256 is the high-variance
+arm (sharpest comparison — best peak or first SN cliff);
+verification means land ~0.26-0.27 mse — FOUND then hinges
+entirely on whether pair_id's mean clears 0.675, which no
+arm has done on seed-04 yet (best 0.669). If pair_id stays
+pinned, wave 6 = encoder geometry (cross-position pair
+encoder, gmix-style, inside the same siamese construction).
