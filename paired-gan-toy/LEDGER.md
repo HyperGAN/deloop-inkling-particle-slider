@@ -1840,3 +1840,31 @@ number at depth.
    (where every form finds its peak) then dlr 0.03 — if the
    peak can be both reached fast AND held, the pair form
    beats its own 3000-step finals.
+
+## DIRECTION CORRECTION (Mikkel, 2026-12-05 06:45 MT) — formulation stays ParticleGAN's
+
+Mikkel's ruling, verbatim in substance: "sorry you went off in
+the wrong direction. we do not want to change gan formulation.
+it should use latest particlegan" + "theres a new update to the
+architecture that we should be using — winner there."
+
+Owned plainly: the relativistic paired host changed the GAN
+formulation (own loss, own optimizer law) instead of running
+ParticleGAN's formulation as-is. That direction is CLOSED. The
+host code and the night round's 246 runs remain in the record as
+a formulation study; no further host work, no board claims from
+it going forward.
+
+Going forward, this lane's configuration is:
+- Formulation: latest ParticleGAN as-is — ConditionalParticleGAN,
+  preset unified_v17, particlegan 0.16.2 (pin-removed core layer
+  /tmp/pgan-libs162-fixed). No custom losses, no custom hosts.
+- Architecture: the architecture lane's cycle28 winner `dperpos`
+  (their LEADERBOARD.md, 0.16.2 era): rank 16, bank 256x4,
+  branch-MLP width 96, critic tokens 16, per-position critic
+  scoring; everything else at the Anima base. Their final:
+  paired_mse 0.0726, pair_id 0.999 on the arch toy, within 3.3%
+  of that toy's oracle floor. Convergence note (theirs): the
+  winning D axis — per-position scoring — is the local critic
+  form this lane's evidence also pointed at, expressed inside
+  the gmix critic through the production engine.
