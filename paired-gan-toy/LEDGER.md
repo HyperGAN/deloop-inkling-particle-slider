@@ -2484,3 +2484,35 @@ shows the first cliff (psi resolution limit: at sigma 0.15
 the common noise is ~6x smaller than the candidate-target
 displacement scale and the comparison goes near-noiseless).
 w256 adds pair_id headroom (0.90+ at s035) more than mse.
+
+### Wave 9 results + read
+
+- **pairform-archg-s025: 3-seed 0.1257 / 0.907; 5-seed
+  0.1265 / 0.908** — verified + deepened; pair_id ties the
+  board's 0.907.
+- Seed-04 dose finals on Branch G: s02 0.1143 / 0.915;
+  s02-w256 0.1118 / 0.935; s025-w256 0.1210 / 0.895;
+  **s015 0.1036 / 0.949 — below the board's 0.1121 on mse
+  and above it on pair_id, single seed.**
+- The sigma dose curve STILL has not bottomed at 0.15
+  (finals: 1.0 -> 0.204, 0.5 -> 0.157, 0.35 -> 0.139,
+  0.25 -> 0.126 verified, 0.20 -> 0.114, 0.15 -> 0.104).
+  Why no cliff: with SN bounding psi's slope and the
+  recipe penalty active, lowering sigma mostly removes
+  the noise floor the score must average over — the
+  comparison sharpens toward the noiseless relativistic
+  limit and the Branch G has the capacity to use it.
+  The predicted psi-resolution cliff (wave 9) did not
+  appear at 0.15; s01 tests whether it exists at all in
+  the reachable dose range.
+
+### Wave 10 hypothesis (written BEFORE the runs)
+
+Verify + deepen s015 (05/06, 07/08); verify s02-w256
+(05/06); probe s01 and s015-w256 (seed-04). Predictions:
+s015 verifies ~0.105-0.115 — the board claim is a coin
+flip on seed variance (seed-04 flattered s025 by ~0.01,
+s035 by ~0.01; the same discount puts s015's mean right
+at 0.1121); s01 either extends the curve (~0.10) or is
+the cliff; s015-w256 adds pair_id headroom (~0.95) at
+mse ~ s015's.
