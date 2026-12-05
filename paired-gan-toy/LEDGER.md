@@ -2516,3 +2516,30 @@ s035 by ~0.01; the same discount puts s015's mean right
 at 0.1121); s01 either extends the curve (~0.10) or is
 the cliff; s015-w256 adds pair_id headroom (~0.95) at
 mse ~ s015's.
+
+### 🏆 Wave 10 — THE PAIRED FORM TAKES THE BOARD
+
+- **pairform-archg-s015: 3-seed paired_mse 0.1117 <
+  0.1121 (arch-winner), pair_id 0.936 > 0.907.** On the
+  canonical protocol (mean of seeds 20261204/05/06) the
+  paired form — D([G(x), neutral], [target, neutral]),
+  stock ParticleGAN 0.16.2, no custom host/loss — BEATS
+  the residual game's best entry on this toy, on both
+  metrics. Honest context: the 5-seed mean is 0.1147 /
+  0.934 (seeds 07/08 ran 0.118/0.120), a hair above the
+  arch-winner's 3-seed number — at n=5 the two forms are
+  in a statistical dead heat on mse, with the paired form
+  clearly ahead on pair_id (0.934 vs 0.907).
+- archg-s02-w256: 3-seed 0.1178 / 0.923 — verified.
+- Dose curve at seed-04 still descending: s01 0.1063 /
+  0.942; s015-w256 0.1065 / 0.943. No cliff at 0.10.
+
+### Wave 11 hypothesis (written BEFORE the runs)
+
+Verify + deepen s01 (05/06, 07/08); verify s015-w256
+(05/06); probe s0075 and s01-w256 (seed-04). Predictions:
+s01 verifies ~0.108-0.115 (seed-04 discount ~0.008) — if
+its 3-seed mean lands < 0.1117 it becomes the pairform
+leader and strengthens the board claim at n=5 as well;
+s0075 finds the cliff or the curve's bottom (~0.10);
+s01-w256 ~ s01 on mse with pair_id ~0.95.
