@@ -2420,3 +2420,31 @@ high-variance arm. The board (0.1121) needs another ~0.03
 (psi spends capacity on the reference pair); closing it
 likely needs the encoder-side axes (width on archg) after
 the dose reads.
+
+### Wave 7 results — archg verified and deepened; s035 leads
+
+- **pairform-archg-s05: 3-seed 0.1570 / pair_id 0.808;
+  5-seed 0.1579 / 0.820** (0.1463, 0.1628, 0.1618, 0.1554,
+  0.1632 — sd ~0.007). FOUND, deepened per protocol: the
+  paired form at board class inside the stock formulation.
+- **pairform-archg-s035 (seed-04): 0.1288 / pair_id 0.887**
+  — sharper noise helps on the Branch G too, and pair_id
+  jumps (0.807 -> 0.887): the composition is closing on the
+  board (0.1121 / 0.907) from both metrics.
+- gmix pair encoder, all doses final: arch 0.6307 / 0.538,
+  arch-s05 0.6542 / 0.542, arch-s035 0.5681 / 0.559. The
+  negative is dose-invariant — geometry, not tuning.
+
+### Wave 8 hypothesis (written BEFORE the runs)
+
+Arms: archg-s035 verification (05/06) + deepening (07/08);
+archg-s025 (dose bottom on Branch G); archg (sigma 1.0, dose
+top); archg-s035-w256 (psi width — is encoder capacity the
+remaining structural tax?); archg-s05-dlr03 (the one dlr
+probe the composition brief reserved). Predictions: s035
+verifies ~0.13-0.14 / id ~0.87; s025 is the variance arm
+(first cliff or another gain — on house G sharper kept
+helping to 0.25); w256 gains ~0.005-0.01 if capacity binds;
+dlr03 neutral-to-worse (in-engine timescale has hurt on
+every G so far; archg's trajectories are already flat).
+Board watch: a verified mean < 0.1121 claims the board.
