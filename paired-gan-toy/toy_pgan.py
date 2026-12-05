@@ -802,6 +802,189 @@ def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=
     return metrics
 
 
+# ================================================================
+# ARCHITECTURE PORT — the arch lane's cycle28 winner, adapted to
+# this toy (Mikkel, 2026-12-05 06:47 MT: "take the winner and
+# adapt it to your toy along with particlegan newest").
+# Formulation is untouched: these methods run through the STOCK
+# ConditionalParticleGAN (unified_v17) via train_pgan — only the
+# G/D architecture changes. G: the Anima Branch geometry (down ->
+# router MLP -> q@P.T attention over the shared cloud -> branch
+# MLP -> zero-init up) in this toy's band-exit form (their toy
+# places branches inside attention blocks; this toy's adapter
+# site is the band exit — same branch math, same dims D=64/SEQ=12).
+# D: their gmix critic classes, ported verbatim (dims identical).
+# Configs: ARCH_BASE = the Anima base; ARCH_WINNER = cycle28
+# dperpos (rank 16, bank 256x4, f_width 96, critic tokens 16,
+# per-position critic scoring; everything else base).
+# ================================================================
+
+def _arch_mlp(inp, out, width):
+    layers = []
+    for n in (inp, width, width):
+        layers.extend((nn.Linear(n, width), nn.LeakyReLU(0.2)))
+    layers.append(nn.Linear(width, out))
+    return nn.Sequential(*layers)
+
+
+class BranchSlider(nn.Module):
+    """Anima Branch (arch toy form) as a band-exit adapter."""
+    def __init__(self, cfg):
+        super().__init__()
+        self.cfg = cfg
+        rank, pdim = cfg["rank"], cfg["particle_dim"]
+        self.particles = nn.Parameter(torch.randn(cfg["n_particles"], pdim))
+        self.down = nn.Linear(D, rank, bias=False)
+        nn.init.kaiming_uniform_(self.down.weight, a=5 ** 0.5)
+        self.router = _arch_mlp(rank, pdim, cfg["router_width"])
+        self.net = _arch_mlp(rank + pdim, rank, cfg["f_width"])
+        self.up = nn.Linear(rank, D, bias=False)
+        nn.init.zeros_(self.up.weight)
+
+    def delta(self, h):
+        cfg = self.cfg
+        u = self.down(h)
+        q = self.router(u)
+        logits = q @ self.particles.T / math.sqrt(self.particles.shape[1])
+        a = torch.softmax(logits / float(cfg["temp"]), dim=-1)
+        z = a @ self.particles
+        return (float(cfg["alpha"]) / float(cfg["rank"])) * self.up(
+            self.net(torch.cat((u, z), dim=-1)))
+
+    def forward(self, h):
+        return h + self.delta(h)
+
+
+class ArchStudentNet(nn.Module):
+    """StudentNet interface (slider + band_candidate) over BranchSlider."""
+    def __init__(self, cfg):
+        super().__init__()
+        self.slider = BranchSlider(cfg)
+        self.memory_head = None
+
+    def band_candidate(self, n):
+        return self.slider(n), None
+
+
+class _ArchSetBlock(nn.Module):
+    """Pre-norm self-attention + SiLU FFN block (core _SetBlock form)."""
+    def __init__(self, width, n_heads, ffn_mult=2.0):
+        super().__init__()
+        self.n_heads = int(n_heads)
+        self.norm1 = nn.RMSNorm(width, eps=1e-3)
+        self.qkv = nn.Linear(width, 3 * width)
+        self.out = nn.Linear(width, width)
+        self.norm2 = nn.RMSNorm(width, eps=1e-3)
+        hidden = max(1, int(round(width * ffn_mult)))
+        self.ffn = nn.Sequential(nn.Linear(width, hidden), nn.SiLU(),
+                                 nn.Linear(hidden, width))
+
+    def forward(self, h):
+        bsz, seq, width = h.shape
+        heads, dh = self.n_heads, width // self.n_heads
+        q, k, v = self.qkv(self.norm1(h)).chunk(3, dim=-1)
+        q = q.view(bsz, seq, heads, dh).transpose(1, 2)
+        k = k.view(bsz, seq, heads, dh).transpose(1, 2)
+        v = v.view(bsz, seq, heads, dh).transpose(1, 2)
+        scores = (q @ k.transpose(-2, -1)) / (dh ** 0.5)
+        a = torch.softmax(scores.float(), dim=-1).to(dtype=h.dtype) @ v
+        a = a.transpose(1, 2).reshape(bsz, seq, width)
+        h = h + self.out(a)
+        return h + self.ffn(self.norm2(h))
+
+
+def _arch_xavier(module):
+    for m in module.modules():
+        if isinstance(m, nn.Linear):
+            nn.init.xavier_uniform_(m.weight)
+            if m.bias is not None:
+                nn.init.zeros_(m.bias)
+
+
+class ArchGlobalMixCritic(nn.Module):
+    """Anima gmix critic (arch toy GlobalMixCritic, verbatim dims)."""
+    score_bound = 0
+
+    def __init__(self, cfg):
+        super().__init__()
+        self.cfg = cfg
+        tokens, width = int(cfg["d_tokens"]), int(cfg["d_width"])
+        in_dim = RESP_DIM
+        self.cond_proj = None
+        if cfg["d_cond"] == "concat":
+            self.cond_proj = nn.Linear(COND_DIM, 128)
+            in_dim += 128
+        self.mix = nn.Linear(in_dim, tokens * width)
+        self.pos = nn.Parameter(torch.zeros(1, tokens, width)) if cfg["d_pos"] else None
+        if self.pos is not None:
+            nn.init.normal_(self.pos, std=0.02)
+        self.blocks = nn.ModuleList(
+            [_ArchSetBlock(width, int(cfg["d_heads"]), ffn_mult=float(cfg["d_ffn_mult"]))
+             for _ in range(int(cfg["d_layers"]))])
+        self.out_norm = (nn.RMSNorm(width, eps=1e-3) if cfg["d_out_norm"]
+                         else nn.Identity())
+        pooled = 2 * width if cfg["d_pool"] == "meanmax" else width
+        self.head = nn.Linear(pooled, 1)
+        _arch_xavier(self)
+        nn.init.normal_(self.mix.bias, std=0.02)
+
+    def forward(self, response, condition):
+        x = response
+        if self.cond_proj is not None:
+            x = torch.cat([x, self.cond_proj(condition)], dim=-1)
+        bsz = x.shape[0]
+        tokens = self.mix(x).view(bsz, self.cfg["d_tokens"], self.cfg["d_width"])
+        if self.pos is not None:
+            tokens = tokens + self.pos
+        for blk in self.blocks:
+            tokens = blk(tokens)
+        mean = self.out_norm(tokens.mean(dim=1))
+        if self.cfg["d_pool"] == "meanmax":
+            peak = self.out_norm(tokens.amax(dim=1))
+            return self.head(torch.cat((mean, peak), dim=-1)).squeeze(-1)
+        return self.head(mean).squeeze(-1)
+
+
+class ArchPerPositionCritic(nn.Module):
+    """Arch toy PerPositionCritic, verbatim: per-position gmix scoring."""
+    score_bound = 0
+
+    def __init__(self, cfg):
+        super().__init__()
+        width, tokens = 32, 4
+        self.mix = nn.Linear(D, tokens * width)
+        self.pos = nn.Parameter(torch.zeros(1, 1, tokens, width))
+        nn.init.normal_(self.pos, std=0.02)
+        self.block = _ArchSetBlock(width, 4)
+        self.out_norm = nn.RMSNorm(width, eps=1e-3)
+        self.head = nn.Linear(2 * width, 1)
+        _arch_xavier(self)
+
+    def forward(self, response, condition):
+        B = response.shape[0]
+        r = response.view(B * SEQ, D)
+        tokens = self.mix(r).view(B, SEQ, 4, 32) + self.pos
+        tokens = self.block(tokens.reshape(B * SEQ, 4, 32)).view(B, SEQ, 4, 32)
+        mean = self.out_norm(tokens.mean(dim=2))
+        peak = self.out_norm(tokens.amax(dim=2))
+        scores = self.head(torch.cat((mean, peak), dim=-1)).squeeze(-1)
+        return scores.mean(dim=-1)
+
+
+ARCH_BASE = dict(rank=8, n_particles=128, particle_dim=4, alpha=8.0,
+                 temp=1.0, router_width=16, f_width=48,
+                 d_tokens=8, d_width=48, d_layers=1, d_heads=4,
+                 d_cond="none", d_per_position=False, d_pool="meanmax",
+                 d_pos=True, d_ffn_mult=2.0, d_out_norm=True)
+ARCH_WINNER = dict(ARCH_BASE, rank=16, n_particles=256, f_width=96,
+                   d_tokens=16, d_per_position=True)
+ARCH_CFG = {"arch-base": ARCH_BASE, "arch-winner": ARCH_WINNER}
+
+
+def make_arch_critic(cfg):
+    return ArchPerPositionCritic(cfg) if cfg["d_per_position"] else ArchGlobalMixCritic(cfg)
+
+
 def _pkg_version(name):
     try:
         from importlib.metadata import version
@@ -997,10 +1180,15 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     heldout = {k: (v.to(device) if isinstance(v, torch.Tensor) else v) for k, v in heldout.items()}
     net.coda.to(device)
     student_kw = METHOD_STUDENT.get(method, {})
-    student = StudentNet(memory=memory or bool(student_kw.get("memory")),
-                         rank=student_kw.get("rank", RANK)).to(device)
+    if method in ARCH_CFG:
+        student = ArchStudentNet(ARCH_CFG[method]).to(device)
+    else:
+        student = StudentNet(memory=memory or bool(student_kw.get("memory")),
+                             rank=student_kw.get("rank", RANK)).to(device)
     backend = ToyResponse(student, net.coda, memory=memory)
-    if method == "direct":
+    if method in ARCH_CFG:
+        critic = make_arch_critic(ARCH_CFG[method]).to(device)
+    elif method == "direct":
         critic = DirectCritic(2 * RESP_DIM if memory else RESP_DIM).to(device)
     elif method.startswith("direct-local") or method.startswith("direct-mem"):
         critic = make_local_critic(METHOD_CRITIC.get(method, "local")).to(device)
@@ -1092,7 +1280,7 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pair-local-r1r2-l2-dlr003-mem", "pair-local-r1r2-l2-con-dlr0045",
                "pair-global-r1r2-dlr003", "direct-local-sn-sigma05-dlr003",
                "pair-local-r1r2-l2-con-dlr002", "pair-local-r1r2-l2-con-dlr003-lr006",
-               "pair-local-r1r2-l5-con-dlr003"]
+               "pair-local-r1r2-l5-con-dlr003", "arch-base", "arch-winner"]
 
 
 def main():
