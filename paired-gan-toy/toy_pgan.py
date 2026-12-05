@@ -286,6 +286,55 @@ class LocalCriticSN(_LocalBase):
                                   sn(nn.Linear(width, 1)))
 
 
+class _SNScaleLinear(nn.Module):
+    """Spectral-normalized linear with a LEARNABLE per-layer gain:
+    y = exp(log_g) * SN(W) x. Flexible-Lipschitz round, arm 1 — the
+    Lipschitz budget is set by the game (log_g is trained by the
+    critic's own optimizer), not fixed at 1.0 per layer by fiat."""
+    def __init__(self, in_f, out_f):
+        super().__init__()
+        self.lin = nn.utils.spectral_norm(nn.Linear(in_f, out_f))
+        self.log_g = nn.Parameter(torch.zeros(()))
+
+    def forward(self, x):
+        return torch.exp(self.log_g) * self.lin(x)
+
+
+class LocalCriticSNScale(_LocalBase):
+    """Arm 1: SN local critic with learnable spectral scaling."""
+    def __init__(self, width=128):
+        super().__init__()
+        self.head = nn.Sequential(_SNScaleLinear(D + 2 * D, width), nn.GELU(),
+                                  _SNScaleLinear(width, width), nn.GELU(),
+                                  _SNScaleLinear(width, 1))
+
+
+class LocalCriticSoftBand(_LocalBase):
+    """Arm 2 (architectural form): soft Lipschitz targeting. A free
+    (non-SN) local critic whose per-position logits pass through a
+    learnable soft clamp, logit = g*tanh(raw/g) with g = softplus
+    trained by the game (init ~5). D's confidence is held in a band
+    whose width the game chooses — a soft target, not a hard cap.
+    (The penalty form of band targeting — a loss term on d_loss
+    deviation — is NOT expressible through the stock engine: the
+    caller owns no loss surface; see LEDGER, flexible-Lipschitz
+    round.)"""
+    def __init__(self, width=128):
+        super().__init__()
+        self.body = nn.Sequential(nn.Linear(D + 2 * D, width), nn.GELU(),
+                                  nn.Linear(width, width), nn.GELU(),
+                                  nn.Linear(width, 1))
+        self.raw_g = nn.Parameter(torch.tensor(1.6))  # softplus(1.6)+0.1 ≈ 5.0
+
+    def forward(self, response, condition):
+        B = response.shape[0]
+        r = response.view(B, SEQ, D)
+        c = condition.view(B, SEQ, 2 * D)
+        raw = self.body(torch.cat([r, c], dim=-1)).squeeze(-1)
+        g = F.softplus(self.raw_g) + 0.1
+        return (g * torch.tanh(raw / g)).mean(dim=-1)
+
+
 class _Bound(nn.Module):
     def __init__(self, bound=5.0):
         super().__init__()
@@ -352,6 +401,10 @@ def make_local_critic(kind):
         return LocalCritic(width=256)
     if kind == "local-bounded":
         return LocalCriticBounded()
+    if kind == "local-snscale":
+        return LocalCriticSNScale()
+    if kind == "local-softband":
+        return LocalCriticSoftBand()
     raise ValueError(f"unknown local critic kind {kind!r}")
 
 
@@ -483,7 +536,24 @@ METHOD_ENGINE = {
     "direct-local-sn-sigma075": {"sigma": 0.75},
     # Iter 18: + response_scale 0.5 on sn-sigma05 (sharpen via gain).
     "direct-local-sn-sigma05-rs05": {"sigma": 0.5, "response_scale": 0.5},
+    # Flexible-Lipschitz round: arms 1-2 inherit the winner's sigma 0.5
+    # (the ONE change is the critic's Lipschitz mechanism); arm 3
+    # starts at stock sigma 1.0 and the harness controller moves it.
+    "direct-local-snscale": {"sigma": 0.5},
+    "direct-local-softband": {"sigma": 0.5},
+    "direct-local-adapsigma": {"sigma": 1.0},
 }
+
+# Flexible-Lipschitz arm 3: adaptive coupling. The harness owns the
+# step loop; between steps it adjusts the engine's sigma attribute
+# (a plain float the engine reads per batch) with a band controller
+# on the measured d_loss: keep the critic in the [0.40, 0.60] band
+# where the SN winner lives — d_loss below band (critic separating)
+# softens the game (sigma up), above band sharpens it (sigma down).
+ADAPTIVE_SIGMA_METHODS = {"direct-local-adapsigma"}
+ADAPTIVE_SIGMA_BAND = (0.40, 0.60)
+ADAPTIVE_SIGMA_WINDOW = 50
+ADAPTIVE_SIGMA_CLAMP = (0.25, 2.0)
 
 # Phase-2: method name -> local-critic kind (see make_local_critic).
 METHOD_CRITIC = {
@@ -511,6 +581,10 @@ METHOD_CRITIC = {
     "direct-local-sn-sigma05-mem": "local-sn",
     "direct-local-sn-sigma075": "local-sn",
     "direct-local-sn-sigma05-rs05": "local-sn",
+    # Flexible-Lipschitz round (Mikkel, 2026-12-04 23:19 MT).
+    "direct-local-snscale": "local-snscale",
+    "direct-local-softband": "local-softband",
+    "direct-local-adapsigma": "local-sn",
 }
 
 # Phase-2: method name -> StudentNet kwargs (ONE lever).
@@ -581,10 +655,25 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     evals = {}
     t0 = time.time()
     last = None
+    dloss_window = []
+    sigma_traj = {}
     for s in range(1, steps + 1):
         last = game.step()
+        if method in ADAPTIVE_SIGMA_METHODS:
+            dloss_window.append(float(last["d_loss"]))
+            if s % ADAPTIVE_SIGMA_WINDOW == 0 and dloss_window:
+                m = sum(dloss_window) / len(dloss_window)
+                lo, hi = ADAPTIVE_SIGMA_BAND
+                if m > hi:
+                    game.sigma = max(ADAPTIVE_SIGMA_CLAMP[0], game.sigma * 0.87)
+                elif m < lo:
+                    game.sigma = min(ADAPTIVE_SIGMA_CLAMP[1], game.sigma * 1.15)
+                dloss_window = []
         if s in eval_at:
             evals[s] = evaluate(student, net.coda, heldout, memory=memory)
+            evals[s]["losses"] = {k: float(last[k]) for k in ("d_loss", "g_loss", "d_adv", "d_pen")}
+            if method in ADAPTIVE_SIGMA_METHODS:
+                sigma_traj[str(s)] = game.sigma
             if verbose:
                 print(f"  [{method}] step {s}: paired_mse {evals[s]['paired_mse']:.4f} "
                       f"ratio {evals[s]['paired_mse_ratio_vs_baseline']:.3f} "
@@ -597,6 +686,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
                     "wall_seconds": round(time.time() - t0, 2),
                     "trainable_params": sum(p.numel() for p in student.parameters()),
                     "final_losses": {k: last[k] for k in ("g_loss", "d_loss", "g_adv", "d_adv", "d_pen")},
+                    "sigma_trajectory": sigma_traj,
                     "eval_at": {str(k): v for k, v in evals.items()}})
     return metrics
 
@@ -611,7 +701,8 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "direct-local-sn-w256", "direct-local-sn-mem", "direct-local-sn-rank16",
                "direct-local-sn-sigma025", "direct-local-sn-sigma05-rank16",
                "direct-local-sn-sigma05-w256", "direct-local-sn-sigma05-mem",
-               "direct-local-sn-sigma075", "direct-local-sn-sigma05-rs05"]
+               "direct-local-sn-sigma075", "direct-local-sn-sigma05-rs05",
+               "direct-local-snscale", "direct-local-softband", "direct-local-adapsigma"]
 
 
 def main():

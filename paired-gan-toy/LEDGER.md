@@ -450,3 +450,51 @@ ever reopens: sn-sigma05 + rank 16 (the two best single changes
 were never combined) and a sigma dose scan 0.25/0.75 around the
 winner — both were queued as iters 13–14/17 and are the obvious
 first probes.
+
+## Flexible-Lipschitz round (Mikkel's direction, 2026-12-04 23:19 MT)
+
+Mikkel's critique of the breakthrough: "adding spectral norm is a
+bit underwhelming as a response. the Lipschitz should be able to be
+flexible with our formulation." The SN win stands as the control to
+beat (direct-local-sn-sigma05, 3-seed 0.2381 / 0.697). This round
+races formulation-native, FLEXIBLE Lipschitz control of D. An arm
+takes the board only by beating 0.2381 on the 3-seed mean with
+pair_id >= 0.675. Every arm reports its d_loss trajectory, not just
+the final number — the mechanism is the deliverable.
+
+Expressibility audit (engine source, core 0.16.0, read before
+implementing):
+- recipe_overrides whitelist is {num_particles, z_dim, batch_size,
+  total_steps, lr, d_lr_mult, prior_lr_mult, training_precision};
+  the critic penalty is recipe-fixed (make_critic_penalty) and the
+  engine's own comment reads "Alternative objectives/optimizer laws
+  require a separately reviewed arm."
+- **Arm 4 (GP-style / b_cap-spirit gradient penalty): NOT
+  EXPRESSIBLE through the stock engine — STOPPED, not forked.**
+  Caller owns no loss or penalty surface. (unified_v17 carries its
+  own built-in penalty, d_pen ~0.001-0.02 in our runs, but its form
+  and weight are recipe-fixed.) Reviving this arm = the parked
+  reviewed-core-arm decision, Mikkel's separate call.
+- **Arm 2 penalty form** (a loss term holding d_loss in a band):
+  likewise not expressible — implemented in its architectural form
+  (softband, below) and labelled as such.
+- Arm 3 is expressible exactly: sigma is a plain engine attribute
+  read per batch (engine.py: self.sigma, used in _batch), and the
+  harness owns the step loop — a caller-side band controller on
+  measured d_loss adjusts it between steps. No core change.
+
+Arms (all vs the winner's configuration; arms 1-2 inherit sigma 0.5
+so the ONE change is the Lipschitz mechanism):
+- **F1 snscale** (`direct-local-snscale`): SN linears with a
+  learnable per-layer gain exp(log_g), log_g init 0 — the Lipschitz
+  budget is trained by the game.
+- **F2 softband** (`direct-local-softband`): free local critic,
+  per-position logits through a learnable soft clamp
+  g*tanh(raw/g), g = softplus trained (init ~5) — D's confidence
+  band is chosen by the game, softly.
+- **F3 adapsigma** (`direct-local-adapsigma`): winner's SN critic;
+  sigma starts at stock 1.0 and a band controller (window 50 steps,
+  band [0.40, 0.60] on mean d_loss, x0.87 / x1.15, clamp
+  [0.25, 2.0]) steers it — formulation-native adaptive coupling.
+- Secondary (queued behind the headline arms): sn-sigma025,
+  sn-sigma075, sn-sigma05-rank16 (wave-3 paths, already in the toy).
