@@ -2679,3 +2679,40 @@ results-pgan/ (pf-*). All runs: stock ConditionalParticleGAN
    0.15, Branch G) on the real Inkling problem — the
    campaign's toy answer says the formulation was never
    the obstacle; G geometry and psi slope were.
+
+### Flexible-Lipschitz round — CLOSING ENTRY (written 2026-12-05, from disk JSONs)
+
+The runner's interim handoff (2026-12-05 00:05 MT) reported the
+batches running; its final write-up never landed in the ledger.
+Seed-04 finals below are read from results-pgan/flex-*.json
+(PG 0.16.0 era). No 3-seed verifications were ever run for these
+arms; none are claimed. The round is closed as superseded — the
+board moved twice after it (arch-winner 0.1121, pairform-archg-s015
+0.1117) — but the mechanism reads stand as recorded.
+
+- **F1 snscale 0.2605 / 0.648, final d_loss 0.011.** Prediction
+  confirmed in its failure mode: the game spent its freedom on
+  separation — d_loss collapsed to the pre-registered separation
+  signature (0.011). Learned per-layer gains were never logged
+  by the runner (not extractable from the saved artifacts), so
+  the split-vs-uniform question is unanswered from this arm.
+- **F2 softband 0.2531 / 0.686, final d_loss 0.006.** Degenerated
+  to the free critic (d_loss collapsed); learned clamp g never
+  logged — the discriminating evidence is missing, the outcome
+  is not.
+- **F3 adapsigma 0.2430 / 0.680, sigma trajectory 1.0 -> 0.498.**
+  The controller rediscovered the winner's 0.5 on its own — and
+  landed at ~0.24, NOT at the winner's 0.2332. Per the
+  pre-registered read: d_loss band POSITION is ruled OUT as the
+  active ingredient (the controller held d_loss in [0.40, 0.60]
+  by construction and still scored ~iter05), and the noise level
+  itself (gradient smoothing / SNR) is ruled IN.
+- **sn-sigma025 0.2306 / 0.682** (seed-04 only; edged the
+  winner's seed-04 0.2332, verification never run).
+  **sn-sigma075 0.2481 / 0.667.** Bracket asymmetry: the 0.25
+  side beats the 0.75 side, so the optimum sits at or below
+  0.5 — consistent with the later pairform dose bottoms
+  (0.15–0.25).
+- **sn-sigma05-rank16 0.2417 / 0.681.** The two best levers did
+  NOT stack (predicted ~0.222–0.228) — shared bottleneck at
+  this scale, not separate ones.
