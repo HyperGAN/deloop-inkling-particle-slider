@@ -901,7 +901,8 @@ class PairedFormGmixCritic(nn.Module):
 
 
 PAIRFORM_GMIX = {"pairform-arch", "pairform-arch-s05", "pairform-arch-s035"}
-PAIRFORM_ARCHG = {"pairform-archg-s05"}  # arch G, MLP SN encoder (control)
+PAIRFORM_ARCHG = {"pairform-archg-s05", "pairform-archg",
+                  "pairform-archg-s035", "pairform-archg-s025"}  # arch G, MLP SN encoder
 
 
 PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
@@ -911,7 +912,8 @@ PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
                "pairform-sn-s075", "pairform-sn-s05-w256",
                "pairform-sn-s05-w64", "pairform-sn-s035-w256",
                "pairform-sn-s025", "pairform-sn-s025-w256",
-               "pairform-sn-s035-w384", "pairform-archg-s05"}
+               "pairform-sn-s035-w384", "pairform-archg-s05",
+               "pairform-archg", "pairform-archg-s035", "pairform-archg-s025"}
 
 
 # ================================================================
@@ -1219,6 +1221,8 @@ METHOD_ENGINE = {
     "pairform-arch-s05": {"sigma": 0.5},
     "pairform-arch-s035": {"sigma": 0.35},
     "pairform-archg-s05": {"sigma": 0.5},
+    "pairform-archg-s035": {"sigma": 0.35},
+    "pairform-archg-s025": {"sigma": 0.25},
     # Wave 3 (vs standing best sn-sigma05, iters 13-18). Entries that
     # build on sn-sigma05 carry sigma 0.5 as inherited context; the ONE
     # change per entry is named in its comment.
@@ -1461,7 +1465,8 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pairform-sn-s035-w256", "pairform-sn-s025",
                "pairform-sn-s025-w256", "pairform-sn-s035-w384",
                "pairform-arch", "pairform-arch-s05", "pairform-arch-s035",
-               "pairform-archg-s05"]
+               "pairform-archg-s05", "pairform-archg", "pairform-archg-s035",
+               "pairform-archg-s025"]
 
 
 def main():

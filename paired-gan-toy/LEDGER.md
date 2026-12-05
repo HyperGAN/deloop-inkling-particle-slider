@@ -2365,3 +2365,58 @@ Reads:
 
 Wave 6 (composition, hypothesis above) launches together
 with the s025 / s025-w256 verifications — 8 runs.
+
+### 🎯 FOUND (2026-12-05, ~08:05 MT) — the paired form, inside ParticleGAN
+
+Two pairform configs clear the FOUND bar at 3-seed
+verification (seeds 20261204/05/06), stock engine, PG 0.16.2:
+
+- **pairform-sn-s025: paired_mse 0.2508, pair_id 0.680**
+  (0.2434/0.678, 0.2620/0.688, 0.2471/0.673)
+- **pairform-sn-s025-w256: paired_mse 0.2534, pair_id 0.685**
+  (0.2486/0.686, 0.2568/0.707, 0.2547/0.662)
+
+D([G(x), neutral], [target, neutral]) — target one side,
+G(x) the other, siamese pair encoder, common noise — LEARNS
+inside the latest ParticleGAN formulation, no custom host,
+no custom loss. The recipe: SN-bounded per-position pair
+encoder (MLP form) + sigma 0.25. Deepening (+2 seeds) queued
+per protocol.
+
+### Wave 6 read (composition) — G was the starved term
+
+- **pairform-archg-s05 (arch G + MLP SN pair encoder):
+  0.1463 / pair_id 0.807 on seed-04**, trajectory flat
+  0.141-0.149 from step 250 — prediction 1 confirmed beyond
+  its range (guessed 0.18-0.23). The paired form was
+  G-starved all along: with the Branch reachable set, the
+  SAME encoder that plateaued at 0.2688 on the house slider
+  lands in the board's class. Verification (05/06) +
+  deepening (07/08) launched immediately.
+- **The gmix pair encoder FAILS in siamese form**
+  (pairform-arch 0.545 @2000, arch-s05 0.680 @2000, both
+  worse than baseline): prediction 2 wrong. Same G, same
+  budget — the D geometry is the whole difference. Read:
+  the per-position gmix works in the residual game, where
+  its input IS the residual; as a pair encoder, the score
+  is a difference of two attention passes and psi can key
+  on absolute pair fingerprints (d_loss 0.39-0.41 — it
+  separates) while its candidate-gradient teaches badly.
+  Separation-without-teaching, in gmix clothing. The MLP
+  psi's plainness — the property SN had to protect — turns
+  out to be a feature in paired form: a smooth, slope-
+  bounded, positionwise relation score.
+
+### Wave 7 hypothesis (written BEFORE the runs)
+
+archg-s05 verifies in the 0.14-0.16 class with pair_id
+~0.80 (seed-04 trajectory is flat, seed variance on this
+toy has run ~±0.01 for SN arms). Sigma dose on archg:
+s035/s025 sharpen further — on the house G, sharper kept
+helping (0.25 best); on the Branch G the game is already
+near the board, so predict s035 ~ s05 and s025 the
+high-variance arm. The board (0.1121) needs another ~0.03
+— the remaining gap is the paired form's structural tax
+(psi spends capacity on the reference pair); closing it
+likely needs the encoder-side axes (width on archg) after
+the dose reads.
