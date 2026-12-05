@@ -167,8 +167,12 @@ Consequences:
   transfer; FM-1 stands, with a measurable early-learning window.
 - Bar unchanged per the go: direct ≤ 0.2598 / pair_id ≥ 0.675
   (3-seed mean). Incumbents (0.236) now sit below the bar's number.
-- Candidates (projection, local) re-measurement under unified_v17 in
-  flight; PRs #2/#3 to be updated with the new numbers.
+- Candidates re-measured under unified_v17 (3000 steps):
+  **direct-local 0.3116** (pair_id 0.654; peak 0.2630 @250 — the best
+  direct-game result under any formulation, now the standing best
+  direct configuration) and direct-proj 0.6003 (rejected). Both
+  still degrade as D separates, local slowest. PRs #2/#3 commented
+  with the new numbers.
 - Cron body updated to the unified_v17 pins; re-enabled once this
   re-base is committed. Phase 2 starts from this board.
 

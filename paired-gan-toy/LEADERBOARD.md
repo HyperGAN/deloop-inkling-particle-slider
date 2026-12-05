@@ -49,9 +49,17 @@ reaches incumbent-class paired quality without the teacher anchor.
 
 ## Candidate formulations (LITERATURE.md; PRs against this branch)
 
-Under EMPF both diverged (projection 765.68, PR #2; local critic
-54.58, PR #3). Re-measurement under unified_v17: **pending** (runs in
-flight 2026-12-04 evening; numbers land here and on the PRs).
+Re-measured under unified_v17 (3000 steps, seed 20261204,
+`results-pgan16/candidates/`):
+
+| candidate | paired_mse | pair_id | verdict |
+|---|---|---|---|
+| local (per-position) critic — PR #3 | **0.3116** (peak 0.2630 @250) | 0.654 | best direct-game result yet; still degrades as D separates — **standing best direct-game configuration**, Phase 2 starts here |
+| projection discriminator — PR #2 | 0.6003 | 0.595 | rejected (degrades after @250; d_loss 0.016) |
+
+(Under EMPF both were catastrophic — 765.68 and 54.58. unified_v17
+tames the blow-ups; the early-peak-then-degrade signature remains
+the thing to kill.)
 
 ## Superseded board — EMPF preset, PG 0.12.0 / core 0.15.3 (record only)
 
