@@ -855,7 +855,9 @@ class PairedFormCritic(nn.Module):
         return self.psi(candidate, neutral) - self.psi(target, neutral)
 
 
-PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03"}
+PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
+               "pairform-sn-s05-dlr03", "pairform-sn-s05-dlr01",
+               "pairform-sn-s05-dlr003", "pairform-sn-dlr01"}
 
 
 # ================================================================
@@ -1111,6 +1113,19 @@ METHOD_RATES = {
     # pair form's winning timescale (d_lr_mult 0.03; sigma 0.5 via
     # METHOD_ENGINE). Tests whether slow-D is pair-specific.
     "direct-local-sn-sigma05-dlr003": {"d_lr_mult": 0.03},
+    # Paired-form campaign: d_lr_mult is a RECIPE override (the
+    # engine constructor rejects it as a kwarg — the dlr entries
+    # briefly sat in METHOD_ENGINE and crashed on construction;
+    # moved here 2026-12-05, same lever as direct-local-dlr025).
+    "pairform-sn-s05-dlr03": {"sigma": 0.5},
+    "pairform-sn-s05-dlr01": {"sigma": 0.5},
+    "pairform-sn-s05-dlr003": {"sigma": 0.5},
+    # Wave 2 combos: SN + sigma 0.5 + slow D (the two wave-1
+    # levers, composed).
+    "pairform-sn-s05-dlr03": {"d_lr_mult": 0.3},
+    "pairform-sn-s05-dlr01": {"d_lr_mult": 0.1},
+    "pairform-sn-s05-dlr003": {"d_lr_mult": 0.03},
+    "pairform-sn-dlr01": {"d_lr_mult": 0.1},
 }
 
 # Phase-2: method name -> extra ConditionalParticleGAN kwargs (ONE lever).
@@ -1127,10 +1142,9 @@ METHOD_ENGINE = {
     # Paired-form campaign (2026-12-05): D([G(x), neutral],
     # [target, neutral]) as a critic architecture in the stock
     # engine. dlr levers are recipe overrides; sigma via METHOD_ENGINE.
-    "pairform-dlr025": {"d_lr_mult": 0.25},
-    "pairform-dlr01": {"d_lr_mult": 0.1},
-    "pairform-dlr003": {"d_lr_mult": 0.03},
-    "pairform-sn-dlr03": {"d_lr_mult": 0.3},
+    "pairform-sn-s05-dlr03": {"sigma": 0.5},
+    "pairform-sn-s05-dlr01": {"sigma": 0.5},
+    "pairform-sn-s05-dlr003": {"sigma": 0.5},
     # Wave 3 (vs standing best sn-sigma05, iters 13-18). Entries that
     # build on sn-sigma05 carry sigma 0.5 as inherited context; the ONE
     # change per entry is named in its comment.
@@ -1354,7 +1368,9 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pair-local-r1r2-l5-con-dlr003", "arch-base", "arch-winner",
                "pairform", "pairform-s05", "pairform-s025", "pairform-sn",
                "pairform-sn-s05", "pairform-dlr025", "pairform-dlr01",
-               "pairform-dlr003", "pairform-sn-dlr03"]
+               "pairform-dlr003", "pairform-sn-dlr03",
+               "pairform-sn-s05-dlr03", "pairform-sn-s05-dlr01",
+               "pairform-sn-s05-dlr003", "pairform-sn-dlr01"]
 
 
 def main():
