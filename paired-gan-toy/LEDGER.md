@@ -1705,3 +1705,12 @@ l35-con-dlr003 0.2602 ± 0.0764 (n=25, pair_id 0.693) — its
 spread keeps growing with occasional destabilized seeds:
 at slow D the lambda-3.5 dose is the fragile variant, lambda
 2 the robust one. 150 round-2 JSONs on file.
+
+### Waves 20-21 — deepening (PG 0.16.2 era; seeds 20261303-10)
+
+n = 26-35: l2-con-dlr003 **0.2455 ± 0.0148 (n=35, pair_id
+0.695)** and l5-con-dlr003 **0.2453 ± 0.0294 (n=34, pair_id
+0.705)** — the two robust variants are numerically identical
+at depth; l35 remains the fragile dose (0.2597 ± 0.0749).
+Family final estimate: **paired_mse ~0.2455, pair_id ~0.70**.
+166 round-2 JSONs on file.
