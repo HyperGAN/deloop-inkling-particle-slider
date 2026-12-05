@@ -1742,3 +1742,12 @@ n = 28-58: l5-con-dlr003 0.2464 ± 0.0306 (n=57, pair_id
 l35-con-dlr003 0.2582 ± 0.0724 (n=28, pair_id 0.693).
 214 round-2 JSONs. Estimates immovable: family =
 **0.246-0.249 paired_mse, pair_id 0.69-0.70**.
+
+### Waves 28-29 — deepening (PG 0.16.2 era; seeds 20261334-41)
+
+n = 28-66: l5-con-dlr003 0.2455 ± 0.0291 (n=65, pair_id
+0.701), l2-con-dlr003 0.2480 ± 0.0184 (n=66, pair_id 0.691),
+l35-con-dlr003 0.2582 ± 0.0724 (n=28, pair_id 0.693).
+230 round-2 JSONs. Family final: **0.2455-0.2480 paired_mse,
+pair_id 0.69-0.70** — parity with both incumbent leaders,
+verified to n=66.
