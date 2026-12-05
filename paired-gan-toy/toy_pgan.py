@@ -219,7 +219,7 @@ class ToyResponse:
                     memory_augmented=self._memory)
 
 
-def make_rows(data, memory=False):
+def make_rows(data, memory=False, cond_mode="std"):
     rows, conds = [], []
     n, yt, yn = data["n"], data["y_t"], data["y_n"]
     mt, tok = data["m_t"], data["tok_emb"]
@@ -232,7 +232,12 @@ def make_rows(data, memory=False):
             target = yt[i].reshape(1, -1)
             neutral = yn[i].reshape(1, -1)
         rows.append(ToyRow(payload=n[i].clone(), target=target.clone(), neutral=neutral.clone()))
-        conds.append(torch.cat([tok[i], n[i]], dim=-1).reshape(-1))
+        if cond_mode == "pair":
+            # Paired-form methods: the condition IS the reference pair
+            # [target, neutral] (same 1536 dims as the std condition).
+            conds.append(torch.cat([yt[i].reshape(-1), yn[i].reshape(-1)]))
+        else:
+            conds.append(torch.cat([tok[i], n[i]], dim=-1).reshape(-1))
     return rows, torch.stack(conds).float()
 
 # ---------------------------------------------------------------- critics
@@ -802,6 +807,57 @@ def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=
     return metrics
 
 
+class PairedFormCritic(nn.Module):
+    """D([G(x), neutral], [target, neutral]) as a critic ARCHITECTURE
+    hosted by the stock engine (Mikkel's final form, 2026-12-05
+    06:49 MT: the paired shape is mandatory; the formulation stays
+    ParticleGAN's). The engine hands the critic (sample, cond) with
+    cond = [target, neutral] and sample = sigma*eps on the real
+    branch, sigma*eps + (G(x) - target)/response_scale on the fake
+    branch — the SAME eps on both branches (the engine builds the
+    fake from the real draw). candidate := target + rs*sample
+    therefore reconstructs target + rs*sigma*eps (real) resp.
+    G(x) + rs*sigma*eps (fake): a paired comparison under common
+    noise. A SHARED per-position pair encoder E maps a pair to a
+    scalar psi; score = psi([candidate, neutral]) - psi([target,
+    neutral]). No raw candidate-target difference exists anywhere
+    in the module: the comparison lives in the learned pair-
+    relation space (the relativistic mechanism), so the anchored
+    b - dist(y - t, n) form is excluded by construction. Training
+    is 100% the stock ConditionalParticleGAN (unified_v17, recipe
+    penalty, recipe optimizers); sigma / d_lr_mult move only
+    through the engine's own knobs."""
+    score_bound = 0
+
+    def __init__(self, response_scale=1.0, width=128, sn=False):
+        super().__init__()
+        self.rs = float(response_scale)
+        if sn:
+            s = nn.utils.spectral_norm
+            self.enc = nn.Sequential(s(nn.Linear(2 * D, width)), nn.GELU(),
+                                     s(nn.Linear(width, width)), nn.GELU(),
+                                     s(nn.Linear(width, 1)))
+        else:
+            self.enc = nn.Sequential(nn.Linear(2 * D, width), nn.GELU(),
+                                     nn.Linear(width, width), nn.GELU(),
+                                     nn.Linear(width, 1))
+
+    def psi(self, sample, neutral):
+        B = sample.shape[0]
+        s = sample.view(B, SEQ, D)
+        n = neutral.view(B, SEQ, D)
+        return self.enc(torch.cat([s, n], dim=-1)).squeeze(-1).mean(dim=-1)
+
+    def forward(self, response, condition):
+        target = condition[:, :RESP_DIM]
+        neutral = condition[:, RESP_DIM:2 * RESP_DIM]
+        candidate = target + self.rs * response
+        return self.psi(candidate, neutral) - self.psi(target, neutral)
+
+
+PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03"}
+
+
 # ================================================================
 # ARCHITECTURE PORT — the arch lane's cycle28 winner, adapted to
 # this toy (Mikkel, 2026-12-05 06:47 MT: "take the winner and
@@ -1065,6 +1121,16 @@ METHOD_ENGINE = {
     "direct-local-rs2": {"response_scale": 2.0},
     # Iter 11 (vs standing best SN): sigma 0.5 — sharpen the residual game.
     "direct-local-sn-sigma05": {"sigma": 0.5},
+    "pairform-s05": {"sigma": 0.5},
+    "pairform-s025": {"sigma": 0.25},
+    "pairform-sn-s05": {"sigma": 0.5},
+    # Paired-form campaign (2026-12-05): D([G(x), neutral],
+    # [target, neutral]) as a critic architecture in the stock
+    # engine. dlr levers are recipe overrides; sigma via METHOD_ENGINE.
+    "pairform-dlr025": {"d_lr_mult": 0.25},
+    "pairform-dlr01": {"d_lr_mult": 0.1},
+    "pairform-dlr003": {"d_lr_mult": 0.03},
+    "pairform-sn-dlr03": {"d_lr_mult": 0.3},
     # Wave 3 (vs standing best sn-sigma05, iters 13-18). Entries that
     # build on sn-sigma05 carry sigma 0.5 as inherited context; the ONE
     # change per entry is named in its comment.
@@ -1173,7 +1239,8 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     torch.manual_seed(seed + sum(_seed_key(method).encode()) % 1000)
     train, heldout, net = harvest(seed)
-    rows, conds = make_rows(train, memory=memory)
+    rows, conds = make_rows(train, memory=memory,
+                            cond_mode="pair" if method.startswith("pairform") else "std")
     rows = [ToyRow(payload=r.payload.to(device), target=r.target.to(device),
                    neutral=r.neutral.to(device)) for r in rows]
     conds = conds.to(device)
@@ -1188,6 +1255,10 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     backend = ToyResponse(student, net.coda, memory=memory)
     if method in ARCH_CFG:
         critic = make_arch_critic(ARCH_CFG[method]).to(device)
+    elif method.startswith("pairform"):
+        critic = PairedFormCritic(
+            response_scale=METHOD_ENGINE.get(method, {}).get("response_scale", 1.0),
+            sn=method in PAIRFORM_SN).to(device)
     elif method == "direct":
         critic = DirectCritic(2 * RESP_DIM if memory else RESP_DIM).to(device)
     elif method.startswith("direct-local") or method.startswith("direct-mem"):
@@ -1280,7 +1351,10 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pair-local-r1r2-l2-dlr003-mem", "pair-local-r1r2-l2-con-dlr0045",
                "pair-global-r1r2-dlr003", "direct-local-sn-sigma05-dlr003",
                "pair-local-r1r2-l2-con-dlr002", "pair-local-r1r2-l2-con-dlr003-lr006",
-               "pair-local-r1r2-l5-con-dlr003", "arch-base", "arch-winner"]
+               "pair-local-r1r2-l5-con-dlr003", "arch-base", "arch-winner",
+               "pairform", "pairform-s05", "pairform-s025", "pairform-sn",
+               "pairform-sn-s05", "pairform-dlr025", "pairform-dlr01",
+               "pairform-dlr003", "pairform-sn-dlr03"]
 
 
 def main():

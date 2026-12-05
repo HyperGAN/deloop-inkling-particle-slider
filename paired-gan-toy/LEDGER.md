@@ -1902,3 +1902,43 @@ like the unbounded MLP critics did. Runs: seed 20261204 for
 both, then 3-seed verification (20261205/06) for arch-winner,
 and for arch-base too if its seed-04 lands within 0.02 of
 arch-winner's.
+
+## FINAL SYNTHESIS (Mikkel, 2026-12-05 06:49 MT) — the paired form, inside ParticleGAN
+
+"finally, with that restriction, you must learn
+D([G(x), neutral], [target, neutral]). you can mess around with
+the terms but they must be target one side, G(x) other. where x
+is neutral + anything else you want. the goal remains to map
+the distribution G(x) to target... run for 10 hrs straight or
+until you find it. in parallel like last night"
+
+Reconciliation, verified against the 0.16.2 engine source: the
+stock engine builds its loss from two unary critic calls, BUT
+the fake sample is built FROM the real draw (d_fake = eps +
+(G - target)/rs, same eps), and the harness owns the condition.
+So the paired critic is expressible as an ARCHITECTURE in the
+stock engine, formulation untouched:
+- cond per row := [target, neutral] (make_rows cond_mode="pair").
+- PairedFormCritic reconstructs candidate := target + rs*sample
+  = target + rs*sigma*eps (real branch) resp. G(x) + rs*sigma*eps
+  (fake) — a paired comparison under COMMON noise.
+- A shared per-position pair encoder E scores each pair;
+  score = psi([candidate, neutral]) - psi([target, neutral]).
+  No raw candidate-target difference anywhere — the comparison
+  lives in the learned pair-relation space (the relativistic
+  mechanism), so the anchored b - dist(y - t, n) form is excluded
+  by construction. Target one side, G(x) the other, neutral in
+  both pairs, exactly as specified.
+- Training is 100% ConditionalParticleGAN / unified_v17 / PG
+  0.16.2 (recipe penalty + optimizers); sigma and d_lr_mult move
+  only through the engine's own knobs.
+Methods: pairform, pairform-s05, pairform-s025, pairform-sn,
+pairform-sn-s05, pairform-dlr025, pairform-dlr01, pairform-dlr003,
+pairform-sn-dlr03. Smoke-tested clean on the 0.16.2 layer.
+Campaign: 10 hours from ~06:50 MT (to ~16:50 MT), parallel
+batches like the night round, sharing the box with the arch
+cross-check. FOUND = stock-formulation paired form at 3-seed
+verified paired_mse <= 0.2598 AND pair_id >= 0.675 (stretch:
+beat 0.2381). Priors from the night round: beware the
+distance-from-neutral shortcut; ruin tracks critic timescale —
+here the timescale lever is the recipe's own d_lr_mult.
