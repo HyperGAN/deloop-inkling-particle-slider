@@ -11,7 +11,18 @@ DEFAULT_RECIPE), via `toy_pgan.py` on pop-os (A6000). Raw JSON in
 (PG 0.12.0 / core 0.15.3) is superseded — kept at the bottom for the
 record.
 
-## 🏆 Current leader: ARCH-WINNER (Anima Branch G + per-position gmix D, stock unified_v17, PG 0.16.2) — 3-seed mean paired_mse 0.1121, pair_id 0.907
+## 🏆 Current leader: PAIRFORM-ARCHG-S015 (paired form D([G(x), neutral], [target, neutral]) — Branch G + SN MLP pair encoder, sigma 0.15, stock unified_v17, PG 0.16.2) — 3-seed mean paired_mse 0.1117, pair_id 0.936
+
+**Board change (2026-12-05, paired-form campaign):** the
+paired form takes the board on the canonical protocol —
+`pairform-archg-s015` scores 3-seed paired_mse **0.1117**
+(0.1036 / 0.1166 / 0.1150) vs arch-winner's 0.1121, with
+pair_id **0.936** vs 0.907. Honest context: its 5-seed mean
+is 0.1147 / 0.934 — at n=5 the paired form and the residual
+game's best are in a statistical dead heat on mse, with the
+paired form ahead on pair_id. Previous leader: ARCH-WINNER
+(Anima Branch G + per-position gmix D, stock unified_v17,
+PG 0.16.2) — 3-seed mean paired_mse 0.1121, pair_id 0.907
 
 **Board change (2026-12-05, winner cross-check):** `arch-winner`
 — the arch lane's cycle28 dperpos architecture adapted to this
@@ -83,10 +94,13 @@ Recipe: SN-bounded MLP pair encoder (width 128 / 256),
 sigma 0.25, house slider G. Full wave-by-wave record in
 LEDGER.md (paired-form campaign sections).
 
-**Composition with the board architecture (seed 20261204):**
-`pairform-archg-s05` — Branch G (ARCH_WINNER) + the MLP SN
-pair encoder, sigma 0.5 — scores **0.1463 / pair_id 0.807**
-(single seed; verification + deepening in flight). The paired
+**Composition with the board architecture (verified):**
+the paired form on the Branch G, by sigma dose (3-seed
+means): s05 **0.1570 / 0.808** (5-seed 0.1579 / 0.820),
+s035 **0.1391 / 0.883** (5-seed 0.1402 / 0.884), s025
+**0.1257 / 0.907** (5-seed 0.1265 / 0.908), s015
+**0.1117 / 0.936** (5-seed 0.1147 / 0.934) — the last of
+these takes the board (see the leader note above). The paired
 form was G-starved: the same encoder that plateaued at
 0.2688 on the house slider reaches the board's class on the
 Branch reachable set. The gmix pair encoder
