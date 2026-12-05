@@ -1053,3 +1053,157 @@ r1r2 dose axis is live and pointing down.
 - **T30 pair-local-sn-noise01.** Last un-run dynamics arm from
   the original card (noise 0.1 on the fake). Prediction:
   mild smoothing ~T2; included for completeness of the grid.
+
+### Wave 4 — RESULTS (PG 0.16.2 era, seed 20261204 unless noted)
+
+| test | method | paired_mse | pair_id | cos | pooled | d_loss | score_gap |
+|---|---|---|---|---|---|---|---|
+| T23 | pair-local-r1r2-l5 | 0.3397 | 0.622 | 0.940 | 0.0236 | 0.311 | 2.726 |
+| T24 | pair-local-r1r2-l2-dsteps2 | 0.5691 | 0.505 | 0.903 | 0.0385 | 0.248 | 3.849 |
+| T25 | pair-local-hinge-m01 | 0.4634 | 0.581 | 0.922 | 0.1945 | 0.200 | 0.013 |
+| T26 | pair-local-sn-hinge-m01 | 0.4634 | 0.581 | 0.922 | 0.1945 | 0.200 | 0.015 |
+| T27 | pair-local-sn-r1r2-l2 | 0.6548 | 0.537 | 0.893 | 0.0333 | 0.463 | 1.572 |
+| T28 | pair-local-r1r2-l2 (seed 20261205) | 0.4360 | 0.566 | 0.926 | 0.0198 | 0.212 | 2.937 |
+| T29 | pair-local-r1r2-l2-con | 0.3283 | 0.619 | 0.943 | 0.0237 | 0.288 | 2.875 |
+| T30 | pair-local-sn-noise01 | 0.5861 | 0.568 | 0.913 | 0.0315 | 0.492 | 1.475 |
+
+**Analysis vs predictions:**
+- **Dose axis: third point confirms, with diminishing returns**
+  (T23): lambda 0.5/2/5 -> 0.469/0.359/0.340, pair_id rising
+  0.594/0.587/0.622. The penalty is doing real work, but the
+  trajectory still sags mid-late (0.250 @250 -> 0.423 @2000):
+  dose slows the shortcut's return, it does not remove it.
+- **dsteps2 does NOT transfer (T24, 0.5691):** the T21 win was
+  SN-specific (bounded function class + more steps = consistent
+  critic). On the penalty-bounded free critic, 2 D steps just
+  give the shortcut more optimization per G step. Composition
+  logic must be form-aware — noted for all later waves.
+- **Hinge axis CLOSED (T25/T26):** margin 0.1 is still flat
+  (d_loss pinned at exactly 2*margin, gap 0.013, baseline
+  metrics at every checkpoint). As risk-noted: the dead zone
+  swallows any margin above the init gap scale (~0.01); a
+  margin below it makes the loss effectively linear, i.e. not
+  the hinge regime at all. Relativistic hinge cannot start in
+  this game. Mechanism named, axis closed, no more hinge tests.
+- **Dose INVERTS on the SN form (T27, 0.6548 vs T14's 0.4268):**
+  SN + lambda 2 destabilizes late (0.836 @2000). Penalty dose
+  is form-specific: free critic wants more, SN critic wants
+  less. (Consistent picture: SN already spends the stability
+  budget; extra penalty distorts its critic.)
+- **Con was masked by instability (T29 — prediction WRONG,
+  happily):** on the lambda-2-stabilized game, con gives the
+  best pair-host final of the night (0.3283) AND the pair_id
+  lift the addendum predicted (0.619 vs T17's 0.587; T23's l5
+  also 0.622). Pairing pressure is real signal once D cannot
+  win on magnitude alone. T16's negative read is superseded:
+  con is a signal term whose visibility is gated by stability.
+- **Seed variance is large (T28):** r1r2-l2 seed05 = 0.4360 vs
+  seed04 0.3591 (2-seed mean 0.398). All single-seed pair-host
+  rankings inside ~0.08 are provisional; verification seeds
+  matter more here than in the engine game.
+- T30 noise01: no gain (0.5861); dynamics grid on SN is now
+  complete and closed (lr/dlr/dsteps/noise all ~T2 or worse
+  except dsteps2).
+
+**Pair-host best after 30 tests:** r1r2-l2-con 0.3283 / 0.619,
+then r1r2-l5 0.3397 / 0.622, r1r2-l2 0.3591 (2-seed 0.398).
+Gap to the pointwise winner (0.2381): ~0.09. The frontier is
+now: stabilize + pair (con) + dose, composed.
+
+### Wave 5 — hypotheses (pre-registered; PG 0.16.2 era)
+
+- **T31 pair-local-r1r2-l5-con.** The two live axes composed.
+  Prediction: best final yet (< 0.328) if dose and pairing
+  pressure are additive; pair_id >= 0.62.
+- **T32 pair-local-r1r2-l2-con, seed 20261205.** Robustness of
+  the standing best pair form (expect regression toward ~0.40
+  per T28's variance read).
+- **T33 pair-local-r1r2-l5, seed 20261205.** Same for the dose
+  leader (no con).
+- **T34 pair-local-sn-r1r2-con** (SN + lambda 0.5 + con).
+  Given T27's inversion, SN gets the LOW dose. Prediction:
+  ~T16 (0.4199) or modestly better; tests whether con's signal
+  shows on the SN family at its tolerated dose.
+- **T35 pair-local-r1r2-l2-xneut.** The other pairing slot on
+  the stabilized game (xneut was useless on the free critic,
+  T12). Post-T29 prediction revised: may now add signal like
+  con did; watch pair_id.
+- **T36 pair-local-r1r2-l2-con-lr024 / T37 ...-lr006.**
+  G-timescale pair on the best form (host lr drives G; D gets
+  lr x d_lr_mult). Late degradation = D re-separating; if G is
+  simply slower, lr024 lets it keep up (prediction: flatter
+  late trajectory); lr006 is the directional control
+  (prediction: worse). 
+- **T38 pair-local-r1r2-l10.** Dose endpoint: is lambda 5 still
+  on the slope? Prediction: ~flat vs T23 or first sign of
+  D-starvation (paired stalls high, gap -> small, d_loss up).
+
+### Wave 5 — RESULTS (PG 0.16.2 era)
+
+| test | method | seed | paired_mse | pair_id | cos | pooled | d_loss | gap |
+|---|---|---|---|---|---|---|---|---|
+| T31 | pair-local-r1r2-l5-con | 04 | 0.3307 | 0.618 | 0.943 | 0.0216 | 0.527 | 1.994 |
+| T32 | pair-local-r1r2-l2-con | 05 | 0.4633 | 0.609 | 0.925 | 0.0276 | 0.342 | 2.773 |
+| T33 | pair-local-r1r2-l5 | 05 | 0.3718 | 0.596 | 0.938 | 0.0243 | 0.377 | 2.123 |
+| T34 | pair-local-sn-r1r2-con | 04 | 0.4008 | 0.570 | 0.933 | 0.0204 | 0.727 | 1.290 |
+| T35 | pair-local-r1r2-l2-xneut | 04 | 0.3432 | 0.618 | 0.944 | 0.0234 | 0.253 | 3.233 |
+| T36 | pair-local-r1r2-l2-con-lr024 | 04 | 0.4222 | 0.600 | 0.928 | 0.0280 | 0.336 | 2.724 |
+| T37 | pair-local-r1r2-l2-con-lr006 | 04 | 0.3535 | 0.595 | 0.938 | 0.0254 | 0.172 | 3.717 |
+| T38 | pair-local-r1r2-l10 | 04 | 0.4587 | 0.587 | 0.921 | 0.0544 | 0.481 | 2.055 |
+
+**Analysis vs predictions:**
+- **Dose axis turns at lambda 10 (T38):** the dose curve is now
+  0.5/2/5/10 -> 0.469/0.359/0.340/0.459. Optimum in [2,5];
+  lambda 10 starves D (d_loss 0.481, pooled blows to 0.054).
+  Dose axis: mapped, closed.
+- **Dose + con do not stack (T31 ~= T29 ~= T23):** l5-con
+  0.3307, l2-con 0.3283, l5 0.3397 — one plateau ~0.33 for the
+  free-critic family however the stabilizers are combined.
+- **Both pairing slots work once stabilized (T35):** xneut on
+  the lambda-2 game = 0.3432 / pair_id 0.618, comparable to con.
+  Pairing pressure is a real, small (~0.02-0.03), slot-agnostic
+  term — visible only when D cannot win on magnitude.
+- **Seed variance (T32/T33):** l2-con 2-seed mean 0.396
+  (0.328/0.463); l5 2-seed mean 0.356 (0.340/0.372) — l5 is the
+  more seed-robust of the two leaders.
+- **G-timescale (T36/T37):** faster G wrecks the early game
+  (0.579 @250); slower G gives the night's best @250 peak
+  (0.2296) but still degrades to 0.354. Neither cures.
+- **THE reproducible phenomenon of the round:** every
+  r1r2-family run, every seed, peaks at paired 0.230-0.250 at
+  step 250 (0.2421, 0.2504, 0.2379, 0.2484, 0.2391, 0.2296...)
+  — pointwise-winner quality, at checkpoint, reproducibly —
+  then degrades to 0.33-0.46 by step 3000 as the score gap
+  reopens (1 -> 3+). The paired game LEARNS the pairing fast
+  and then UNLEARNS it: late-training D finds residual
+  differences between the converged G's outputs and targets
+  (increasingly artifact/noise directions, not pairing
+  directions) and G chases them. Holding the peak, not reaching
+  it, is the whole remaining problem in this host.
+
+### Wave 6 — hypotheses (pre-registered; PG 0.16.2 era)
+
+- **T39/T40: 3-seed completion** for l2-con and l5
+  (seed 20261206). Expect means ~0.39 / ~0.35 — no board claim
+  is in reach (bar for the lead is a 3-seed mean < 0.2381);
+  these pin the report's numbers.
+- **T41 con dose up (cross 1.0) / T42 con dose down (0.25)**
+  on r1r2-l2: bracket the pairing-pressure term. Prediction:
+  w10 flat-or-worse (aux term starts to dominate the main
+  comparison), w025 ~T17 (term too weak to see).
+- **T43 both slots (con + xneut on l2).** Prediction: ~T29 —
+  the two slots pressure the same relation; if it clearly
+  beats both singles, the pressures are complementary.
+- **T44 r1r2-l35-con:** dose fine point between 2 and 5 with
+  con. Prediction: ~0.33 plateau (the family ceiling).
+- **T45 r1r2-l2-con-dlr01 (d_lr_mult 0.1).** The last cheap
+  "hold the peak" candidate: a near-frozen D after early
+  learning. T18's dlr05 paradox (D separated MORE at half
+  speed) predicts failure; if dlr01 instead flattens the late
+  trajectory, D-speed was the degradation driver after all and
+  T18's read was dose-confounded.
+- **T46 r1r2-l2-con-noise01.** Instance noise on the fake:
+  smooths the exact artifact signature D overfits to.
+  Prediction: modest flattening at best (engine-side noise
+  hurt the pointwise game, iter 2 — but that noise entered
+  through a different game).

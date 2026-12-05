@@ -590,6 +590,14 @@ PAIR_CFG = {
     "pair-local-r1r2-l2-dsteps2": {"r1r2": 2.0, "d_steps": 2},
     "pair-local-sn-r1r2-l2": {"r1r2": 2.0},
     "pair-local-r1r2-l2-con": {"r1r2": 2.0, "cross": 0.5},
+    # Round-2 wave-5 (LEDGER): compose dose + pairing pressure;
+    # G-timescale pair on the best form; dose endpoint.
+    "pair-local-r1r2-l5-con": {"r1r2": 5.0, "cross": 0.5},
+    "pair-local-sn-r1r2-con": {"r1r2": 0.5, "cross": 0.5},
+    "pair-local-r1r2-l2-xneut": {"r1r2": 2.0, "cross_neutral": 0.5},
+    "pair-local-r1r2-l2-con-lr024": {"r1r2": 2.0, "cross": 0.5, "lr": 0.024},
+    "pair-local-r1r2-l2-con-lr006": {"r1r2": 2.0, "cross": 0.5, "lr": 0.006},
+    "pair-local-r1r2-l10": {"r1r2": 10.0},
 }
 PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
                     "pair-local-sn-lr006": PairLocalSN, "pair-local-sn-lr024": PairLocalSN,
@@ -603,7 +611,12 @@ PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
                     "pair-local-r1r2-l2": PairLocal, "pair-local-r1r2-dlr05": PairLocal,
                     "pair-local-hinge-m01": PairLocal, "pair-local-sn-hinge-m01": PairLocalSN,
                     "pair-local-r1r2-l5": PairLocal, "pair-local-r1r2-l2-dsteps2": PairLocal,
-                    "pair-local-sn-r1r2-l2": PairLocalSN, "pair-local-r1r2-l2-con": PairLocal}
+                    "pair-local-sn-r1r2-l2": PairLocalSN, "pair-local-r1r2-l2-con": PairLocal,
+                    "pair-local-r1r2-l5-con": PairLocal, "pair-local-sn-r1r2-con": PairLocalSN,
+                    "pair-local-r1r2-l2-xneut": PairLocal,
+                    "pair-local-r1r2-l2-con-lr024": PairLocal,
+                    "pair-local-r1r2-l2-con-lr006": PairLocal,
+                    "pair-local-r1r2-l10": PairLocal}
 
 
 def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=True, device=None):
@@ -999,7 +1012,10 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pair-local-r1r2-dlr05", "pair-local-hinge-m01",
                "pair-local-sn-hinge-m01", "pair-local-r1r2-l5",
                "pair-local-r1r2-l2-dsteps2", "pair-local-sn-r1r2-l2",
-               "pair-local-r1r2-l2-con"]
+               "pair-local-r1r2-l2-con", "pair-local-r1r2-l5-con",
+               "pair-local-sn-r1r2-con", "pair-local-r1r2-l2-xneut",
+               "pair-local-r1r2-l2-con-lr024", "pair-local-r1r2-l2-con-lr006",
+               "pair-local-r1r2-l10"]
 
 
 def main():
