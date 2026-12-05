@@ -151,6 +151,27 @@ Consequences:
   from it needs Mikkel's explicit go (asked 2026-12-04 via the main
   chat). No substitute formulation will be used in the meantime.
 
+## Re-base onto unified_v17 (2026-12-04 evening; go from Mikkel 18:17 MT)
+
+- Installed on pop-os into /tmp/pgan-libs16 (old env untouched):
+  particlegan 0.16.0 (PyPI) + particle-sliders-core 0.16.0 (git,
+  packages/particle-sliders-core); engine verified PG_VERSION 0.16.0,
+  default preset unified_v17. toy_pgan.py preset switched EMPF →
+  unified_v17; version pins recorded in every run JSON.
+- Re-seeded board (3000 steps, seed 20261204, results-pgan16/):
+  anchored **0.2362** (plateau ~250 steps), memory **0.2360** 🏆
+  (nominal lead, dead tie; memory channel 0.0202 vs 0.1101 neutral),
+  direct **0.5148** — under unified_v17 the direct game LEARNS first
+  (0.3692 @500, beating baseline 0.4634) then degrades as D separates
+  (d_loss 0.031 by 3000). The EMPF divergence verdict does not
+  transfer; FM-1 stands, with a measurable early-learning window.
+- Bar unchanged per the go: direct ≤ 0.2598 / pair_id ≥ 0.675
+  (3-seed mean). Incumbents (0.236) now sit below the bar's number.
+- Candidates (projection, local) re-measurement under unified_v17 in
+  flight; PRs #2/#3 to be updated with the new numbers.
+- Cron body updated to the unified_v17 pins; re-enabled once this
+  re-base is committed. Phase 2 starts from this board.
+
 ## Candidate PRs (from LITERATURE.md — separate from Phase-2 iteration numbering)
 
 Sweep delivered 2026-12-04: 10 candidates, all sources verified

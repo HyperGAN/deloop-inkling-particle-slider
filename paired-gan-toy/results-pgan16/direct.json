@@ -1,0 +1,66 @@
+{
+  "paired_mse": 0.5148075819015503,
+  "paired_cosine": 0.91461580991745,
+  "pair_id_accuracy": 0.5859375,
+  "pooled_meanstd_dist": 0.02307705208659172,
+  "baseline_paired_mse": 0.4634280204772949,
+  "paired_mse_ratio_vs_baseline": 1.1108684825991713,
+  "method": "direct",
+  "engine": "ConditionalParticleGAN",
+  "preset": "unified_v17",
+  "pg_version": "0.16.0",
+  "core_version": "0.16.0",
+  "steps": 3000,
+  "batch_size": 32,
+  "wall_seconds": 478.39,
+  "trainable_params": 2592,
+  "final_losses": {
+    "g_loss": 17.27642822265625,
+    "d_loss": 0.03143298625946045,
+    "g_adv": 17.274154663085938,
+    "d_adv": 0.018685877323150635,
+    "d_pen": 0.012747108936309814
+  },
+  "eval_at": {
+    "250": {
+      "paired_mse": 0.37142953276634216,
+      "paired_cosine": 0.9359474182128906,
+      "pair_id_accuracy": 0.6028646230697632,
+      "pooled_meanstd_dist": 0.022317681461572647,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.8014826820005371
+    },
+    "500": {
+      "paired_mse": 0.36916637420654297,
+      "paired_cosine": 0.9358717203140259,
+      "pair_id_accuracy": 0.609375,
+      "pooled_meanstd_dist": 0.025066815316677094,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.7965991651224072
+    },
+    "1000": {
+      "paired_mse": 0.3910585343837738,
+      "paired_cosine": 0.9324526786804199,
+      "pair_id_accuracy": 0.6015625,
+      "pooled_meanstd_dist": 0.0229443721473217,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.8438387777696607
+    },
+    "2000": {
+      "paired_mse": 0.4525623321533203,
+      "paired_cosine": 0.921605110168457,
+      "pair_id_accuracy": 0.556640625,
+      "pooled_meanstd_dist": 0.023788370192050934,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.9765536656312154
+    },
+    "3000": {
+      "paired_mse": 0.5148075819015503,
+      "paired_cosine": 0.91461580991745,
+      "pair_id_accuracy": 0.5859375,
+      "pooled_meanstd_dist": 0.02307705208659172,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 1.1108684825991713
+    }
+  }
+}

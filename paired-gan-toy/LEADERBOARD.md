@@ -1,95 +1,63 @@
 # Paired-GAN Toy — Leaderboard
 
-> ⚠️ **SUPERSEDED BOARD (2026-12-04, Mikkel's correction):** every
-> number below was measured under the **EMPF preset** (PG 0.12.0 /
-> core 0.15.3). Per the correction, the campaign trains on the
-> **released base formulation: particlegan 0.16.0 + core 0.16.0,
-> preset `unified_v17`**. In particular the direct game's divergence
-> (1.1108) is an **EMPF-specific verdict** until re-measured — Phase 2
-> does not build on it. This board is kept for the record and will be
-> replaced by the unified_v17 board (install of core 0.16.0 pending
-> Mikkel's go — see LEDGER).
-
 Primary metric: **held-out paired_mse** (lower is better). Secondary
 gate: **pair_id_accuracy**. Pooled distance is a diagnostic only.
-All ranked entries are trained through the production ParticleGAN
-core (`ConditionalParticleGAN`, EMPF preset, PG 0.12.0 / core
-0.15.3) via `toy_pgan.py` on pop-os (A6000). Raw JSON in
-`results-pgan/`. Seed 20261204 unless noted.
 
-## 🏆 Current leader: **memory-augmented anchored critic** — paired_mse 0.2445
+**Formulation (pinned, Mikkel's correction 2026-12-04):** the
+released base formulation of ParticleGAN — **particlegan 0.16.0 +
+particle-sliders-core 0.16.0, preset `unified_v17`** (the package
+DEFAULT_RECIPE), via `toy_pgan.py` on pop-os (A6000). Raw JSON in
+`results-pgan16/`. Seed 20261204 unless noted. The earlier EMPF board
+(PG 0.12.0 / core 0.15.3) is superseded — kept at the bottom for the
+record.
 
-(Seeded 2026-12-04. The teacher-anchored critic is statistically tied
-with it — 0.2441 at its best checkpoint vs 0.2474 at the shared final
-budget; the memory variant leads on the final-budget number and on
-pair_id. Lead changes are flagged here and reported when they happen.)
+## 🏆 Current leader: memory-augmented anchored critic — paired_mse 0.2360
 
-## Ranked entries (ParticleGAN, converged budgets)
+(dead tie with the plain anchored critic at 0.2362 — the lead is
+nominal, inside run-to-run noise; both are named so the tie is never
+hidden.)
 
-| entry | paired_mse | ratio | pair_id | cosine | pooled | steps | status |
-|---|---|---|---|---|---|---|---|
-| **memory-augmented anchored** 🏆 | **0.2445** | 0.528 | **0.684** | 0.957 | 0.0229 | 3000 | incumbent (real project's best form) |
-| teacher-anchored critic | 0.2474 | 0.534 | 0.675 | 0.957 | 0.0199 | 3000 | incumbent to beat |
-| no-adapter baseline | 0.4634 | 1.000 | 0.581 | 0.922 | 0.1945 | — | reference |
-| direct game (EMPF recipe defaults) | 1.1108 | 2.397 | 0.566 | 0.852 | 0.2284 | 3000 | **diverged** — see below |
+## Seeded entries (unified_v17, 3000 steps, batch 32 — all converged)
 
-Memory channel (memory entry): pass-2 memory prediction MSE 0.0192
-vs 0.1101 for the neutral state itself (−83%) — the predicted memory
-is genuinely learned through the core, as in the real project.
-
-## Convergence (paired_mse at checkpoints — amendment 4)
-
-| entry | 250 | 500 | 1000 | 2000 | 3000 | verdict |
+| entry | paired_mse | ratio vs base | pair_id | cosine | pooled | steps (wall) |
 |---|---|---|---|---|---|---|
-| anchored | — | — | 0.2445 | 0.2441 | 0.2474 | plateaued by ~1000 |
-| memory | 0.2577 | 0.2464 | 0.2459 | — | 0.2445 | plateaued by ~500–1000 |
-| direct | 1.5709 | 1.4434 | 1.3155 | 1.0491 | 1.1108 | no plateau — divergent, critic loss ≈0.04–0.12 (total separation) throughout |
+| **🏆 memory-augmented anchored** | **0.2360** | 0.509 | 0.680 | 0.959 | 0.0211 | 3000 (850 s) |
+| teacher-anchored critic | 0.2362 | 0.510 | 0.677 | 0.959 | 0.0204 | 3000 (470 s) |
+| no-adapter baseline | 0.4634 | 1.000 | 0.581 | 0.922 | 0.1945 | — |
+| direct game | 0.5148 | 1.111 | 0.586 | 0.915 | 0.0231 | 3000 (478 s) |
 
-Entries count at the shared 3000-step budget; the incumbents had
-converged well before it. The direct game was not starved — it was
-given the same budget and the same recipe and moved *away* from the
-target the whole run.
+Convergence (paired_mse at checkpoints):
+- anchored: 0.2394 @250 → 0.2355 @2000 → 0.2362 @3000 — plateaued by ~250–500 steps.
+- memory: 0.2394 @250 → 0.2360 @3000 — plateaued by ~250 steps. Memory channel: predicted-memory MSE **0.0202** vs neutral-as-memory baseline 0.1101 (−82%).
+- direct: 0.3714 @250 → **0.3692 @500 (best)** → 0.3911 @1000 → 0.4526 @2000 → 0.5148 @3000. Under unified_v17 the direct game *learns first* (beats baseline by 500 steps), then degrades monotonically as the critic separates (final d_loss 0.031, g_adv 17.3). Same failure signature as EMPF, slower and from a better peak — the critic-signal problem (FM-1), now with a measurable early window Phase 2 can attack (dynamics: d_lr_mult, update balance, sigma).
 
-## Diagnostics (ineligible for ranking)
+## The bar (unchanged form; numbers per Mikkel's go, 2026-12-04)
 
-| entry | paired_mse | note |
-|---|---|---|
-| oracle ceiling probe (MSE-trained slider) | 0.2197 | DIAGNOSTIC ONLY — reachability floor for this adapter class (pair_id 0.731) |
-| swap (another input's teacher response) | 2.7233 | pooled distance exactly 0.0000 — the pooled-vs-paired trap |
-| v1 hand-rolled entries (toy.py, `results/`) | direct 0.4404 · anchored 0.2349 · memory 0.2325 | superseded by the ParticleGAN amendment — different engine and v1 coda; kept for the record, **not comparable** |
+A direct-game formulation cracks the campaign at, mean of seeds
+20261204/05/06: **paired_mse ≤ 0.2598 AND pair_id ≥ 0.675**, no
+teacher state in the critic, no regression term in training,
+converged budget with training length recorded. Pooled wins don't
+count. Note the incumbents now sit *below* the bar's absolute number
+(0.236) — the bar stays as set; beating it means the direct game
+reaches incumbent-class paired quality without the teacher anchor.
 
-Ceiling references: oracle floor 0.2197 (the leader sits 11% above
-it); top-8 singular directions of the teacher band delta hold 55.0%
-of its energy (rank 8 of width 64 — structural).
+## Diagnostics (not ranked)
 
-## The bar (Phase 2)
+- **Swap control:** paired 2.7233 at pooled exactly 0.0000 (v2 harvest; formulation-independent — the metric suite still separates paired from pooled).
+- **Oracle ceiling probe** (MSE-trained slider, diagnostic only): 0.2197. Incumbents sit ~7% above this floor under unified_v17.
+- **Reachability ceiling (analytic, band-level):** top-8 singular directions of the slider's response Jacobian hold 55.0% of the teacher band-delta energy.
 
-A **direct-game** formulation cracks it at, mean of 3 seeds
-(20261204/05/06):
+## Candidate formulations (LITERATURE.md; PRs against this branch)
 
-- **paired_mse ≤ 0.2598** (1.05 × the anchored incumbent's 0.2474), and
-- **pair_id_accuracy ≥ 0.675**,
+Under EMPF both diverged (projection 765.68, PR #2; local critic
+54.58, PR #3). Re-measurement under unified_v17: **pending** (runs in
+flight 2026-12-04 evening; numbers land here and on the PRs).
 
-with no teacher state entering the critic and no regression term in
-training, at a converged budget with the training length recorded.
-Pooled-metric wins do not count.
+## Superseded board — EMPF preset, PG 0.12.0 / core 0.15.3 (record only)
 
-## Candidate PRs (from LITERATURE.md; all through the core, 3000 steps)
-
-| candidate | paired_mse | verdict |
-|---|---|---|
-| projection discriminator (#1) — PR #2 | 765.68 | rejected — total separation, late blow-up |
-| local / PatchGAN critic (#9) — PR #3 | 54.58 | rejected — best early reading (0.546 @250), then diverged |
-
-Leader unchanged (memory-augmented anchored, 0.2445). Three free-form
-critic architectures have now diverged through the core (concat 1.11,
-projection 765.68, local 54.58) while the bounded distance-form
-critic holds ~0.245 — see LEDGER's candidate notes.
-
-## Phase-2 iterations
-
-*(none yet — iterations run on the campaign cron; standing best
-direct-game configuration = the seeded recipe-default direct game,
-paired_mse 1.1108, i.e. the hill starts from a diverged baseline:
-the first iterations are expected to be about training dynamics and
-critic functional form, per the sweep in LITERATURE.md.)*
+| entry | paired_mse | pair_id | steps |
+|---|---|---|---|
+| 🏆 (then) memory-augmented anchored | 0.2445 | 0.684 | 3000 |
+| teacher-anchored critic | 0.2474 | 0.675 | 3000 |
+| direct game | 1.1108 (diverged) | 0.566 | 3000 |
+| baseline | 0.4634 | 0.581 | — |

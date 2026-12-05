@@ -7,13 +7,13 @@
    0.15.3. The v1 seeded entries were trained by a hand-rolled loop and
    are therefore **ineligible — diagnostics only**. The leaderboard was
    re-seeded through the core (`toy_pgan.py`).
-   **Correction (Mikkel, 2026-12-04 11:56 MT):** the preset is NOT
-   EMPF. The campaign uses the **released base formulation of the
-   latest ParticleGAN: particlegan 0.16.0 + core 0.16.0, preset
-   `unified_v17` (the package DEFAULT_RECIPE), as-is** — tuning around
-   it is allowed, substituting it is not. All EMPF-measured entries
-   are superseded pending re-measurement under unified_v17 (install
-   of core 0.16.0 pending Mikkel's go — see LEDGER).
+   **Correction (Mikkel, 2026-12-04 11:56 MT; go 18:17 MT):** the
+   preset is NOT EMPF. The campaign uses the **released base
+   formulation of the latest ParticleGAN: particlegan 0.16.0 + core
+   0.16.0, preset `unified_v17` (the package DEFAULT_RECIPE), as-is**
+   — tuning around it is allowed, substituting it is not. Re-based
+   2026-12-04 evening: board re-measured under unified_v17
+   (results-pgan16/); the EMPF board is superseded history.
 2. **Toy v2 contract change (forced by the core, logged in LEDGER):**
    rows are whole input sequences (the core calls `generated()` per
    row; per-position rows made a step ~0.85 s of pure overhead), the

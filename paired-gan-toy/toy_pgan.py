@@ -2,9 +2,12 @@
 
 Amendment (Mikkel, 2026-12-04): all campaign training runs through the
 real ParticleGAN — `particle_sliders.engine.ConditionalParticleGAN`,
-preset "empf", optimizer_dense_profile "recipe", ParticleGAN 0.12.0 /
-particle-sliders-core 0.15.3 (the family standard). The v1 hand-rolled
-loop (toy.py) is superseded; its entries are diagnostics only.
+ParticleGAN 0.16.0 / particle-sliders-core 0.16.0. Correction
+(2026-12-04 11:56 MT, go confirmed 18:17 MT): the formulation is the
+released base formulation, preset "unified_v17" (the package
+DEFAULT_RECIPE), optimizer_dense_profile "recipe" — NOT EMPF (the
+EMPF board measured earlier is superseded). The v1 hand-rolled loop
+(toy.py) is superseded; its entries are diagnostics only.
 
 How the toy maps onto the core's contract (same shape as the GLiDE
 product binding):
@@ -359,7 +362,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
         critic = AnchoredCritic(RESP_DIM).to(device)
     game = ConditionalParticleGAN(
         backend, rows, critic, conditions=conds, particles=backend.particles,
-        preset="empf", optimizer_dense_profile="recipe",
+        preset="unified_v17", optimizer_dense_profile="recipe",
         response_domain="continuous_vector", penalty_input_domain="continuous",
         total_steps=steps, seed=seed + sum(method.encode()) % 1000,
         batch_size=batch_size, recipe_overrides=rates or {},
@@ -377,7 +380,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
                       f"d_loss {last['d_loss']:.3f} g_loss {last['g_loss']:.3f}", flush=True)
     metrics = evaluate(student, net.coda, heldout, memory=memory)
     metrics.update({"method": method, "engine": "ConditionalParticleGAN",
-                    "preset": "empf", "pg_version": "0.12.0", "core_version": "0.15.3",
+                    "preset": "unified_v17", "pg_version": "0.16.0", "core_version": "0.16.0",
                     "steps": steps, "batch_size": batch_size,
                     "wall_seconds": round(time.time() - t0, 2),
                     "trainable_params": sum(p.numel() for p in student.parameters()),
