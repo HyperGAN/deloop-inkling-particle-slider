@@ -575,6 +575,21 @@ PAIR_CFG = {
     "pair-local-sn-band": {"neutral": "band"},
     "pair-zero": {"neutral": "zero"},
     "pair-local-xneut": {"cross_neutral": 0.5},
+    # Round-2 wave-3 dose/timescale probes on the r1r2 arm (T13
+    # follow-ups, LEDGER): stronger penalty, slower critic.
+    "pair-local-r1r2-l2": {"r1r2": 2.0},
+    "pair-local-r1r2-dlr05": {"r1r2": 0.5, "d_lr_mult": 0.5},
+    # Hinge dead-zone probe (wave-2 finding): margin 1.0 is flat at
+    # this game's initial gap scale (~0.01); margin 0.1 tests
+    # whether the loss-shape axis lives at a matched scale.
+    "pair-local-hinge-m01": {"loss": "hinge", "margin": 0.1},
+    "pair-local-sn-hinge-m01": {"loss": "hinge", "margin": 0.1},
+    # Round-2 wave-4 (LEDGER): dose continuation + compositions
+    # of the measured wins (r1r2 dose, dsteps2, con).
+    "pair-local-r1r2-l5": {"r1r2": 5.0},
+    "pair-local-r1r2-l2-dsteps2": {"r1r2": 2.0, "d_steps": 2},
+    "pair-local-sn-r1r2-l2": {"r1r2": 2.0},
+    "pair-local-r1r2-l2-con": {"r1r2": 2.0, "cross": 0.5},
 }
 PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
                     "pair-local-sn-lr006": PairLocalSN, "pair-local-sn-lr024": PairLocalSN,
@@ -584,7 +599,11 @@ PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
                     "pair-local-con": PairLocal, "pair-local-sn-con": PairLocalSN,
                     "pair-local-hinge": PairLocal, "pair-local-sn-hinge": PairLocalSN,
                     "pair-local-band": PairLocal, "pair-local-sn-band": PairLocalSN,
-                    "pair-zero": PairLocal, "pair-local-xneut": PairLocal}
+                    "pair-zero": PairLocal, "pair-local-xneut": PairLocal,
+                    "pair-local-r1r2-l2": PairLocal, "pair-local-r1r2-dlr05": PairLocal,
+                    "pair-local-hinge-m01": PairLocal, "pair-local-sn-hinge-m01": PairLocalSN,
+                    "pair-local-r1r2-l5": PairLocal, "pair-local-r1r2-l2-dsteps2": PairLocal,
+                    "pair-local-sn-r1r2-l2": PairLocalSN, "pair-local-r1r2-l2-con": PairLocal}
 
 
 def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=True, device=None):
@@ -638,9 +657,10 @@ def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=
     def rel_terms(s_r, s_f):
         """(d_loss, g_loss) for the configured relativistic loss shape."""
         if cfg.get("loss") == "hinge":
+            mg = cfg.get("margin", 1.0)
             d = s_r - s_f
-            return (F.relu(1 - d).mean() + F.relu(1 + d).mean(),
-                    F.relu(1 + d).mean() + F.relu(1 - d).mean())
+            return (F.relu(mg - d).mean() + F.relu(mg + d).mean(),
+                    F.relu(mg + d).mean() + F.relu(mg - d).mean())
         return (bce(s_r - s_f, torch.ones_like(s_r)) + bce(s_f - s_r, torch.zeros_like(s_f)),
                 bce(s_f - s_r, torch.ones_like(s_f)) + bce(s_r - s_f, torch.zeros_like(s_r)))
 
@@ -975,7 +995,11 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pair-local-sn-mem", "pair-local-r1r2", "pair-local-sn-r1r2",
                "pair-local-con", "pair-local-sn-con", "pair-local-hinge",
                "pair-local-sn-hinge", "pair-local-band", "pair-local-sn-band",
-               "pair-zero", "pair-local-xneut"]
+               "pair-zero", "pair-local-xneut", "pair-local-r1r2-l2",
+               "pair-local-r1r2-dlr05", "pair-local-hinge-m01",
+               "pair-local-sn-hinge-m01", "pair-local-r1r2-l5",
+               "pair-local-r1r2-l2-dsteps2", "pair-local-sn-r1r2-l2",
+               "pair-local-r1r2-l2-con"]
 
 
 def main():

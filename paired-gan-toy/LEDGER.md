@@ -735,3 +735,321 @@ pair with a WRONG neutral must score below the real pair).
 Controls stay the pointwise winner + anchored leader; era rules
 and 3-seed board discipline unchanged. Night report due to the
 main chat at 08:00 MT.
+
+### Mandate extension (Mikkel, 2026-12-04 23:34 MT)
+
+30-test cap LIFTED: parallel waves (8 workers) run until 08:00 MT
+2026-12-05, headline = the paired host all night (pointwise /
+anchored = controls only). New axes at HEAD d89b501: hinge loss,
+neutral-source (band / zero ablation), mismatched-neutral
+negatives. Dig-deep discipline unchanged.
+
+### Wave 2 — gating axes (8 tests, seed 20261204; hypotheses pre-registered before launch AND before wave-1 results were read)
+
+- **T7 pair-zero (ABLATION: neutral zeroed in both pairs).**
+  Foundational: does D use the neutral at all? If the neutral
+  carries the pairing, zeroing it degrades the game toward a
+  marginal comparison: prediction — pair_id falls hard toward the
+  no-pairing regime and paired_mse worsens materially vs
+  pair-local (T1). If pair-zero ~= pair-local, the neutral is
+  decorative, D is judging samples not relations, and EVERY pair
+  result this round must be reinterpreted before further spend.
+- **T8 pair-local-band** (pair's neutral element = band state n,
+  not the response y_n). The teacher's loop lives in band space;
+  the relation may be easier to judge there. Prediction:
+  paired_mse <= T1, pair_id up. (Neutral is the frozen student's
+  own band state, identical across both pairs — not teacher
+  state, no leakage.)
+- **T9 pair-local-sn-band.** Composition of T8 with SN. If both
+  levers bind, this is wave 2's best; if band's gain vanishes
+  under SN, the two were fixing the same signal problem.
+- **T10 pair-local-hinge** (relativistic hinge). Loss-shape axis:
+  hinge gives linear gradients outside the margin and zero inside
+  — prediction: gap settles near the margin instead of closing to
+  ~0, late-training trajectory flatter than BCE (T1), paired_mse
+  comparable; rules loss shape in/out as a binding axis.
+- **T11 pair-local-sn-hinge.** Does hinge add anything on top of
+  SN? Prediction: ~T2 unless the mechanisms bind different
+  failures (saturation vs separation).
+- **T12 pair-local-xneut** (mismatched-neutral negatives: real
+  pair must also beat target against another row's neutral).
+  The ablation's complement — forces D to condition ON the
+  neutral. Prediction: if D under-uses the neutral (watch T7),
+  xneut lifts pair_id SPECIFICALLY (the -con prediction shape,
+  applied to the neutral slot instead of the target slot).
+- **T13 pair-local-r1r2** (R3GAN prescription: RpGAN +
+  zero-centered R1+R2, lambda 0.5, host-side). R3GAN's claim is
+  regularization, not architecture, stabilizes the relativistic
+  game. Prediction: smoothest non-oscillating gap closure of the
+  free-critic arms; if T1 separates/oscillates and T13 does not,
+  the penalty — expressible only because the host owns its loss —
+  is the mechanism, and SN's Phase-2 win gets a rival explanation.
+- **T14 pair-local-sn-r1r2.** Penalty on top of SN. Prediction:
+  ~T2 if SN already supplies the stability; better only if R1+R2
+  binds a different failure than the Lipschitz bound.
+
+### Wave 1 — RESULTS (PG 0.16.0 era, seed 20261204, host runs ~17-32 s each)
+
+| test | method | paired_mse | pair_id | cos | pooled | d_loss | score_gap |
+|---|---|---|---|---|---|---|---|
+| T1 | pair-local | 16.5883 | 0.298 | 0.450 | 8.7614 | 0.000 | 17.53 |
+| T2 | pair-local-sn | 0.6479 | 0.523 | 0.901 | 0.0431 | 0.483 | 1.477 |
+| T3 | pair-local-snscale | 5.2476 | 0.430 | 0.653 | 2.0421 | 0.000 | 14.25 |
+| T4 | pair-local-softband | 1.0218 | 0.501 | 0.835 | 0.1700 | 0.0002 | 9.56 |
+| T5 | pair-global | 10.1943 | 0.415 | 0.644 | 4.6696 | 0.000 | 276.6 |
+| T6 | pair-local-ragan | 10.7960 | 0.367 | 0.469 | 4.8538 | 0.000 | 19.60 |
+
+**Analysis vs the pre-registered predictions — the headline
+prediction was WRONG, informatively.** The relativistic form did
+NOT resist separation: with a free critic it separates faster and
+harder than the pointwise game ever did (T1: d_loss exactly 0,
+gap 17.5, paired_mse 0.83 @250 -> 16.59 @3000; T5/T6 the same at
+gap 277 / 19.6). Only SN (T2) kept the game alive at all — and
+even it degrades slowly (0.527 -> 0.648, WORSE than the 0.4634
+baseline) with a healthy-looking mid-band d_loss 0.483 and an
+unclosed gap of 1.477.
+
+**Mechanism (the shortcut, identified):** at init the slider is
+zero-init, so candidate == neutral exactly, while target =
+neutral + teacher delta. The pair task is therefore trivially
+separable from step 0 on ONE feature: **distance from neutral**
+(real pair's sample sits a full teacher-delta away from the
+neutral; fake pair's sample sits ON it). D learns "far from
+neutral = real"; G's gradient then pushes the candidate AWAY
+from neutral in whatever direction increases D's score — not
+toward the target — and paired_mse explodes. This is the
+addendum's shortcut signature in mirror image: the gap slams
+OPEN (not shut) while pairing stalls/collapses. It also explains
+T3 (snscale): the learnable gain is trained by D's loss, D wants
+capacity, the gain escapes the bound -> separation. And T4: a
+soft clamp bounds each logit but the DIFFERENCE of two clamped
+logits still saturates once g grows. T2's SN bounds the slope of
+the distance feature, so G is not flung out — but the surviving
+signal still points "away" more than "toward", hence slow
+degradation under a healthy-looking d_loss. **d_loss health is
+not sufficient evidence of teaching in the paired form; the gap
+direction is the tell.**
+
+Ruled in/out: (i) row-pairing alone does not fix FM-1 — the
+paired game's initial condition CONTAINS a shortcut the
+pointwise noise-residual game does not (there the real branch is
+noise and the fake is noise+residual, symmetric around 0 — no
+free magnitude feature). (ii) RaGAN's batch-mean comparison does
+not dilute the shortcut (same feature, batch version). (iii) The
+anchored critic's success is now explained from the other side:
+comparing candidate to TARGET (learned distance y - t) denies D
+the distance-from-neutral feature entirely.
+
+Wave 2 (already launched: zero/band/hinge/xneut/r1r2 arms) is
+exactly the right probe set for this diagnosis: pair-zero tests
+whether the neutral matters at all under the shortcut; xneut
+(target vs wrong neutral) is a comparison the magnitude feature
+CANNOT win, so it isolates relational signal; r1r2 tests whether
+penalty pressure blunts the shortcut's slope like SN did, but
+without bounding capacity.
+
+### Wave 2 — RESULTS (PG 0.16.0 era, seed 20261204)
+
+| test | method | paired_mse | pair_id | cos | pooled | d_loss | score_gap |
+|---|---|---|---|---|---|---|---|
+| T7 | pair-zero (ablation) | 1.8761 | 0.431 | 0.772 | 1.2710 | 0.000 | 73.2 |
+| T8 | pair-local-band | 5.7809 | 0.403 | 0.597 | 1.8599 | 0.000 | 16.6 |
+| T9 | pair-local-sn-band | 1.7503 | 0.559 | 0.910 | 0.2138 | 0.432 | 1.565 |
+| T10 | pair-local-hinge | 0.4634 | 0.581 | 0.922 | 0.1945 | 2.000 | 0.013 |
+| T11 | pair-local-sn-hinge | 0.4634 | 0.581 | 0.922 | 0.1945 | 2.000 | 0.015 |
+| T12 | pair-local-xneut | 1.8835 | 0.449 | 0.765 | 0.4937 | 0.000 | 170.9 |
+| T13 | pair-local-r1r2 | 0.4690 | 0.594 | 0.920 | 0.0296 | 0.135 | 3.799 |
+| T14 | pair-local-sn-r1r2 | 0.4268 | 0.583 | 0.927 | 0.0244 | 0.463 | 1.466 |
+
+**Analysis vs predictions:**
+- **T7 pair-zero diverged (gap 73)** — with the neutral zeroed, D
+  separates just as totally. The neutral is NOT the separation
+  feature; the sample-side magnitude feature is available with
+  any (or no) neutral. The ablation gates interpretation as
+  designed: nothing in waves 1-2 shows D using the RELATION; all
+  separations are consistent with distance-from-neutral (or
+  -origin). Pairing pressure has not yet been isolated in any
+  arm — the -con arms (wave 3) are the first designed to force it.
+- **T8/T9 band neutral: no rescue.** Free critic diverges (T8);
+  SN-band (T9) tracks SN-response early (0.556 @250) then blows
+  up late (0.80 @2000 -> 1.75 @3000) despite d_loss 0.43 — late
+  G-side destabilization, worse than T2. Band space does not
+  defuse the shortcut. Neutral-source axis: closed (response
+  neutral >= band neutral; zero proves the slot is not the lever).
+- **T10/T11 hinge: DEAD, and the code says why (read, not a
+  bug).** rel_terms hinge is per-sample and standard:
+  relu(1-d)+relu(1+d) for both losses. For |d|<1 both terms are
+  active and their gradients cancel EXACTLY — the loss is flat
+  inside the margin. At init both pairs pass through the same
+  fresh critic, so per-sample gaps start ~0.01 (measured end
+  gap 0.013), deep inside the dead zone: no gradient ever flows,
+  the adapter never moves (metrics identical to the no-adapter
+  baseline at every checkpoint, d_loss pinned at exactly 2.0).
+  BCE escapes the same init because its gradient is maximal at
+  d~0. Verdict: relativistic hinge at margin 1.0 is dead on
+  arrival in this host — the loss-shape axis is NOT ruled out,
+  only this margin. Probe queued (wave 4): margin 0.1 variants
+  (host cfg "margin", minimal addition) — if hinge then trains,
+  the axis lives; the dead zone is the finding either way.
+- **T12 xneut diverged worst-in-class (gap 171).** The
+  mismatched-neutral auxiliary (weight 0.5) does not restrain
+  the main term's shortcut; D wins the main comparison on
+  magnitude and the aux term with it. Neutral-slot pairing
+  pressure: ruled out as a stabilizer for the free critic.
+- **T13 r1r2: the night's first real signal.** Trajectory
+  0.2403 @250 (!), 0.2688 @500, 0.4272, 0.8097, 0.4690 — the
+  free critic TEACHES at anchored-class level for ~250-500
+  steps (0.2403 @250 vs anchored's own 0.2394 @250) under the
+  R1+R2 penalty, then destabilizes mid-training and partially
+  recovers. d_loss 0.135 / gap 3.80 at end: D is winning again
+  late, but the penalty caps the damage (final 0.469 vs T1's
+  16.6). R3GAN's claim survives contact: regularization, not
+  architecture, is what lets the relativistic game teach. What
+  fails is SUSTAINING it — dose (lambda) and D-timescale are
+  the obvious next probes.
+- **T14 sn-r1r2: 0.4268, noisy** (0.52/0.76/0.69/0.80/0.43) —
+  better than SN alone (0.6479), consistent with penalty and
+  Lipschitz bound blunting the same shortcut through different
+  geometry; the oscillation says neither is dosed right yet.
+
+**Standing picture after 14 tests:** every failure is the
+distance-from-neutral shortcut or a dead/flat loss; every
+success is a slope-limiter (SN, R1+R2) letting the game teach
+briefly. The paired game's problem is not signal absence — T13
+proves bar-class signal exists at @250 — it is that D's shortcut
+gradient eventually outgrows every fixed dose of regularization
+tried so far.
+
+### Wave 3 — hypotheses (pre-registered; seed 20261204, era at launch)
+
+- **T15 pair-local-con** (mismatched-TARGET negatives, w 0.5).
+  Unlike xneut, the aux comparison (real vs wrong-row target,
+  SAME neutral) is one the magnitude feature cannot cleanly
+  win: both samples are genuine targets at similar distance
+  from the neutral, so D must use row-specific fit. Addendum
+  prediction stands: pair_id lifts SPECIFICALLY. Risk: the main
+  term still separates (T12's lesson) — watch whether d_loss
+  stays off 0 longer than T1's did.
+- **T16 pair-local-sn-con.** SN + con: the two stabilizers that
+  act on different terms (slope bound + pairing pressure).
+  Prediction: best final of the con pair; if it also degrades,
+  degradation is G-side, not D-side.
+- **T17 pair-local-r1r2-l2** (lambda 0.5 -> 2.0; config
+  addition). T13 dose-response: prediction — oscillation
+  amplitude shrinks, the @250-class peak is retained longer,
+  final < 0.469. If instead the peak dies, the penalty was
+  already past optimum and T13's window was the dose's edge.
+- **T18 pair-local-r1r2-dlr05** (d_lr_mult 0.5; config
+  addition). Timescale instead of dose: prediction — slower
+  destabilization, final between T13's peak and final; tests
+  whether T13's mid-training blowup is D-speed or D-strength.
+- **T19 pair-local-sn-lr006 / T20 pair-local-sn-dlr05 /
+  T21 pair-local-sn-dsteps2** (dynamics grid on the SN form,
+  from the original card). Predictions: lr006 flattens T2's
+  slow degradation if it is timescale-driven; dlr05 similar via
+  D only; dsteps2 (2 D steps) is the reverse dose — prediction:
+  WORSE (more D pressure on a D-advantaged game), included as
+  the directional control.
+- **T22 pair-local-sn-mem** (pairs over [y, m_hat] vs
+  [y_t, m_t]). The memory channel gives the pair a second,
+  harder-to-shortcut component (predicted pass-2 memory is a
+  768-dim structured object, not a magnitude). Prediction:
+  pair_id and memory-channel learning beat T2; if the shortcut
+  dominates both channels equally, no gain — that would bound
+  the memory mechanism's value in pair form.
+
+### ERA SWITCH (2026-12-05 ~00:0x MT)
+
+**/tmp/pgan-libs162-fixed landed on pop-os: particlegan 0.16.2 +
+core 0.16.0, engine import verified.** Waves 1-3 are PG 0.16.0
+era; wave 4 onward runs PYTHONPATH=/tmp/pgan-libs162-fixed
+(PG 0.16.2 era). Caveat recorded once: the paired host's training
+path never calls the stock engine (self-contained host + torch),
+so pair entries are era-insensitive by construction — the label
+is kept for discipline and because the toy records it; stock-
+engine entries (none this round so far) would be era-bound.
+
+### Wave 3 — RESULTS (PG 0.16.0 era, seed 20261204)
+
+| test | method | paired_mse | pair_id | cos | pooled | d_loss | score_gap |
+|---|---|---|---|---|---|---|---|
+| T15 | pair-local-con | 2.1650 | 0.465 | 0.762 | 0.6663 | 0.000 | 219.4 |
+| T16 | pair-local-sn-con | 0.4199 | 0.585 | 0.931 | 0.0309 | 0.741 | 1.252 |
+| T17 | pair-local-r1r2-l2 | 0.3591 | 0.587 | 0.937 | 0.0257 | 0.163 | 3.483 |
+| T18 | pair-local-r1r2-dlr05 | 0.4103 | 0.577 | 0.928 | 0.0262 | 0.053 | 5.109 |
+| T19 | pair-local-sn-lr006 | 0.7039 | 0.538 | 0.888 | 0.0448 | 0.502 | 1.427 |
+| T20 | pair-local-sn-dlr05 | 0.6746 | 0.535 | 0.897 | 0.0557 | 0.475 | 1.488 |
+| T21 | pair-local-sn-dsteps2 | 0.4612 | 0.581 | 0.921 | 0.0285 | 0.478 | 1.461 |
+| T22 | pair-local-sn-mem | 0.3866 | 0.594 | 0.934 | 0.0560 | 1.102 | 0.423 |
+
+**Analysis vs predictions:**
+- **Dose beats timescale (T17 vs T18).** lambda 0.5 -> 2.0:
+  final 0.469 -> 0.359, oscillation replaced by slow degradation,
+  @250 peak retained (0.2421). Halving D's lr instead (T18):
+  0.410, and D separates MORE by the end (d_loss 0.053, gap
+  5.11) — the binding variable is penalty STRENGTH, not D speed.
+  Dose-response is now a measured axis with two points; wave 4
+  extends it (lambda 5).
+- **Con: form-dependent (T15 vs T16).** On the free critic the
+  mismatched-target term changes nothing (diverges, gap 219) —
+  pairing pressure cannot act while the main term is shortcut-
+  dominated. On SN it is the best SN final yet (0.4199, flattest
+  trajectory, smallest SN gap 1.252, highest d_loss 0.741 =
+  least confident D). BUT pair_id did NOT lift specifically
+  (0.585, in family range 0.58-0.59): the addendum's pair_id
+  prediction is NOT confirmed — con reads as another stabilizer,
+  not as pairing signal. Honest negative for the contrastive
+  hypothesis as implemented (weight 0.5, target slot).
+- **T21 dsteps2 surprise:** 2 D steps IMPROVED the SN form
+  (0.4612 vs T2 0.6479), against the pre-registered prediction.
+  With D's function class bounded, extra D steps give G a more
+  consistent (near-optimal bounded) critic — the reverse-dose
+  logic only holds for unbounded critics. Directional control
+  earned its keep.
+- **T19/T20:** slowing lr (either side) does nothing for SN —
+  its slow degradation is not timescale-driven.
+- **T22 sn-mem:** y-channel 0.3866 (2nd-best SN final) with the
+  smallest score_gap of the night (0.423) — the joint pair is
+  genuinely harder to separate — BUT the memory channel itself
+  failed: memory MSE 0.7806, far worse than the neutral-as-memory
+  baseline 0.1101 (anchored form: 0.0202). In pair form the
+  memory head is not taught; the y-gain may be a regularization
+  side-effect of the harder critic task. Parked: mem does not
+  compose in pair form as implemented.
+
+**Pair-host finals ranking (22 tests):** r1r2-l2 0.3591 <
+sn-mem 0.3866 < r1r2-dlr05 0.4103 < sn-con 0.4199 < sn-r1r2
+0.4268 < sn-dsteps2 0.4612 < hinge DEAD < r1r2 0.4690 < sn
+0.6479 < everything free/unpenalized (diverged 1.0-16.6).
+Still 0.12 short of the pointwise winner (0.2381) — but the
+r1r2 dose axis is live and pointing down.
+
+### Wave 4 — hypotheses (pre-registered; PG 0.16.2 era, seed 20261204 unless noted)
+
+- **T23 pair-local-r1r2-l5** (lambda 5.0; config addition).
+  Dose continuation. Prediction: final < 0.359 with slower
+  degradation if the axis holds; a flat ~0.45 stall would mean
+  the penalty now starves D — either read is decisive.
+- **T24 pair-local-r1r2-l2-dsteps2** (config addition). Compose
+  the two independent wins (dose + T21's bounded-D consistency;
+  here D is penalty-bounded, not SN-bounded). Prediction:
+  final < 0.359 if the dsteps2 mechanism transfers.
+- **T25 pair-local-hinge-m01 / T26 pair-local-sn-hinge-m01**
+  (margin 0.1). Dead-zone probe. Risk noted in advance: init
+  gaps ~0.013 < 0.1, so flatness may persist — if both are flat
+  again, hinge is impractical at ANY margin above the init gap
+  scale and the axis closes with the mechanism named.
+- **T27 pair-local-sn-r1r2-l2** (config addition). Does the
+  dose-response transfer across critic forms? Prediction:
+  improves T14 (0.4268) toward ~0.36-0.40 if dose is form-
+  independent.
+- **T28 pair-local-r1r2-l2, seed 20261205.** Robustness of the
+  standing best pair form (2nd seed; also first 0.16.2-era
+  repeat of an 0.16.0-era arm — era caveat above applies).
+- **T29 pair-local-r1r2-l2-con** (config addition). Pairing
+  pressure on the best stabilized game. Prediction (sharpened
+  by T16's negative): pair_id does NOT lift; if it does
+  (> 0.62), con was masked by instability all along.
+- **T30 pair-local-sn-noise01.** Last un-run dynamics arm from
+  the original card (noise 0.1 on the fake). Prediction:
+  mild smoothing ~T2; included for completeness of the grid.
