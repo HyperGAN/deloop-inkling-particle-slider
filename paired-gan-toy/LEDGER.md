@@ -1734,3 +1734,11 @@ on top of the pointwise winner (0.2381 / 0.697) and the
 anchored leaders (0.2360 / 0.680), with pair_id at or above
 both. Final cadence waves run to the boundary; closing
 summary follows at the end of the round.
+
+### Waves 26-27 — deepening (PG 0.16.2 era; seeds 20261326-33)
+
+n = 28-58: l5-con-dlr003 0.2464 ± 0.0306 (n=57, pair_id
+0.701), l2-con-dlr003 0.2491 ± 0.0191 (n=58, pair_id 0.691),
+l35-con-dlr003 0.2582 ± 0.0724 (n=28, pair_id 0.693).
+214 round-2 JSONs. Estimates immovable: family =
+**0.246-0.249 paired_mse, pair_id 0.69-0.70**.
