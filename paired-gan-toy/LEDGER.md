@@ -1722,3 +1722,15 @@ n = 26-43: l5-con-dlr003 0.2460 ± 0.0294 (n=42, pair_id
 l35-con-dlr003 0.2597 ± 0.0749 (n=26, pair_id 0.693).
 182 round-2 JSONs on file. Family estimate unchanged:
 **~0.246-0.248 paired_mse, pair_id ~0.69-0.70**.
+
+### Waves 24-25 — deepening (PG 0.16.2 era; seeds 20261319-25)
+
+n = 28-50: l5-con-dlr003 0.2442 ± 0.0281 (n=49, pair_id
+0.703), l2-con-dlr003 0.2480 ± 0.0189 (n=50, pair_id 0.691),
+l35-con-dlr003 0.2582 ± 0.0724 (n=28, pair_id 0.693).
+198 round-2 JSONs. The family's deepest estimate:
+**paired_mse 0.244-0.248, pair_id 0.69-0.70** — statistically
+on top of the pointwise winner (0.2381 / 0.697) and the
+anchored leaders (0.2360 / 0.680), with pair_id at or above
+both. Final cadence waves run to the boundary; closing
+summary follows at the end of the round.
