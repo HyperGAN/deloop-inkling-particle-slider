@@ -11,7 +11,17 @@ DEFAULT_RECIPE), via `toy_pgan.py` on pop-os (A6000). Raw JSON in
 (PG 0.12.0 / core 0.15.3) is superseded — kept at the bottom for the
 record.
 
-## 🏆 Current leader: DIRECT game — spectral-norm local critic + sigma 0.5 — paired_mse 0.2332 (seed 20261204), 3-seed mean 0.2381
+## 🏆 Current leader: ARCH-WINNER (Anima Branch G + per-position gmix D, stock unified_v17, PG 0.16.2) — 3-seed mean paired_mse 0.1121, pair_id 0.907
+
+**Board change (2026-12-05, winner cross-check):** `arch-winner`
+— the arch lane's cycle28 dperpos architecture adapted to this
+toy (rank 16, bank 256x4, branch width 96, per-position critic
+scoring; stock ConditionalParticleGAN, formulation untouched) —
+scores paired_mse **0.1121** (seeds 20261204/05/06: 0.1061 /
+0.1136 / 0.1165, sd 0.0054) and pair_id **0.907**, beating the
+previous leader's 0.2381 / 0.697 by ~53% on the primary metric.
+See the architecture-family section below. Previous leader:
+DIRECT game — spectral-norm local critic + sigma 0.5 — paired_mse 0.2332 (seed 20261204), 3-seed mean 0.2381
 
 **🎯 BAR MET (3-seed verified, 2026-12-04):** the direct-game entry
 `direct-local-sn-sigma05` scores paired_mse **0.2381** (mean of
@@ -102,6 +112,38 @@ winner does NOT improve at dlr 0.03 (control: 0.2522 vs its own
 timescale (mem MSE 0.44 vs anchored form's 0.0202). Relativistic
 hinge is dead in this host at any usable margin (flat region
 swallows the ~0.01 initial gaps).
+
+## Architecture family — Anima Branch/gmix (PG 0.16.2, stock engine)
+
+Mikkel's order (2026-12-05 06:47 MT): the arch lane's cycle28
+winner, adapted to this toy, on the newest ParticleGAN. Both
+entries run through the STOCK ConditionalParticleGAN
+(unified_v17, particlegan 0.16.2) — only the G/D architecture
+differs from the seeded entries above. Same toy problem, same
+metrics: these numbers ARE comparable to the board (the arch
+lane's own-toy 0.0726 is a different problem instance and is
+not compared here).
+
+| entry | paired_mse | pair_id | cosine | pooled (meanstd) | steps (wall) |
+|---|---|---|---|---|---|
+| **🏆 arch-winner (3-seed mean)** | **0.1121** | **0.907** | 0.981 | 0.0035 | 3000 (~1310 s ea) |
+| arch-winner seed 20261204 | 0.1061 | 0.928 | 0.982 | 0.0033 | 3000 (1312 s) |
+| arch-winner seed 20261205 | 0.1136 | 0.915 | 0.981 | 0.0035 | 3000 (1343 s) |
+| arch-winner seed 20261206 | 0.1165 | 0.878 | 0.980 | 0.0037 | 3000 (1277 s) |
+| arch-base (seed 20261204 only) | 0.2459 | 0.701 | 0.957 | 0.0142 | 3000 (1358 s) |
+
+Convergence (paired_mse at checkpoints, d_loss in parens):
+- arch-winner s04: 0.1408 (0.56) → 0.1257 (0.51) → 0.1169 (0.56) → 0.1099 (0.56) → **0.1061** (0.64). Monotone; d_loss in the healthy ~0.5 band at every checkpoint, all three seeds (range 0.47–0.64) — the gmix critics never separate.
+- arch-base s04: 0.2905 (0.33) → 0.2544 (0.21) → 0.2547 (0.22) → 0.2504 (0.14) → **0.2459** (0.11). Steady but shallow; d_loss drifts down all run (critic slowly separating) without ruining G inside the budget.
+
+Read: the winner's deltas transfer to this toy, decisively.
+arch-base lands at incumbent class (0.2459 ≈ anchored 0.236),
+so the delta package — rank 16 + bank 256 + branch width 96 +
+per-position scoring — is worth ~0.134 paired_mse on this
+problem too. Note the winner also beats this toy's old
+MSE-oracle probe (0.2197): that probe was trained on the old
+rank-8 house geometry, so the "ceiling" was geometry-bound —
+the rank-16 Branch geometry enlarged the reachable set itself.
 
 ## Diagnostics (not ranked)
 

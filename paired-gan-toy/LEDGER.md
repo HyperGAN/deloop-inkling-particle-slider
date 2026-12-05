@@ -2230,3 +2230,59 @@ entirely on whether pair_id's mean clears 0.675, which no
 arm has done on seed-04 yet (best 0.669). If pair_id stays
 pinned, wave 6 = encoder geometry (cross-position pair
 encoder, gmix-style, inside the same siamese construction).
+
+### Cross-check results (2026-12-05, pop-os, PG 0.16.2 era)
+
+All runs: stock ConditionalParticleGAN, preset unified_v17,
+PYTHONPATH=/tmp/pgan-libs162-fixed (particlegan 0.16.2,
+recorded in each JSON), 3000 steps, batch 32, eval at
+250/500/1000/2000/3000. JSONs in results-pgan/ (xcheck-*).
+
+| run | seed | paired_mse | pair_id | cosine | pooled (meanstd) | wall |
+|---|---|---|---|---|---|---|
+| arch-base | 20261204 | 0.2459 | 0.701 | 0.9572 | 0.0142 | 1358 s |
+| arch-winner | 20261204 | 0.1061 | 0.928 | 0.9815 | 0.0033 | 1312 s |
+| arch-winner | 20261205 | 0.1136 | 0.915 | 0.9807 | 0.0035 | 1343 s |
+| arch-winner | 20261206 | 0.1165 | 0.878 | 0.9802 | 0.0037 | 1277 s |
+| **arch-winner 3-seed mean** | | **0.1121 (sd 0.0054)** | **0.907 (sd 0.026)** | | | |
+
+arch-base was NOT verified on the other seeds: its seed-04
+(0.2459) sits 0.1398 from arch-winner's (0.1061), far outside
+the card's 0.02 verification window.
+
+**🏆 BOARD CHANGE:** arch-winner's verified mean 0.1121 /
+pair_id 0.907 beats the standing leader direct-local-sn-sigma05
+(0.2381 / 0.697) by ~53% on paired_mse with the pair_id gate
+cleared by a wide margin. arch-winner takes the board.
+
+**Trajectory / mechanism read (against the pre-run
+hypothesis):**
+- d_loss: arch-winner's per-position gmix critic sits in the
+  healthy band at EVERY checkpoint on all three seeds (0.47–
+  0.64, final d_adv 0.58, d_pen 0.065) — no separation, no
+  ruin, monotone paired_mse improvement 250->3000 on every
+  seed. The gmix critic achieves the "critic that cannot run
+  away" property structurally on this toy, without spectral
+  norm and without a timescale trick. arch-base's pooled gmix
+  instead drifts down all run (0.331 -> 0.106): the critic
+  slowly separates, G improves only shallowly (0.2905 ->
+  0.2459) and plateaus at incumbent class.
+- The hypothesis asked whether the arch win was
+  architecture-general or toy-specific. Answer: it transfers.
+  arch-base ≈ the incumbents (0.2459 vs anchored 0.2362 /
+  memory 0.2360, single-seed) says the Anima base geometry at
+  this toy's adapter site is ordinary; the winner's delta
+  package is worth ~0.134 paired_mse here, the same direction
+  and a larger absolute cut than on the arch toy.
+- Reachability revision: arch-winner (0.1121) beats this
+  toy's MSE-oracle probe (0.2197) — but that probe was trained
+  on the OLD rank-8 house slider, and the analytic ceiling
+  (top-8 directions = 55% of teacher delta energy) was a
+  rank-8 statement. The rank-16 Branch geometry enlarged the
+  reachable set itself. So FM-2 (reachability), second-order
+  for the old geometry's variants, was carrying more of the
+  gap than the Phase-2 read credited: with the critic-signal
+  problem solved by per-position scoring, capacity became the
+  binding term, and the winner's G deltas are what pay it.
+  The two lanes' conclusions compose: per-position scoring
+  (D axis, both lanes) + Branch capacity (G axis, arch lane).
