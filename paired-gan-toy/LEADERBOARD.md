@@ -61,21 +61,26 @@ era-insensitive by construction; labels kept for discipline).
 Full per-test log with hypotheses and mechanism reads: LEDGER.md,
 "Round 2 — test log".
 
-Verified (3-seed) pair forms:
+Verified pair forms (canonical 3-seed protocol, seeds
+20261204/05/06; deeper n in notes):
 
 | entry | 3-seed paired_mse | pair_id | note |
 |---|---|---|---|
-| pair-local-r1r2-l35-con (λ3.5 + con) | 0.3290 | 0.637 | best verified pair form (waves 4/7) |
-| pair-local-r1r2-l5 | 0.3954 | 0.595 | dose leader without con |
-| pair-local-r1r2-l2-con | 0.4107 | 0.605 | — |
+| pair-local-r1r2-l5-con-dlr003 | 0.2424 | 0.686 | 5-seed mean **0.2375 / 0.705** — deepest estimate, sits on the winner's number |
+| pair-local-r1r2-l2-con-dlr003 | 0.2442 | 0.688 | 6-seed mean 0.2425 / 0.696 |
+| pair-local-r1r2-l35-con-dlr003 | 0.2468 | 0.686 | 5-seed mean 0.2418 / 0.698 |
+| pair-local-r1r2-l2-dlr003 (minimal, no con) | 0.2521 | 0.675 | the stripped recipe: RpGAN + R1R2 + slow D |
+| pair-local-r1r2-l35-con (fast D) | 0.3290 | 0.637 | pre-timescale best verified form |
 
-Best single-seed pair finals (seed 20261204, unverified):
-**pair-local-r1r2-l2-con-dlr003 — 0.2316 / pair_id 0.690** (D at 3%
-lr; monotone-improving trajectory, still falling at step 3000 —
-verification + 6000-step probe in wave 8); pair-local-r1r2-l2-con-noise01
-0.2686 / 0.639; pair-local-r1r2-l35-con 0.2977 / 0.624.
+**No pairwise arm takes the overall lead** under the board rule
+(3-seed mean < 0.2381): best is 0.2424. The pair family's verified
+class (0.242–0.247, pair_id ~0.69–0.71) is statistical parity with
+the pointwise winner (0.2381) and the anchored leaders (0.2360) —
+achieved with no teacher anchor, no residual term, no regression
+loss. **Leader unchanged: the stock-engine direct winner
+(0.2381) still leads overall.**
 
-Round-2 mechanism summary (54 tests, waves 1–7): the paired game
+Round-2 mechanism summary (86 tests, waves 1–11): the paired game
 diverges out of the box on a **distance-from-neutral shortcut**
 (at init candidate == neutral, target is a full teacher-delta away;
 D wins on magnitude, G is pushed away from neutral — pair-local
@@ -83,11 +88,20 @@ D wins on magnitude, G is pushed away from neutral — pair-local
 pairing pressure (con/xneut) adds real signal only once stabilized.
 Every fast-D form peaks at paired ~0.23–0.25 by step 250
 (seed-invariant) then degrades as D keeps adapting against the
-converged G; slowing D (dlr 0.1 → hold to ~1000 steps; 0.03 → no
-degradation within 3000) is the binding axis. Relativistic hinge
-is dead in this host at any usable margin (flat region swallows
-the ~0.01 initial gaps). **Leader unchanged: the stock-engine
-direct winner (0.2381) still leads overall.**
+converged G. The binding axis is the **critic's training
+timescale**: degradation ("ruin") onset scales with 1/d_lr_mult
+(1.0 → <250 steps; 0.1 → ~1000; 0.045 → ~2500; 0.03 → ~3000–4500;
+0.015 → ~4500–6000); at the standard 3000-step budget, dlr 0.03
+ends the game just before ruin, with monotone-improving
+trajectories and collapsed seed variance (spread 0.023 vs 0.135).
+Scope conditions, measured: the law holds for the free
+per-position critic only — SN critics are under-taught at slow D
+(0.4785), the global critic is not rescued (1.202), the pointwise
+winner does NOT improve at dlr 0.03 (control: 0.2522 vs its own
+0.2381), and the memory channel is not taught in pair form at any
+timescale (mem MSE 0.44 vs anchored form's 0.0202). Relativistic
+hinge is dead in this host at any usable margin (flat region
+swallows the ~0.01 initial gaps).
 
 ## Diagnostics (not ranked)
 

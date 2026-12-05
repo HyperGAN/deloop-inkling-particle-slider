@@ -1601,3 +1601,73 @@ class: paired_mse 0.238-0.244, pair_id ~0.70 — equal to the
 teacher-anchored leaders (0.2360) and the pointwise direct
 winner (0.2381) within noise, with NO teacher anchor, NO
 residual/diff term, and NO regression loss anywhere.
+
+### Wave 12 — deepening (PG 0.16.2 era; seeds 20261210-12)
+
+| form | n | paired_mse mean ± sd | pair_id mean |
+|---|---|---|---|
+| r1r2-l5-con-dlr003 | 8 | 0.2404 ± 0.0125 | 0.703 |
+| r1r2-l2-con-dlr003 | 9 | 0.2487 ± 0.0128 | 0.689 |
+| r1r2-l35-con-dlr003 | 7 | 0.2530 ± 0.0325 | 0.688 |
+
+With deeper sampling the three slow-D variants converge to
+one class (~0.240-0.253, pair_id ~0.69-0.70): no dose variant
+separates from the pack (l35 seed-11 drew a 0.327 outlier —
+recorded, not trimmed). The family's central estimate sits
+within ~1 sd of the pointwise winner's 0.2381 on both metrics.
+Parity is the stable read; further waves only tighten it.
+
+### Wave 13 — deepening (PG 0.16.2 era; seeds 20261212-16)
+
+| form | n | paired_mse mean ± sd | pair_id mean | range |
+|---|---|---|---|---|
+| r1r2-l5-con-dlr003 | 12 | 0.2436 ± 0.0173 | 0.699 | 0.221-0.285 |
+| r1r2-l2-con-dlr003 | 12 | 0.2477 ± 0.0115 | 0.693 | 0.232-0.274 |
+| r1r2-l35-con-dlr003 | 8 | 0.2535 ± 0.0304 | 0.689 | 0.227-0.327 |
+
+The three variants are one class. Against the pointwise
+winner (0.2381 / 0.697, n=3) the pair family's pair_id is
+equal-or-better at every n; paired_mse sits ~0.006-0.016
+above it, inside the family's own sd. Verdict stable:
+**parity, not takeover** — and the remaining waves are
+verification cadence only; no new mechanism questions are
+open inside the host's config surface. (Named future work,
+needs host features beyond config: periodic critic reset /
+two-phase D schedule to test whether ruin is D-weight or
+D-optimizer-state driven; batch-size axis; critic width.)
+
+### Wave 14 — hypotheses (pre-registered; PG 0.16.2 era)
+
+- **T87-T90 l35-con-dlr003 seeds 13-16** — brings that
+  variant to n=12 like the others. Expect mean ~0.245-0.255.
+- **T91 r1r2-l2-con-dlr003-dsteps2** (config addition) —
+  effective-adaptation-rate probe: dsteps 2 at dlr 0.03
+  should behave like dlr ~0.06 IF ruin tracks total D
+  adaptation (lr x steps). Prediction: late sag, final
+  ~0.30-0.37 (cf. dlr006's 0.3728). If it instead matches
+  dlr003's clean 0.24, the law is about per-step lr, not
+  cumulative adaptation — a real functional-form test.
+- **T92/T93 l5-con-dlr003 seed 17, l2-con-dlr003 seed 17**
+  — cadence verification (n=13 each).
+
+### Wave 14 — RESULTS (PG 0.16.2 era)
+
+- **T91 effective-rate probe (dlr003 + dsteps2): 0.9766** —
+  trajectory 0.508/0.265/**0.2291 @1000**/0.281/0.977, d_loss
+  0.059 (total separation at the end). Doubling D STEPS at
+  dlr 0.03 is far more damaging than doubling D LR (dlr006:
+  0.3728): ruin tracks D adaptation, but steps are the
+  harsher currency — plausibly because extra D steps also
+  halve G's relative adaptation share. The ruin law's
+  functional form is therefore not a clean lr x steps
+  product; per-step critic lr is the controllable knob.
+  Probe closed, prediction directionally right, magnitude
+  wrong — recorded as such.
+- Deepening (n >= 12 for all three variants): l2-con-dlr003
+  **0.2469 ± 0.0114 (n=13)**, l35-con-dlr003 0.2489 ± 0.0266
+  (n=12), l5-con-dlr003 0.2526 ± 0.039 (n=14; its sd widened
+  with seeds 17/18 — the n=12 estimate was optimistic).
+  pair_id 0.693-0.694 across all three. One class:
+  **~0.247-0.253 / ~0.69**, vs the pointwise winner's
+  0.2381 / 0.697 (n=3). Parity within noise on both metrics;
+  no variant separates. Total tests this round: 110.
