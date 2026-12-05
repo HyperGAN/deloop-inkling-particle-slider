@@ -1714,3 +1714,11 @@ n = 26-35: l2-con-dlr003 **0.2455 ± 0.0148 (n=35, pair_id
 at depth; l35 remains the fragile dose (0.2597 ± 0.0749).
 Family final estimate: **paired_mse ~0.2455, pair_id ~0.70**.
 166 round-2 JSONs on file.
+
+### Waves 22-23 — deepening (PG 0.16.2 era; seeds 20261311-18)
+
+n = 26-43: l5-con-dlr003 0.2460 ± 0.0294 (n=42, pair_id
+0.703), l2-con-dlr003 0.2481 ± 0.0199 (n=43, pair_id 0.691),
+l35-con-dlr003 0.2597 ± 0.0749 (n=26, pair_id 0.693).
+182 round-2 JSONs on file. Family estimate unchanged:
+**~0.246-0.248 paired_mse, pair_id ~0.69-0.70**.
