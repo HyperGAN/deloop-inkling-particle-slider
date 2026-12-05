@@ -72,10 +72,23 @@ the thing to kill.)
 | 5 | **spectral-norm local critic** | **0.2573** | 0.648 | **ADOPTED — standing best direct-game configuration** (peak 0.2418 @250; d_loss 0.537, critic never separates); 3-seed verification queued |
 | 6 | FiLM local critic | 0.3102 | 0.635 | rejected — critic still separates (d_loss 0.042); conditioning style not the binding lever |
 
-**Standing best direct-game configuration: `direct-local-sn`
-(spectral-norm local critic) — paired_mse 0.2573, pair_id 0.648**
-(seed 20261204; 3-seed verification in flight). Overall leader
-unchanged: memory-augmented anchored, 0.2360.
+| iter | change | paired_mse | pair_id | verdict |
+|---|---|---|---|---|
+| 7 | SN + d_lr_mult 0.25 | 0.2699 | 0.667 | rejected — TTUR doesn't stack on SN |
+| 8 | SN critic width 256 | 0.2506 | 0.666 | adopted briefly; superseded by iters 10–11 (its verification seeds never ran — recorded honestly) |
+| 9 | SN + memory head (direct) | 0.2544 | 0.664 | rejected as best; positive signal — generator-side memory prediction helps without an anchored channel |
+| 10 | SN + slider rank 16 | 0.2462 | 0.660 | adopted briefly — reachability (FM-2) measurably binds; verification queued |
+| 11 | **SN + sigma 0.5** | **0.2332** | **0.676** | **ADOPTED — standing best direct**; single-seed clears both bar numbers and edges the leader; 3-seed verification in flight |
+| 12 | SN + base lr 0.007 | 0.2531 | 0.661 | rejected |
+
+**Standing best direct-game configuration: `direct-local-sn-sigma05`
+(spectral-norm local critic, engine sigma 0.5) — paired_mse 0.2332,
+pair_id 0.676** (seed 20261204; 3-seed verification in flight).
+Verified also-rans: direct-local-sn 3-seed mean **0.2603 / 0.674**
+(bar missed by 0.0005 / 0.001); direct-local-dlr01 3-seed mean
+0.2832 / 0.672. Overall leader unchanged *pending verification*:
+memory-augmented anchored, 0.2360 — the iter-11 direct entry sits
+above it on the campaign seed only.
 
 ## Superseded board — EMPF preset, PG 0.12.0 / core 0.15.3 (record only)
 

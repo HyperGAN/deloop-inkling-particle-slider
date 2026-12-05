@@ -1,0 +1,68 @@
+{
+  "paired_mse": 0.2506476938724518,
+  "paired_cosine": 0.9565733671188354,
+  "pair_id_accuracy": 0.666015625,
+  "pooled_meanstd_dist": 0.02055172435939312,
+  "baseline_paired_mse": 0.4634280204772949,
+  "paired_mse_ratio_vs_baseline": 0.5408557160922296,
+  "method": "direct-local-sn-w256",
+  "engine": "ConditionalParticleGAN",
+  "preset": "unified_v17",
+  "pg_version": "0.16.0",
+  "core_version": "0.16.0",
+  "seed": 20261204,
+  "steps": 3000,
+  "batch_size": 32,
+  "recipe_overrides": {},
+  "wall_seconds": 514.19,
+  "trainable_params": 2592,
+  "final_losses": {
+    "g_loss": 8.254213333129883,
+    "d_loss": 0.5448120832443237,
+    "g_adv": 8.2527494430542,
+    "d_adv": 0.5443778038024902,
+    "d_pen": 0.00043425848707556725
+  },
+  "eval_at": {
+    "250": {
+      "paired_mse": 0.24464450776576996,
+      "paired_cosine": 0.9577856063842773,
+      "pair_id_accuracy": 0.6634114980697632,
+      "pooled_meanstd_dist": 0.02101762965321541,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.527901846577609
+    },
+    "500": {
+      "paired_mse": 0.2487681359052658,
+      "paired_cosine": 0.9566670656204224,
+      "pair_id_accuracy": 0.654296875,
+      "pooled_meanstd_dist": 0.018590770661830902,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.5367999450034417
+    },
+    "1000": {
+      "paired_mse": 0.2546941041946411,
+      "paired_cosine": 0.9557792544364929,
+      "pair_id_accuracy": 0.6744791865348816,
+      "pooled_meanstd_dist": 0.02129674144089222,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.5495871914096302
+    },
+    "2000": {
+      "paired_mse": 0.2646467983722687,
+      "paired_cosine": 0.954669177532196,
+      "pair_id_accuracy": 0.6634114980697632,
+      "pooled_meanstd_dist": 0.018200770020484924,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.5710634374237945
+    },
+    "3000": {
+      "paired_mse": 0.2506476938724518,
+      "paired_cosine": 0.9565733671188354,
+      "pair_id_accuracy": 0.666015625,
+      "pooled_meanstd_dist": 0.02055172435939312,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.5408557160922296
+    }
+  }
+}

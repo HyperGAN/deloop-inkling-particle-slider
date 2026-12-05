@@ -468,6 +468,21 @@ METHOD_ENGINE = {
     "direct-local-rs2": {"response_scale": 2.0},
     # Iter 11 (vs standing best SN): sigma 0.5 — sharpen the residual game.
     "direct-local-sn-sigma05": {"sigma": 0.5},
+    # Wave 3 (vs standing best sn-sigma05, iters 13-18). Entries that
+    # build on sn-sigma05 carry sigma 0.5 as inherited context; the ONE
+    # change per entry is named in its comment.
+    # Iter 13: sigma dose — 0.25 (sharpen further).
+    "direct-local-sn-sigma025": {"sigma": 0.25},
+    # Iter 14: + slider rank 16 on sn-sigma05.
+    "direct-local-sn-sigma05-rank16": {"sigma": 0.5},
+    # Iter 15: + critic width 256 on sn-sigma05.
+    "direct-local-sn-sigma05-w256": {"sigma": 0.5},
+    # Iter 16: + memory head on sn-sigma05.
+    "direct-local-sn-sigma05-mem": {"sigma": 0.5},
+    # Iter 17: sigma dose — 0.75 (bracket 0.5 vs 1.0).
+    "direct-local-sn-sigma075": {"sigma": 0.75},
+    # Iter 18: + response_scale 0.5 on sn-sigma05 (sharpen via gain).
+    "direct-local-sn-sigma05-rs05": {"sigma": 0.5, "response_scale": 0.5},
 }
 
 # Phase-2: method name -> local-critic kind (see make_local_critic).
@@ -489,6 +504,13 @@ METHOD_CRITIC = {
     "direct-local-sn-w256": "local-sn-w256",
     "direct-local-sn-mem": "local-sn",
     "direct-local-sn-rank16": "local-sn",
+    # Wave 3 kinds.
+    "direct-local-sn-sigma025": "local-sn",
+    "direct-local-sn-sigma05-rank16": "local-sn",
+    "direct-local-sn-sigma05-w256": "local-sn-w256",
+    "direct-local-sn-sigma05-mem": "local-sn",
+    "direct-local-sn-sigma075": "local-sn",
+    "direct-local-sn-sigma05-rs05": "local-sn",
 }
 
 # Phase-2: method name -> StudentNet kwargs (ONE lever).
@@ -505,6 +527,9 @@ METHOD_STUDENT = {
     # Wave 2 (vs standing best SN): memory head / rank on the SN critic.
     "direct-local-sn-mem": {"memory": True},
     "direct-local-sn-rank16": {"rank": 16},
+    # Wave 3 (vs standing best sn-sigma05): rank / memory additions.
+    "direct-local-sn-sigma05-rank16": {"rank": 16},
+    "direct-local-sn-sigma05-mem": {"memory": True},
 }
 
 
@@ -583,7 +608,10 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "direct-local-w64", "direct-local-w256", "direct-local-bounded",
                "direct-local-mem", "direct-local-rank16", "direct-local-rank4",
                "direct-local-sn-dlr025", "direct-local-sn-lr05", "direct-local-sn-sigma05",
-               "direct-local-sn-w256", "direct-local-sn-mem", "direct-local-sn-rank16"]
+               "direct-local-sn-w256", "direct-local-sn-mem", "direct-local-sn-rank16",
+               "direct-local-sn-sigma025", "direct-local-sn-sigma05-rank16",
+               "direct-local-sn-sigma05-w256", "direct-local-sn-sigma05-mem",
+               "direct-local-sn-sigma075", "direct-local-sn-sigma05-rs05"]
 
 
 def main():

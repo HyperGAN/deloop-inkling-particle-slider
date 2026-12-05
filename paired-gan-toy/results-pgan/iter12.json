@@ -1,0 +1,70 @@
+{
+  "paired_mse": 0.2531246542930603,
+  "paired_cosine": 0.9561882019042969,
+  "pair_id_accuracy": 0.6608073115348816,
+  "pooled_meanstd_dist": 0.021476365625858307,
+  "baseline_paired_mse": 0.4634280204772949,
+  "paired_mse_ratio_vs_baseline": 0.5462005815538765,
+  "method": "direct-local-sn-lr05",
+  "engine": "ConditionalParticleGAN",
+  "preset": "unified_v17",
+  "pg_version": "0.16.0",
+  "core_version": "0.16.0",
+  "seed": 20261204,
+  "steps": 3000,
+  "batch_size": 32,
+  "recipe_overrides": {
+    "lr": 0.007
+  },
+  "wall_seconds": 414.21,
+  "trainable_params": 2592,
+  "final_losses": {
+    "g_loss": 8.243431091308594,
+    "d_loss": 0.5340791940689087,
+    "g_adv": 8.241301536560059,
+    "d_adv": 0.53398197889328,
+    "d_pen": 9.721156675368547e-05
+  },
+  "eval_at": {
+    "250": {
+      "paired_mse": 0.245784729719162,
+      "paired_cosine": 0.957274854183197,
+      "pair_id_accuracy": 0.6634114980697632,
+      "pooled_meanstd_dist": 0.02025175839662552,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.5303622544576022
+    },
+    "500": {
+      "paired_mse": 0.24140292406082153,
+      "paired_cosine": 0.958115816116333,
+      "pair_id_accuracy": 0.6627604365348816,
+      "pooled_meanstd_dist": 0.020185910165309906,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.5209070522153478
+    },
+    "1000": {
+      "paired_mse": 0.2412308305501938,
+      "paired_cosine": 0.95818030834198,
+      "pair_id_accuracy": 0.69921875,
+      "pooled_meanstd_dist": 0.017567181959748268,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.5205357032614142
+    },
+    "2000": {
+      "paired_mse": 0.24771903455257416,
+      "paired_cosine": 0.9570965766906738,
+      "pair_id_accuracy": 0.67578125,
+      "pooled_meanstd_dist": 0.01879550702869892,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.5345361601084085
+    },
+    "3000": {
+      "paired_mse": 0.2531246542930603,
+      "paired_cosine": 0.9561882019042969,
+      "pair_id_accuracy": 0.6608073115348816,
+      "pooled_meanstd_dist": 0.021476365625858307,
+      "baseline_paired_mse": 0.4634280204772949,
+      "paired_mse_ratio_vs_baseline": 0.5462005815538765
+    }
+  }
+}

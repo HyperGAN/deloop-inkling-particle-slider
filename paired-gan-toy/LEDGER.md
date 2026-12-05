@@ -326,3 +326,68 @@ are the audit trail (wave-level git commits).
   with the re-base note: in the core's residual game, formulations
   differ mainly in critic functional form and dynamics). Next:
   wave 2 on the SN standing best.
+
+## 3-seed verifications (wave 1 configs)
+
+- **direct-local-dlr01 (iter 4):** seeds 20261204/05/06 paired
+  0.2701 / 0.2894 / 0.2902 → **mean 0.2832**; pair_id 0.665 / 0.689 /
+  0.663 → **mean 0.672**. Bar NOT met (needs ≤ 0.2598 / ≥ 0.675).
+- **direct-local-sn (iter 5):** paired 0.2573 / 0.2575 / 0.2660 →
+  **mean 0.2603**; pair_id 0.648 / 0.714 / 0.661 → **mean 0.674**.
+  Bar NOT met — misses paired by 0.0005 and pair_id by 0.001. The
+  SN family is verified *at* the bar, not over it.
+
+## Wave 2 — iterations 7–12 (vs standing best direct-local-sn)
+
+- **Iteration 7 — SN + d_lr_mult 0.25.** Hypothesis: a slower SN
+  critic might refine further. Result: **paired_mse 0.2699,
+  pair_id 0.667, cosine 0.953, pooled 0.0214**
+  (`results-pgan/iter07.json`, wall 486 s); trajectory 0.2712 →
+  0.2622 → 0.2609 → 0.2574 @2000 → 0.2699. **Verdict: REJECT** —
+  TTUR does not stack on SN; spectral norm already sets the
+  critic's effective timescale.
+- **Iteration 8 — SN critic width 256.** Hypothesis: more critic
+  capacity within the Lipschitz bound = finer residual features.
+  Result: **paired_mse 0.2506, pair_id 0.666, cosine 0.957, pooled
+  0.0206** (`results-pgan/iter08.json`, wall 514 s). **Verdict:
+  ADOPT (briefly) as standing best.** (Verification deferred —
+  superseded by iters 10–11 before its seeds ran; noted honestly.)
+- **Iteration 9 — SN + memory-prediction head (direct).** The
+  student predicts pass-2 memory and mixes it into the slider
+  control; critic stays the plain SN local critic on the response —
+  no teacher state anywhere near the critic. Result: **paired_mse
+  0.2544, pair_id 0.664, cosine 0.956, pooled 0.0187**
+  (`results-pgan/iter09.json`, wall 460 s). **Verdict: REJECT** as
+  standing best (beats SN-128's 0.2573, loses to SN-w256) — but a
+  positive signal: generator-side memory prediction helps a direct
+  game too, without any anchored memory channel.
+- **Iteration 10 — SN + slider rank 16 (adapter capacity).**
+  Hypothesis: the rank-8 column space holds only 55% of the
+  teacher band-delta energy (analytic ceiling); rank 16 widens the
+  reachable set. Result: **paired_mse 0.2462, pair_id 0.660,
+  cosine 0.957, pooled 0.0181** (`results-pgan/iter10.json`, wall
+  376 s). **Verdict: ADOPT (briefly) as standing best.** FM-2
+  (reachability) measurably binds: capacity alone bought −0.011
+  under an identical critic.
+- **Iteration 11 — SN + sigma 0.5 (sharpen the residual game).**
+  Hypothesis: with the critic Lipschitz-bounded, halving the noise
+  sharpens the residual signal D adjudicates — the reverse of
+  iters 2–3, where a free critic exploited softness by separating.
+  (First attempt at this run was lost to a runtime restart that
+  killed the training process before it wrote output; re-run from
+  scratch, same config and seed.) Result: **paired_mse 0.2332,
+  pair_id 0.676, cosine 0.960, pooled 0.0198**
+  (`results-pgan/iter11.json`, wall 711 s). Trajectory flat
+  0.2344 → 0.2359 → 0.2379 → 0.2392 → 0.2332; d_loss 0.478.
+  **Single-seed, this clears BOTH bar numbers (≤ 0.2598, ≥ 0.675)
+  and edges the overall leader (memory anchored, 0.2360).**
+  **Verdict: ADOPT as standing best direct-game configuration.**
+  3-seed verification queued immediately (seeds 20261205/06) —
+  leader/breakthrough claims wait on it.
+- **Iteration 12 — SN + base lr halved (0.014 → 0.007).** Result:
+  **paired_mse 0.2531, pair_id 0.661, cosine 0.956, pooled 0.0215**
+  (`results-pgan/iter12.json`, wall 414 s). **Verdict: REJECT** —
+  better than plain SN, worse than every wave-2 winner; the recipe's
+  lr is not the constraint. Next: wave 3 on sn-sigma05 (sigma dose
+  0.25 / 0.75, +rank16, +w256, +mem, +response_scale 0.5), plus
+  verifications for sn-sigma05 and sn-rank16.
