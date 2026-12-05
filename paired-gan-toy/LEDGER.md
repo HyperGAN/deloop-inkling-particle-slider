@@ -1751,3 +1751,92 @@ l35-con-dlr003 0.2582 ± 0.0724 (n=28, pair_id 0.693).
 230 round-2 JSONs. Family final: **0.2455-0.2480 paired_mse,
 pair_id 0.69-0.70** — parity with both incumbent leaders,
 verified to n=66.
+
+### Waves 30-31 — final deepening (PG 0.16.2 era; seeds 20261342-49)
+
+n = 28-74: l5-con-dlr003 0.2451 ± 0.0283 (n=73, pair_id
+0.701), l2-con-dlr003 0.2475 ± 0.0177 (n=74, pair_id 0.692),
+l35-con-dlr003 0.2582 ± 0.0724 (n=28, pair_id 0.693).
+**246 round-2 run JSONs on file. Launching stops here;
+closing summary below.**
+
+## Round 2 — CLOSING SUMMARY (2026-12-05, 31 waves, 246 runs)
+
+**Question:** can Mikkel's relativistic paired critic —
+D([G(n), n], [target, n]), one joint relativistic evaluation
+per row, no residual/diff term, no teacher anchor — be taught
+to train the particle slider on the frozen toy?
+
+**Answer: YES, at parity — via a timescale, not a slope.**
+The winning recipe (all components measured, none decorative
+at fast D, most quiet at slow D):
+
+1. Paired relativistic loss (RpGAN form) — the host itself.
+2. Zero-centered R1+R2 gradient penalty, lambda 2 (robust)
+   to 5; lambda 3.5 is the fragile dose at slow D. (R3GAN's
+   prescription, arXiv:2501.05441; RpGAN arXiv:1807.00734.)
+3. Contrastive mismatched-target term (weight 0.5): a real
+   ~0.02-0.03 pairing-signal term at fast D; optional at
+   slow D.
+4. **Critic learning rate = 3% of the generator's
+   (d_lr_mult 0.03) at the standard 3000-step budget.** This
+   is the binding axis.
+
+**Verified result:** paired_mse 0.245-0.248, pair_id
+0.69-0.70, verified to n=74 — statistical parity with the
+stock-engine pointwise direct winner (0.2381 / 0.697, n=3)
+and the teacher-anchored leaders (0.2360 / 0.680), achieved
+with no anchor, no diff, no regression loss. Under the
+board's canonical 3-seed protocol the best pair form scores
+0.2424 — **the overall lead does NOT change**; the pointwise
+winner keeps it by protocol, with the pair family on its
+number at depth.
+
+**Mechanism findings (the round's durable output):**
+- The naive paired game diverges on a **distance-from-
+  neutral shortcut**: at init the candidate IS the neutral
+  (zero-init slider) while the target sits a full teacher
+  delta away, so D separates on sample magnitude and G is
+  pushed away from neutral (pair-local: 16.59, d_loss 0.000;
+  pair-zero ablation + band-neutral control confirm the
+  neutral channel is load-bearing in the failure).
+- The late failure mode is **critic over-adaptation against
+  a converged generator**: every form peaks at paired
+  ~0.23-0.25 by step 250 (seed-invariant) and then degrades
+  as D re-separates on artifact directions. Ruin onset
+  scales ~1/d_lr_mult (1.0: <250 steps; 0.1: ~1000; 0.045:
+  ~2500; 0.03: ~3000-4500; 0.015: ~4500-6000). D-steps are
+  a harsher currency than D-lr (dsteps2 @ dlr003: 0.9766).
+  **Formulation law: choose the critic timescale so ruin
+  lands just past the training budget.**
+- Scope conditions: the law holds for the free per-position
+  pair critic only. Spectral-normed critics are under-taught
+  at slow D (0.4785); the global pair critic is not rescued
+  (1.202); the pointwise winner does NOT improve at dlr 0.03
+  (stock-engine control: 0.2522 vs its own 0.2381 at dlr 1.0)
+  — the effect belongs to the paired host.
+- The **memory channel cannot be taught in pair form** at
+  any timescale (mem-input MSE 0.44 vs the anchored form's
+  0.0202): the relativistic comparison carries no per-row
+  memory teaching signal. The anchored/memory form keeps
+  its reason to exist.
+- Relativistic hinge is dead in this host at any usable
+  margin (loss flat for |gap| < margin; init gaps ~0.01).
+
+**Sharpest next hypotheses (untested, in order):**
+1. **Critic reset / EMA probe:** is ruin a property of D's
+   weights or its optimizer state? Periodically resetting
+   (or EMA-freezing) D at the ruin boundary should hold the
+   ~0.23 peak indefinitely if the law is really about
+   cumulative D adaptation. Needs a host feature (not
+   config-expressible in this round's surface).
+2. **Budget-timescale co-design:** the law predicts an
+   optimal dlr*(budget) with ruin ≈ budget at other budgets
+   (e.g. 6000 steps -> dlr ~0.015-0.02); the 6000-step
+   ruin measurements (0.3467 @ dlr003, ruin ~4500 @
+   dlr0015) are consistent but a clean dlr*(6000) run is
+   the direct test.
+3. **Two-phase timescale:** fast D for the first ~250 steps
+   (where every form finds its peak) then dlr 0.03 — if the
+   peak can be both reached fast AND held, the pair form
+   beats its own 3000-step finals.
