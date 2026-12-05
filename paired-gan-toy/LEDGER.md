@@ -1868,3 +1868,37 @@ Going forward, this lane's configuration is:
   winning D axis — per-position scoring — is the local critic
   form this lane's evidence also pointed at, expressed inside
   the gmix critic through the production engine.
+
+## Winner cross-check on this toy (PG 0.16.2)
+
+Mikkel's order (2026-12-05 06:47 MT): "take the winner and
+adapt it to your toy along with particlegan newest." The port
+(toy_pgan.py, "ARCHITECTURE PORT" section, HEAD 9be7600) adds
+two methods through the STOCK ConditionalParticleGAN
+(unified_v17, particlegan 0.16.2, formulation untouched):
+`arch-base` (Anima base: Branch slider rank 8 / bank 128x4 /
+f_width 48 + pooled gmix critic, tokens 8) and `arch-winner`
+(cycle28 dperpos: rank 16, bank 256x4, f_width 96, critic
+tokens 16, per-position critic scoring), at this toy's
+band-exit adapter site, dims identical to the arch toy
+(D=64, SEQ=12). Same toy problem and metrics as this lane's
+board, so these numbers ARE comparable to the board (baseline
+0.4634; anchored 0.2362; memory 0.2360; direct winner
+direct-local-sn-sigma05 0.2381) — unlike the arch lane's
+own-toy 0.0726, which is a different problem instance.
+
+**Hypothesis (written before the runs):** the winner's deltas
+are G capacity (rank 8->16, bank 128->256, branch width
+48->96) plus D per-position scoring. On THIS toy the
+per-position axis is already embodied in the direct winner's
+local critic (which reached 0.2381 with a rank-8 house slider
+and an MLP head), so the open question is whether the Branch G
+geometry + gmix D move this problem's numbers at all — i.e.
+whether the arch win was architecture-general or partly
+toy-specific. Secondary read: whether the gmix critics hold
+the healthy d_loss band (~0.5, the signature of every critic
+that taught steadily on this toy) or separate (d_loss -> 0)
+like the unbounded MLP critics did. Runs: seed 20261204 for
+both, then 3-seed verification (20261205/06) for arch-winner,
+and for arch-base too if its seed-04 lands within 0.02 of
+arch-winner's.
