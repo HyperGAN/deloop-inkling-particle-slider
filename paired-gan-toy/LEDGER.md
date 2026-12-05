@@ -2286,3 +2286,51 @@ hypothesis):**
   binding term, and the winner's G deltas are what pay it.
   The two lanes' conclusions compose: per-position scoring
   (D axis, both lanes) + Branch capacity (G axis, arch lane).
+
+## BOARD UPDATE (2026-12-05, directed) — arch-winner takes the board
+
+The arch cross-check landed on THIS toy (verified against disk
+JSONs): **arch-winner = 3-seed paired_mse 0.1121 / pair_id
+0.907** (Branch G rank16/256x4/f96 + per-position gmix D,
+stock engine, PG 0.16.2). It beat even the old MSE-oracle
+probe (0.2197) — the Branch geometry enlarged the reachable
+set, so the "oracle floor" was a G-geometry artifact, not a
+problem floor. Consequences: FOUND stays as defined for the
+paired form (<= 0.2598 / pair_id >= 0.675, 3-seed), but the
+BOARD bar is now 0.1121: a pairform config claims the board
+only by beating that.
+
+### Wave 6 hypothesis — pairform x arch-winner (written BEFORE the runs)
+
+Directed composition: G = ArchStudentNet at ARCH_WINNER;
+D = PairedFormCritic whose shared pair encoder E is the
+per-position GMIX geometry (ArchPerPositionCritic's SetBlock
+stack per position over [cand_pos, neutral_pos], mean+max
+pool, scalar head, mean over positions = psi). Siamese
+structure, cond = [target, neutral], and the stock engine
+all untouched. Arms (seed 20261204): pairform-arch (sigma
+1.0), pairform-arch-s05, pairform-arch-s035, and the control
+pairform-archg-s05 (arch G + the wave-1-5 MLP SN encoder at
+sigma 0.5) to separate the G contribution from the D
+geometry contribution.
+
+Predictions:
+1. **G capacity is the big term.** The arch result proved
+   the reachable set was the binding constraint all along;
+   even the control (archg-s05, old encoder) should improve
+   markedly over sn-s05's 0.2688 — predict 0.18-0.23 class.
+2. **The gmix pair encoder supplies what SN substituted
+   for**: norm-bounded, token-mixing psi geometry. Predict
+   pairform-arch-s05 lands at or below the control, in the
+   0.15-0.22 class, with d_loss in the healthy band the
+   gmix critics held in the arch runs — and pair_id finally
+   moving (the per-position gmix D produced 0.907 on the
+   board run; the paired form's pair_id has been pinned at
+   ~0.67 by the MLP psi's geometry).
+3. FOUND (<= 0.2598 / >= 0.675) is the base case for the
+   composition; the board (0.1121) is the stretch — the
+   siamese score spends capacity on the reference pair, so
+   full parity with the residual game's 0.1121 is not the
+   base case. If arch << archg, the D geometry is doing
+   real work in paired form; if arch ~= archg, the paired
+   form was purely G-starved and the encoder never mattered.

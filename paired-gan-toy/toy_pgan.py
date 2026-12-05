@@ -855,6 +855,55 @@ class PairedFormCritic(nn.Module):
         return self.psi(candidate, neutral) - self.psi(target, neutral)
 
 
+class PairedFormGmixCritic(nn.Module):
+    """PairedFormCritic with the pair encoder E in the arch
+    winner's per-position GMIX geometry (composition wave,
+    2026-12-05): per position, [candidate_pos, neutral_pos]
+    (2D) is mixed into 4 tokens x width 32, run through the
+    _ArchSetBlock stack, mean+max pooled, and scored by a
+    scalar head; psi = mean over positions. Same siamese
+    structure (score = psi([cand, n]) - psi([target, n])),
+    same cond = [target, neutral] construction, stock engine
+    untouched. No spectral norm: the geometry carries RMSNorm
+    throughout (as in the arch critic)."""
+    score_bound = 0
+
+    def __init__(self, response_scale=1.0, tokens=4, width=32):
+        super().__init__()
+        self.rs = float(response_scale)
+        self.tokens = int(tokens)
+        self.width = int(width)
+        self.mix = nn.Linear(2 * D, tokens * width)
+        self.pos = nn.Parameter(torch.zeros(1, 1, tokens, width))
+        nn.init.normal_(self.pos, std=0.02)
+        self.block = _ArchSetBlock(width, 4)
+        self.out_norm = nn.RMSNorm(width, eps=1e-3)
+        self.head = nn.Linear(2 * width, 1)
+        _arch_xavier(self)
+
+    def psi(self, sample, neutral):
+        B = sample.shape[0]
+        s = sample.view(B, SEQ, D)
+        n = neutral.view(B, SEQ, D)
+        x = torch.cat([s, n], dim=-1)
+        t = self.mix(x).view(B, SEQ, self.tokens, self.width) + self.pos
+        t = self.block(t.reshape(B * SEQ, self.tokens, self.width))
+        t = t.view(B, SEQ, self.tokens, self.width)
+        mean = self.out_norm(t.mean(dim=2))
+        peak = self.out_norm(t.amax(dim=2))
+        return self.head(torch.cat((mean, peak), dim=-1)).squeeze(-1).mean(dim=-1)
+
+    def forward(self, response, condition):
+        target = condition[:, :RESP_DIM]
+        neutral = condition[:, RESP_DIM:2 * RESP_DIM]
+        candidate = target + self.rs * response
+        return self.psi(candidate, neutral) - self.psi(target, neutral)
+
+
+PAIRFORM_GMIX = {"pairform-arch", "pairform-arch-s05", "pairform-arch-s035"}
+PAIRFORM_ARCHG = {"pairform-archg-s05"}  # arch G, MLP SN encoder (control)
+
+
 PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
                "pairform-sn-s05-dlr03", "pairform-sn-s05-dlr01",
                "pairform-sn-s05-dlr003", "pairform-sn-dlr01",
@@ -862,7 +911,7 @@ PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
                "pairform-sn-s075", "pairform-sn-s05-w256",
                "pairform-sn-s05-w64", "pairform-sn-s035-w256",
                "pairform-sn-s025", "pairform-sn-s025-w256",
-               "pairform-sn-s035-w384"}
+               "pairform-sn-s035-w384", "pairform-archg-s05"}
 
 
 # ================================================================
@@ -1167,6 +1216,9 @@ METHOD_ENGINE = {
     "pairform-sn-s025": {"sigma": 0.25},
     "pairform-sn-s025-w256": {"sigma": 0.25},
     "pairform-sn-s035-w384": {"sigma": 0.35},
+    "pairform-arch-s05": {"sigma": 0.5},
+    "pairform-arch-s035": {"sigma": 0.35},
+    "pairform-archg-s05": {"sigma": 0.5},
     # Wave 3 (vs standing best sn-sigma05, iters 13-18). Entries that
     # build on sn-sigma05 carry sigma 0.5 as inherited context; the ONE
     # change per entry is named in its comment.
@@ -1290,12 +1342,17 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     student_kw = METHOD_STUDENT.get(method, {})
     if method in ARCH_CFG:
         student = ArchStudentNet(ARCH_CFG[method]).to(device)
+    elif method in PAIRFORM_GMIX or method in PAIRFORM_ARCHG:
+        student = ArchStudentNet(ARCH_WINNER).to(device)
     else:
         student = StudentNet(memory=memory or bool(student_kw.get("memory")),
                              rank=student_kw.get("rank", RANK)).to(device)
     backend = ToyResponse(student, net.coda, memory=memory)
     if method in ARCH_CFG:
         critic = make_arch_critic(ARCH_CFG[method]).to(device)
+    elif method in PAIRFORM_GMIX:
+        critic = PairedFormGmixCritic(
+            response_scale=METHOD_ENGINE.get(method, {}).get("response_scale", 1.0)).to(device)
     elif method.startswith("pairform"):
         critic = PairedFormCritic(
             response_scale=METHOD_ENGINE.get(method, {}).get("response_scale", 1.0),
@@ -1402,7 +1459,9 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pairform-sn-s05-lr05", "pairform-sn-s035", "pairform-sn-s075",
                "pairform-sn-s05-w256", "pairform-sn-s05-w64",
                "pairform-sn-s035-w256", "pairform-sn-s025",
-               "pairform-sn-s025-w256", "pairform-sn-s035-w384"]
+               "pairform-sn-s025-w256", "pairform-sn-s035-w384",
+               "pairform-arch", "pairform-arch-s05", "pairform-arch-s035",
+               "pairform-archg-s05"]
 
 
 def main():
