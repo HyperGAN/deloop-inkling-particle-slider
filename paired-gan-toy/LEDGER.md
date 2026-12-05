@@ -499,6 +499,64 @@ so the ONE change is the Lipschitz mechanism):
 - Secondary (queued behind the headline arms): sn-sigma025,
   sn-sigma075, sn-sigma05-rank16 (wave-3 paths, already in the toy).
 
+### Round execution — PG 0.16.0-era (2026-12-04 ~23:30 MT)
+
+All six arms run on the 0.16.0 env (/tmp/pgan-libs16) for internal
+consistency with the 0.2381 control; entries marked PG 0.16.0-era.
+
+**Mechanism hypotheses — written BEFORE any result was harvested
+(pre-registered reads; the batch was launched but no JSON had been
+opened when these were written):**
+
+Control recap (measured): the SN winner's d_loss settles ≈0.48
+(iter05 SN: 0.537); every unbounded critic in the campaign collapsed
+to d_loss 0.02–0.05 and pairing died with it.
+
+- **F1 snscale.** The game should spend its freedom asymmetrically:
+  early-layer gains grow (>1 — more sensitivity where response meets
+  context) while the output-layer gain shrinks (<1 — bounded logit
+  scale), i.e. the critic reallocates a roughly fixed Lipschitz
+  budget rather than inflating it. Signature if true: d_loss settles
+  in the SN band (~0.45–0.60) and the score lands ≈ the winner. If
+  instead all gains grow together, d_loss collapses toward
+  separation and the score degrades — that rules OUT naive learnable
+  scaling (the game spends freedom on separation, FM-1 verbatim).
+  If all gains shrink, the critic bought safety at the price of
+  signal. Prediction: a split, score within ±0.01 of the winner, no
+  clear beat.
+- **F2 softband.** The clamp bounds logit magnitude, NOT the critic's
+  slope in input space — the one quantity SN actually controls. A
+  free body can still separate by driving raw logits out (tanh
+  saturates, per-position scores pin at ±g, and G's gradient through
+  the saturated tanh dies). Two failure signatures: g learned DOWN
+  → scores pin early, pairing stalls after ~500 steps while d_loss
+  sits deceptively mid-band; g learned UP → softband degenerates to
+  the free critic and d_loss collapses to ~0.05. Prediction: does
+  not reproduce SN's steady teaching; final score worse than the
+  winner. The learned g's direction is the discriminating evidence.
+- **F3 adapsigma.** The controller holds d_loss in [0.40, 0.60] by
+  construction, so its score is the experiment: at sigma 1.0 the SN
+  critic already ends in-band (iter05: 0.537), yet sigma 0.5 bought
+  0.2573 → 0.2332. If adapsigma (predicted: sigma drifts only
+  mildly, ~1.0–1.3, d_loss in band) lands ≈0.25–0.26, that rules
+  OUT d_loss band *position* as the active ingredient and rules IN
+  the noise level itself (gradient smoothing / SNR). If it matches
+  0.2332, band position was the mechanism after all. Either result
+  is sharp.
+- **sn-sigma025 / sn-sigma075 (dose scan).** If sigma's benefit is a
+  smooth gradient-SNR effect with an interior optimum near 0.5, both
+  bracket it at ~0.24–0.26 and their asymmetry says which side of
+  the optimum 0.5 sits on. A monotone dose response instead would
+  say 0.5 was not an optimum at all.
+- **sn-sigma05-rank16.** The two best single changes (iter10 rank
+  16: −0.011 on the SN base; iter11 sigma 0.5) were never combined.
+  If the levers act on different bottlenecks (FM-1 critic-side,
+  FM-2 reachability) they stack sub-additively → ~0.222–0.228, the
+  round's most likely board-taker. If it does NOT beat 0.2332, the
+  levers share one bottleneck at this scale.
+
+(Post-run reads are appended per arm below, against these.)
+
 ### Named arm (Mikkel, 2026-12-04 23:24 MT): relativistic paired critic — STOPPED at the expressibility gate
 
 Mikkel's specified form: **D([G(neutral), neutral], [target,
@@ -610,3 +668,70 @@ Research grounding for the pairwise round (swept 2026-12-04):
   row's target against the same neutral), weight 0.5. Prediction:
   if pairing information is what the critic lacks, -con arms lift
   pair_id specifically, not just paired_mse.
+
+## Round 2 — test log (30 tests, parallel on pop-os)
+
+Era note: wave 1 runs on /tmp/pgan-libs16 = **PG 0.16.0 era**
+(toy copy at 1f6dacf, versions recorded per-JSON). Per the 23:28 MT
+addendum, all runs switch to /tmp/pgan-libs162-fixed (PG 0.16.2)
+when it lands; the switch point will be marked here. Bars are
+era-independent: 0.2360 (anchored) / 0.2381 (direct winner).
+
+### Wave 1 — pairwise headline (6 tests, seed 20261204, PG 0.16.0 era)
+
+Hypotheses written after launch but BEFORE any wave-1 result was
+read (runner started 23:29 MT; no JSON harvested at writing).
+
+- **T1 pair-local** (free per-position pair critic, paired RpGAN,
+  no penalty). R3GAN (arXiv:2501.05441) predicts a penalty-free
+  relativistic game may separate or oscillate; the addendum's
+  RpGAN read predicts the opposite failure shape vs pointwise:
+  because D's output is a comparison, the score gap should close
+  smoothly toward ~0 while paired_mse falls, WITHOUT the pointwise
+  pattern (d_loss -> 0.03, then G degrades; cf. direct-local
+  0.3116, peak-then-degrade). Prediction: relativistic d_loss
+  stays in a mid band, gap narrows gradually, paired_mse beats
+  0.3116. Failure signature to watch: gap slams shut early +
+  paired_mse stalls + pair_id flat = shortcut feature in the pair.
+- **T2 pair-local-sn**. Phase 2's binding lever was critic
+  Lipschitz (SN: 0.3116 -> 0.2573 pointwise). Prediction: the
+  smoothest gap closure of wave 1 and best-or-near-best
+  paired_mse; but its margin over T1 should be SMALLER than in
+  Phase 2 if SN's win was specifically about pointwise saturation
+  (the relativistic loss already resists saturation).
+- **T3 pair-local-snscale** (learnable per-layer SN gain; the
+  flexible-Lipschitz mechanism composed into the pair host).
+  Prediction: >= T2 if the game wants a larger Lipschitz budget
+  than fixed SN allows; log_g drift direction is itself the read.
+- **T4 pair-local-softband** (learnable soft clamp on logits).
+  In the relativistic form the logit DIFFERENCE carries the
+  signal, so bounding individual logit confidence should matter
+  less than in the pointwise flex round. Prediction: mid-pack;
+  gap bounded, paired_mse between T1 and T2.
+- **T5 pair-global** (one score per whole-sequence pair).
+  Coarser credit assignment than per-position. Prediction:
+  stabler gap but worse paired_mse and pair_id than pair-local —
+  pairing resolution is the local critic's edge (Phase 2: local
+  beat global-style concat critics throughout).
+- **T6 pair-local-ragan** (batch-mean relativistic, RaGAN).
+  Comparison against batch means smooths the signal but dilutes
+  per-row pairing pressure. Prediction: stable training, pair_id
+  specifically LOWER than the row-paired arms — this tests
+  whether row-pairing (the campaign's contribution beyond the
+  paper) is doing measurable work.
+
+### Night extension (Mikkel, 2026-12-04 23:34 MT)
+
+"actually keep going in parallel with the actual gan formulation
+all night until 8am." The 30-test cap is lifted; the round runs
+parallel batches until 08:00 MT 2026-12-05 with the relativistic
+paired host as the headline. Axes pre-built for the night
+(smoke-tested): loss shape (pair-local-hinge, pair-local-sn-hinge),
+the neutral's role (pair-local-band / pair-local-sn-band — pair
+element is the band state n instead of the neutral response y_n;
+pair-zero — ablation control: neutral zeroed, does D use it at
+all?), mismatched-neutral negatives (pair-local-xneut — the fake
+pair with a WRONG neutral must score below the real pair).
+Controls stay the pointwise winner + anchored leader; era rules
+and 3-seed board discipline unchanged. Night report due to the
+main chat at 08:00 MT.

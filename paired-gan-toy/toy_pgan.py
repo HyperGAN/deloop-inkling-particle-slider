@@ -567,13 +567,24 @@ PAIR_CFG = {
     # MISMATCHED real pair (another row's target, same neutral).
     "pair-local-con": {"cross": 0.5},
     "pair-local-sn-con": {"cross": 0.5},
+    # Night-round axes (2026-12-04 extension): loss shape, the
+    # neutral's role, mismatched-neutral negatives, ablation.
+    "pair-local-hinge": {"loss": "hinge"},
+    "pair-local-sn-hinge": {"loss": "hinge"},
+    "pair-local-band": {"neutral": "band"},
+    "pair-local-sn-band": {"neutral": "band"},
+    "pair-zero": {"neutral": "zero"},
+    "pair-local-xneut": {"cross_neutral": 0.5},
 }
 PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
                     "pair-local-sn-lr006": PairLocalSN, "pair-local-sn-lr024": PairLocalSN,
                     "pair-local-sn-dlr05": PairLocalSN, "pair-local-sn-dsteps2": PairLocalSN,
                     "pair-local-sn-noise01": PairLocalSN, "pair-local-sn-mem": PairLocalSN,
                     "pair-local-r1r2": PairLocal, "pair-local-sn-r1r2": PairLocalSN,
-                    "pair-local-con": PairLocal, "pair-local-sn-con": PairLocalSN}
+                    "pair-local-con": PairLocal, "pair-local-sn-con": PairLocalSN,
+                    "pair-local-hinge": PairLocal, "pair-local-sn-hinge": PairLocalSN,
+                    "pair-local-band": PairLocal, "pair-local-sn-band": PairLocalSN,
+                    "pair-zero": PairLocal, "pair-local-xneut": PairLocal}
 
 
 def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=True, device=None):
@@ -615,8 +626,23 @@ def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=
             neut = torch.cat([yn[idx].reshape(len(idx), -1), n_tr[idx].reshape(len(idx), -1)], dim=-1)
         else:
             real = yt[idx].reshape(len(idx), -1)
-            neut = yn[idx].reshape(len(idx), -1)
+            src = cfg.get("neutral", "yn")
+            if src == "band":
+                neut = n_tr[idx].reshape(len(idx), -1)
+            elif src == "zero":
+                neut = torch.zeros_like(real)
+            else:
+                neut = yn[idx].reshape(len(idx), -1)
         return real, neut
+
+    def rel_terms(s_r, s_f):
+        """(d_loss, g_loss) for the configured relativistic loss shape."""
+        if cfg.get("loss") == "hinge":
+            d = s_r - s_f
+            return (F.relu(1 - d).mean() + F.relu(1 + d).mean(),
+                    F.relu(1 + d).mean() + F.relu(1 - d).mean())
+        return (bce(s_r - s_f, torch.ones_like(s_r)) + bce(s_f - s_r, torch.zeros_like(s_f)),
+                bce(s_f - s_r, torch.ones_like(s_f)) + bce(s_r - s_f, torch.zeros_like(s_r)))
 
     for s in range(1, steps + 1):
         idx = torch.randint(0, n_rows, (batch_size,), device=device)
@@ -635,8 +661,12 @@ def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=
                 d_loss = (bce(s_r - s_f.mean(), torch.ones_like(s_r))
                           + bce(s_f - s_r.mean(), torch.zeros_like(s_f)))
             else:
-                d_loss = (bce(s_r - s_f, torch.ones_like(s_r))
-                          + bce(s_f - s_r, torch.zeros_like(s_f)))
+                d_loss, _ = rel_terms(s_r, s_f)
+            if cfg.get("cross_neutral"):
+                perm = torch.randperm(real.shape[0], device=device)
+                s_fn = critic(fake_d, neut[perm])
+                d_loss = d_loss + cfg["cross_neutral"] * (
+                    bce(s_r - s_fn, torch.ones_like(s_r)) + bce(s_fn - s_r, torch.zeros_like(s_fn)))
             if cfg.get("cross"):
                 perm = torch.randperm(real.shape[0], device=device)
                 s_x = critic(real[perm], neut)
@@ -659,8 +689,7 @@ def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=
             g_loss = (bce(s_f - s_r.mean(), torch.ones_like(s_f))
                       + bce(s_r - s_f.mean(), torch.zeros_like(s_r)))
         else:
-            g_loss = (bce(s_f - s_r, torch.ones_like(s_f))
-                      + bce(s_r - s_f, torch.zeros_like(s_r)))
+            _, g_loss = rel_terms(s_r, s_f)
         opt_g.zero_grad(); g_loss.backward(); opt_g.step()
         last = {"d_loss": float(d_loss), "g_loss": float(g_loss),
                 "score_gap": float((s_r - s_f).mean())}
@@ -944,7 +973,9 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pair-global", "pair-local-ragan", "pair-local-sn-lr006", "pair-local-sn-lr024",
                "pair-local-sn-dlr05", "pair-local-sn-dsteps2", "pair-local-sn-noise01",
                "pair-local-sn-mem", "pair-local-r1r2", "pair-local-sn-r1r2",
-               "pair-local-con", "pair-local-sn-con"]
+               "pair-local-con", "pair-local-sn-con", "pair-local-hinge",
+               "pair-local-sn-hinge", "pair-local-band", "pair-local-sn-band",
+               "pair-zero", "pair-local-xneut"]
 
 
 def main():
