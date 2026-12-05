@@ -1942,3 +1942,68 @@ verified paired_mse <= 0.2598 AND pair_id >= 0.675 (stretch:
 beat 0.2381). Priors from the night round: beware the
 distance-from-neutral shortcut; ruin tracks critic timescale —
 here the timescale lever is the recipe's own d_lr_mult.
+
+## Paired-form campaign (2026-12-05, 10h from ~06:50 MT) — PairedFormCritic in the stock engine
+
+Runner: campaign subagent. Venue pop-os, PG 0.16.2 layer
+(/tmp/pgan-libs162-fixed), toy_pf.py == HEAD 567c4d4 (md5
+verified). FOUND = pairform config at 3-seed verified (04/05/06)
+paired_mse <= 0.2598 AND pair_id >= 0.675 (then +2 seeds);
+stretch: beat 0.2381. Sharing: arch cross-check holds 2 slots
+for ~the first hour; total concurrent training processes <= 8.
+
+### Wave 1 hypothesis (written BEFORE the runs)
+
+Arms: pairform, pairform-s05, pairform-s025, pairform-sn,
+pairform-sn-s05, pairform-dlr025, pairform-dlr01,
+pairform-dlr003, pairform-sn-dlr03 — all seed 20261204, 3000
+steps, seed-04 screen; anything <= ~0.27 goes to 3-seed
+verification.
+
+Mechanism priors from the night round, translated to this
+construction:
+
+1. **Distance-from-neutral shortcut — defused or transformed?**
+   In the custom host the naive pair game diverged (16.59):
+   D separated on the sample's magnitude-from-neutral (target
+   sits a teacher-delta from neutral; G starts AT neutral).
+   Here the score is psi([cand, n]) - psi([target, n]): the
+   reference pair-score is inside BOTH branch scores, and both
+   candidates carry the SAME noise draw (common noise). The
+   real-branch score is only a noise-perturbation difference,
+   so it cannot slam to a huge margin the way the host's did.
+   Prediction: NO host-style divergence (no 16.x blow-up, no
+   d_loss -> 0.000 in the first window). The failure mode to
+   watch instead is psi going spiky AT the target: score_real
+   pinned ~0, the whole margin carried by score_fake << 0, and
+   G's gradient pointing at a cliff — signature would be
+   paired_mse improving to ~250-500 steps then stalling while
+   d_loss keeps falling. Healthy signature: d_loss mid-range
+   (~0.5, where every steady teacher on this toy has sat) and
+   paired_mse still falling at 2000-3000.
+2. **Sigma dose — flatter than the pointwise game.** In the
+   pointwise game sigma 0.5 was the winner's sharpening lever:
+   the noise corrupts the residual the critic judges. Here the
+   SAME noise corrupts both candidates symmetrically, so sigma
+   sets the scale at which psi must be smooth around both
+   target and G(x). Prediction: dose response is flatter and
+   possibly non-monotone — s05 >= s025 (s025 lets psi go spiky,
+   see 1), s1.0 (base) may under-resolve late. If s025 wins
+   outright, the common-noise smoothing story is wrong.
+3. **d_lr_mult — the in-recipe timescale lever.** Night-round
+   law: ruin onset ~ 1/d_lr_mult; the host's win was
+   budget-matched at dlr 0.03 / 3000 steps. The stock recipe
+   already carries its own critic penalty, which may bound D
+   enough that the timescale matters less here. Prediction:
+   dlr01/dlr003 show the best LATE trajectories (peak held to
+   3000 rather than degrading after 1000) even if their
+   seed-04 finals are not the wave's best; dlr003 may
+   under-teach if the recipe penalty + slow D compound.
+4. **SN — bounded difference.** SN bounds each psi pass's
+   slope, hence the score's sensitivity to the candidate. In
+   the pointwise game SN was THE lever; in the host, SN pair
+   critics were under-taught at slow D. Prediction: pairform-sn
+   is stable but not the wave leader; pairform-sn-dlr03
+   (mild slowdown, not 0.03) is the SN arm most likely to
+   matter. If SN leads outright, the binding constraint is
+   psi's slope, not its timescale.
