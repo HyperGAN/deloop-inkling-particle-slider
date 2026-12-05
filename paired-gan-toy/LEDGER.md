@@ -2073,3 +2073,52 @@ Predictions: sn-s05-dlr01 holds the ~0.245 peak to 3000
 (final <= 0.26, FOUND screen); dlr003 on sn-s05 may
 under-teach (recipe penalty + SN + very slow D compound);
 free-critic dlr arms still fail (> 0.46) at both doses.
+
+### Wave 2 results (seed 20261204) + mechanism read
+
+| method | paired_mse | pair_id | note |
+|---|---|---|---|
+| pairform-sn-s05-dlr03 | 0.3027 | 0.618 | flatter, higher |
+| pairform-sn-s05-dlr01 | 0.3133 | 0.643 | degrades from 0.273 @250 |
+| pairform-sn-s05-dlr003 | 0.3559 | 0.623 | 0.2497 @500, then degrades |
+| pairform-sn-dlr03 | 0.3419 | 0.607 | worse than sn (0.3328) |
+| pairform-sn-dlr01 | 0.4713 | 0.586 | much worse |
+| pairform-dlr01 (free) | 1.0756 | 0.518 | fail, as predicted |
+
+**The timescale hypothesis is DEAD in-engine.** Every
+d_lr_mult dose hurts, monotonically, on both sigma settings —
+the exact opposite of the custom host, where dlr 0.03 was the
+win. Signature: slowing D RAISES d_loss (0.58 at dlr 1.0 ->
+~0.87 at dlr003): D falls behind, and paired_mse degrades
+MORE, not less. So the pairform's late degradation is not
+critic over-adaptation. With D competent and steady (d_loss
+pinned ~0.58, g_loss ~5.2), sn-s05's mse wobbles 0.243 ->
+0.285 -> 0.269: G finds the basin in ~250-500 steps, then
+ORBITS it instead of settling. The binding problem is
+G-side settling, not D-side runaway. (Free-critic control
+confirms slope still binds first: dlr01 free = 1.0756.)
+
+**pair_id is the harder bar now.** sn-s05's eval pair_ids:
+0.675 @250, 0.663 @500, 0.660 @1000, 0.655 @2000, 0.663
+@3000 — the FOUND pair_id bar (0.675) is only touched at the
+earliest eval. Even a budget-matched stop is fragile on
+pair_id; the form must capture more row-specific structure,
+not just stop earlier.
+
+### Wave 3 hypothesis (written BEFORE the runs)
+
+Arms (seed 20261204): (a) pairform-sn-s05-lr05 — base lr
+halved (0.014 -> 0.007, recipe override): if the late
+degradation is G orbiting, a slower G settles into the basin
+— predict final mse nearer the 0.243 peak AND pair_id held
+>= 0.675 longer. (b) Budget probes pairform-sn-s05 at 500
+and 1000 steps (flag: total_steps may rescale recipe
+schedules, so these are not prefixes of the 3000 run — they
+test budget as a config axis in its own right). (c) Sigma
+bracket on SN: pairform-sn-s035 / pairform-sn-s075 — does
+the noise scale trade mse against pair_id (sharper psi ->
+better mse, worse id; smoother -> the reverse)? (d) psi
+width: pairform-sn-s05-w256 (capacity for row-specific
+structure — the pair_id lever, if any) and pairform-sn-s05-
+w64 (smoother psi). (e) pairform-dlr003 — completes the
+free-critic timescale control (predict fail).

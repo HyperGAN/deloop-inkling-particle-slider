@@ -857,7 +857,10 @@ class PairedFormCritic(nn.Module):
 
 PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
                "pairform-sn-s05-dlr03", "pairform-sn-s05-dlr01",
-               "pairform-sn-s05-dlr003", "pairform-sn-dlr01"}
+               "pairform-sn-s05-dlr003", "pairform-sn-dlr01",
+               "pairform-sn-s05-lr05", "pairform-sn-s035",
+               "pairform-sn-s075", "pairform-sn-s05-w256",
+               "pairform-sn-s05-w64"}
 
 
 # ================================================================
@@ -1120,12 +1123,20 @@ METHOD_RATES = {
     "pairform-sn-s05-dlr03": {"sigma": 0.5},
     "pairform-sn-s05-dlr01": {"sigma": 0.5},
     "pairform-sn-s05-dlr003": {"sigma": 0.5},
+    "pairform-sn-s05-lr05": {"sigma": 0.5},
+    "pairform-sn-s035": {"sigma": 0.35},
+    "pairform-sn-s075": {"sigma": 0.75},
+    "pairform-sn-s05-w256": {"sigma": 0.5},
+    "pairform-sn-s05-w64": {"sigma": 0.5},
     # Wave 2 combos: SN + sigma 0.5 + slow D (the two wave-1
     # levers, composed).
     "pairform-sn-s05-dlr03": {"d_lr_mult": 0.3},
     "pairform-sn-s05-dlr01": {"d_lr_mult": 0.1},
     "pairform-sn-s05-dlr003": {"d_lr_mult": 0.03},
     "pairform-sn-dlr01": {"d_lr_mult": 0.1},
+    # Wave 3: halve the base lr (G-side orbit settling; cf.
+    # direct-local-sn-lr05) on the wave-1 winner.
+    "pairform-sn-s05-lr05": {"lr": 0.007},
 }
 
 # Phase-2: method name -> extra ConditionalParticleGAN kwargs (ONE lever).
@@ -1145,6 +1156,11 @@ METHOD_ENGINE = {
     "pairform-sn-s05-dlr03": {"sigma": 0.5},
     "pairform-sn-s05-dlr01": {"sigma": 0.5},
     "pairform-sn-s05-dlr003": {"sigma": 0.5},
+    "pairform-sn-s05-lr05": {"sigma": 0.5},
+    "pairform-sn-s035": {"sigma": 0.35},
+    "pairform-sn-s075": {"sigma": 0.75},
+    "pairform-sn-s05-w256": {"sigma": 0.5},
+    "pairform-sn-s05-w64": {"sigma": 0.5},
     # Wave 3 (vs standing best sn-sigma05, iters 13-18). Entries that
     # build on sn-sigma05 carry sigma 0.5 as inherited context; the ONE
     # change per entry is named in its comment.
@@ -1243,6 +1259,9 @@ def _seed_key(method):
     return method
 
 
+PAIRFORM_WIDTH = {"pairform-sn-s05-w256": 256, "pairform-sn-s05-w64": 64}
+
+
 def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
                rates=None, verbose=True, device=None):
     """One formulation, trained end-to-end by ConditionalParticleGAN."""
@@ -1272,6 +1291,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     elif method.startswith("pairform"):
         critic = PairedFormCritic(
             response_scale=METHOD_ENGINE.get(method, {}).get("response_scale", 1.0),
+            width=PAIRFORM_WIDTH.get(method, 128),
             sn=method in PAIRFORM_SN).to(device)
     elif method == "direct":
         critic = DirectCritic(2 * RESP_DIM if memory else RESP_DIM).to(device)
@@ -1370,7 +1390,9 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pairform-sn-s05", "pairform-dlr025", "pairform-dlr01",
                "pairform-dlr003", "pairform-sn-dlr03",
                "pairform-sn-s05-dlr03", "pairform-sn-s05-dlr01",
-               "pairform-sn-s05-dlr003", "pairform-sn-dlr01"]
+               "pairform-sn-s05-dlr003", "pairform-sn-dlr01",
+               "pairform-sn-s05-lr05", "pairform-sn-s035", "pairform-sn-s075",
+               "pairform-sn-s05-w256", "pairform-sn-s05-w64"]
 
 
 def main():
