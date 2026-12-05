@@ -254,3 +254,75 @@ Bar: paired_mse ≤ 0.2598 AND pair_id ≥ 0.675 (3-seed mean).
   from this entry: prefer the sigma lever, since d_loss still hit
   ~0.05 even at 0.25× lr — slowing arrival at separation did not
   change the destination.
+
+**Marathon session (Mikkel's order 2026-12-04 20:37 MT): iterations
+2–30 run back-to-back tonight**, in waves of single-change probes
+against the standing best; per-iteration JSONs in `results-pgan/`
+are the audit trail (wave-level git commits).
+
+- **Iteration 2 — sigma 2.0 (soften the residual game by noise).**
+  Hypothesis: doubling the engine's noise level sigma keeps the
+  critic from separating and smooths its gradient. Change (ONE):
+  `direct-local-sigma2` = LocalCritic + engine `sigma=2.0`. Result:
+  **paired_mse 0.3642, pair_id 0.620, cosine 0.939, pooled 0.0192**
+  (`results-pgan/iter02.json`, 3000 steps, wall 392 s). Trajectory
+  0.3057 → 0.2960 @500 → 0.3624 → 0.3696 → 0.3642; final d_loss 0.17
+  (vs base 0.049 — the critic indeed separated less) yet pairing got
+  *worse* than the base local critic (0.3116). **Verdict: REJECT.**
+  Less separation alone does not help; added noise degrades the
+  gradient's information content. Next: the other scale lever,
+  response_scale.
+- **Iteration 3 — response_scale 2.0 (halve the residual gain).**
+  Hypothesis: shrinking the residual the critic sees (fake = noise +
+  (gen−target)/2) softens separation while keeping the noise fixed.
+  Change (ONE): `direct-local-rs2` = engine `response_scale=2.0`.
+  Result: **paired_mse 0.3445, pair_id 0.627, cosine 0.941, pooled
+  0.0192** (`results-pgan/iter03.json`, wall 456 s). Trajectory
+  0.3225 → 0.2944 @500 → 0.3338 → 0.3424 → 0.3445; d_loss 0.20.
+  **Verdict: REJECT.** Same lesson as iter 2 from the other knob:
+  both scale levers trade separation for signal quality and lose.
+  The binding problem is the critic's gradient *direction*, not its
+  saturation level. Next: complete the TTUR dose curve (iter 4),
+  then attack critic form directly (SN, iter 5).
+- **Iteration 4 — TTUR dose-response: d_lr_mult 0.1.**
+  Hypothesis: iter 1 showed 0.25× delays separation; 0.1× may hold
+  the critic in the informative regime for the whole run. Change
+  (ONE): `direct-local-dlr01` = recipe_overrides d_lr_mult 0.1.
+  Result: **paired_mse 0.2701, pair_id 0.665, cosine 0.953, pooled
+  0.0175** (`results-pgan/iter04.json`, wall 468 s). Trajectory
+  0.3133 → 0.3149 → 0.2971 → 0.2979 → **0.2701** — the first
+  direct-game run whose trajectory *improves monotonically into the
+  end of the budget* (degradation abolished, replaced by slow
+  learning; run is budget-capped, not plateaued). **Verdict: ADOPT
+  as standing best (superseded by iter 5 an hour later).** Final
+  ≤ 0.28 triggers the 3-seed verification protocol — seeds
+  20261205/06 queued with wave 2. Next: spectral norm (iter 5).
+- **Iteration 5 — spectral-norm local critic (LITERATURE #7,
+  expressible half).** Hypothesis: bounding the critic's Lipschitz
+  constant architecturally (spectral norm on every linear) prevents
+  the separating step-function outright, keeping a smooth, usable
+  gradient field for the whole run. Change (ONE):
+  `direct-local-sn` = LocalCriticSN. Result: **paired_mse 0.2573,
+  pair_id 0.648, cosine 0.955, pooled 0.0205**
+  (`results-pgan/iter05.json`, wall 484 s). Trajectory **0.2418 @250
+  (best single checkpoint of any direct run)** → 0.2486 → 0.2481 →
+  0.2501 → 0.2573 — essentially flat, and final d_loss 0.537: the
+  critic *never separates*, exactly as theorized. Final paired_mse
+  is below the bar's 0.2598 number on this seed; pair_id 0.648 is
+  still under the 0.675 gate. **Verdict: ADOPT as standing best
+  direct-game configuration.** 3-seed verification queued (peak and
+  final both trigger the protocol). Next: wave 2 builds on SN —
+  TTUR on SN, SN width, memory head on SN, rank on SN, sigma on SN,
+  base lr on SN.
+- **Iteration 6 — FiLM-conditioned local critic (LITERATURE #8).**
+  Hypothesis: multiplicative per-layer conditioning makes the
+  critic's gradient context-specific by construction. Change (ONE):
+  `direct-local-film` = LocalCriticFiLM (zero-init FiLM heads).
+  Result: **paired_mse 0.3102, pair_id 0.635, cosine 0.947, pooled
+  0.0168** (`results-pgan/iter06.json`, wall 491 s). Trajectory
+  0.3228 → 0.2987 → 0.3245 → 0.3286 → 0.3102; final d_loss 0.042 —
+  the FiLM critic separates just like the plain one. **Verdict:
+  REJECT.** Conditioning style is not the binding lever (consistent
+  with the re-base note: in the core's residual game, formulations
+  differ mainly in critic functional form and dynamics). Next:
+  wave 2 on the SN standing best.

@@ -66,6 +66,16 @@ the thing to kill.)
 | iter | change | paired_mse | pair_id | verdict |
 |---|---|---|---|---|
 | 1 | direct-local + d_lr_mult 0.25 (TTUR) | 0.3051 | 0.664 | rejected — flatter mid-training, endpoint margin inside noise, degradation delayed not cured; standing best unchanged (direct-local 0.3116) |
+| 2 | direct-local + sigma 2.0 | 0.3642 | 0.620 | rejected — less separation (d_loss 0.17) but worse pairing; noise degrades gradient information |
+| 3 | direct-local + response_scale 2.0 | 0.3445 | 0.627 | rejected — same lesson via residual gain; direction binds, not saturation |
+| 4 | direct-local + d_lr_mult 0.1 (TTUR) | 0.2701 | 0.665 | adopted, then superseded by iter 5 — first monotone-improving trajectory; 3-seed verification queued |
+| 5 | **spectral-norm local critic** | **0.2573** | 0.648 | **ADOPTED — standing best direct-game configuration** (peak 0.2418 @250; d_loss 0.537, critic never separates); 3-seed verification queued |
+| 6 | FiLM local critic | 0.3102 | 0.635 | rejected — critic still separates (d_loss 0.042); conditioning style not the binding lever |
+
+**Standing best direct-game configuration: `direct-local-sn`
+(spectral-norm local critic) — paired_mse 0.2573, pair_id 0.648**
+(seed 20261204; 3-seed verification in flight). Overall leader
+unchanged: memory-augmented anchored, 0.2360.
 
 ## Superseded board — EMPF preset, PG 0.12.0 / core 0.15.3 (record only)
 

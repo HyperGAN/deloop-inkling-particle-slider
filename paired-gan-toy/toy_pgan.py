@@ -146,19 +146,20 @@ def harvest(seed=SEED):
 # ---------------------------------------------------------------- adapter
 
 class ParticleSlider(nn.Module):
-    def __init__(self):
+    def __init__(self, rank=RANK):
         super().__init__()
+        self.rank = rank
         self.particles = nn.Parameter(torch.randn(N_PARTICLES, PARTICLE_DIM))
-        self.down = nn.Linear(D, RANK, bias=False)
-        self.router = nn.Linear(RANK, N_PARTICLES, bias=False)
-        self.mix = nn.Linear(PARTICLE_DIM, RANK, bias=False)
-        self.up = nn.Linear(RANK, D, bias=False)
+        self.down = nn.Linear(D, rank, bias=False)
+        self.router = nn.Linear(rank, N_PARTICLES, bias=False)
+        self.mix = nn.Linear(PARTICLE_DIM, rank, bias=False)
+        self.up = nn.Linear(rank, D, bias=False)
         nn.init.zeros_(self.up.weight)
 
     def delta(self, h):
         z = self.down(h)
         w = torch.softmax(self.router(z), dim=-1)
-        return (ALPHA / RANK) * self.up(self.mix(w @ self.particles))
+        return (ALPHA / self.rank) * self.up(self.mix(w @ self.particles))
 
     def forward(self, h):
         return h + self.delta(h)
@@ -176,9 +177,9 @@ class MemoryHead(nn.Module):
 
 class StudentNet(nn.Module):
     """backend.network: ONLY adapter trainables live here."""
-    def __init__(self, memory=False):
+    def __init__(self, memory=False, rank=RANK):
         super().__init__()
-        self.slider = ParticleSlider()
+        self.slider = ParticleSlider(rank=rank)
         self.memory_head = MemoryHead() if memory else None
 
     def band_candidate(self, n):
@@ -247,24 +248,111 @@ class DirectCritic(nn.Module):
         return self.net(torch.cat([response, condition], dim=-1)).squeeze(-1)
 
 
-class LocalCritic(nn.Module):
-    """Candidate (LITERATURE #9): PatchGAN-style local critic —
-    pix2pix, Isola et al., arXiv:1611.07004, mapped to sequences: a
-    shared per-position head scores each (response position, context
-    position) slice; the logit is the mean over positions, so every
-    wrong position keeps a live gradient instead of being washed out
-    by one global logit."""
+class _LocalBase(nn.Module):
+    """Shared per-position scoring: reshape to positions, run self.head
+    on [response_pos, context_pos] slices, mean the logits."""
     score_bound = 0
-    def __init__(self):
-        super().__init__()
-        self.head = nn.Sequential(nn.Linear(D + 2 * D, 128), nn.GELU(),
-                                  nn.Linear(128, 128), nn.GELU(), nn.Linear(128, 1))
 
     def forward(self, response, condition):
         B = response.shape[0]
         r = response.view(B, SEQ, D)
         c = condition.view(B, SEQ, 2 * D)
         return self.head(torch.cat([r, c], dim=-1)).squeeze(-1).mean(dim=-1)
+
+
+class LocalCritic(_LocalBase):
+    """Candidate (LITERATURE #9): PatchGAN-style local critic —
+    pix2pix, Isola et al., arXiv:1611.07004, mapped to sequences: a
+    shared per-position head scores each (response position, context
+    position) slice; the logit is the mean over positions, so every
+    wrong position keeps a live gradient instead of being washed out
+    by one global logit."""
+    def __init__(self, width=128):
+        super().__init__()
+        self.head = nn.Sequential(nn.Linear(D + 2 * D, width), nn.GELU(),
+                                  nn.Linear(width, width), nn.GELU(), nn.Linear(width, 1))
+
+
+class LocalCriticSN(_LocalBase):
+    """LITERATURE #7 (expressible half): spectral norm on every linear
+    of the local critic — bounds the critic's Lipschitz constant so it
+    cannot sharpen into a separating step function (Miyato et al.,
+    arXiv:1802.05957; hinge half is NOT expressible through the core)."""
+    def __init__(self, width=128):
+        super().__init__()
+        sn = nn.utils.spectral_norm
+        self.head = nn.Sequential(sn(nn.Linear(D + 2 * D, width)), nn.GELU(),
+                                  sn(nn.Linear(width, width)), nn.GELU(),
+                                  sn(nn.Linear(width, 1)))
+
+
+class _Bound(nn.Module):
+    def __init__(self, bound=5.0):
+        super().__init__()
+        self.bound = bound
+
+    def forward(self, x):
+        return self.bound * torch.tanh(x / self.bound)
+
+
+class LocalCriticBounded(_LocalBase):
+    """Bounded-logit local critic: per-position logits pass through
+    bound*tanh(x/bound), so no position's score can run away — the
+    critic can rank but cannot saturate the generator's gradient by
+    scale alone."""
+    def __init__(self, width=128, bound=5.0):
+        super().__init__()
+        self.head = nn.Sequential(nn.Linear(D + 2 * D, width), nn.GELU(),
+                                  nn.Linear(width, width), nn.GELU(),
+                                  nn.Linear(width, 1), _Bound(bound))
+
+
+class LocalCriticFiLM(_LocalBase):
+    """LITERATURE #8: FiLM conditioning (Perez et al.,
+    arXiv:1709.07871) — the context position produces per-layer
+    (gamma, beta) that affinely modulate the response trunk, instead
+    of entering only by concatenation. FiLM heads are zero-init, so
+    the critic starts as an unmodulated trunk (gamma=0, beta=0)."""
+    def __init__(self, width=128):
+        super().__init__()
+        self.inp = nn.Linear(D, width)
+        self.mid = nn.Linear(width, width)
+        self.out = nn.Linear(width, 1)
+        self.film1 = nn.Linear(2 * D, 2 * width)
+        self.film2 = nn.Linear(2 * D, 2 * width)
+        for f in (self.film1, self.film2):
+            nn.init.zeros_(f.weight); nn.init.zeros_(f.bias)
+        # _LocalBase.forward calls self.head(cat([r, c])); FiLM needs the
+        # two streams separate, so it overrides forward and ignores head.
+        self.head = nn.Identity()
+
+    def forward(self, response, condition):
+        B = response.shape[0]
+        r = response.view(B, SEQ, D)
+        c = condition.view(B, SEQ, 2 * D)
+        g1, b1 = self.film1(c).chunk(2, dim=-1)
+        h = F.gelu(self.inp(r)) * (1 + g1) + b1
+        g2, b2 = self.film2(c).chunk(2, dim=-1)
+        h = F.gelu(self.mid(h)) * (1 + g2) + b2
+        return self.out(h).squeeze(-1).mean(dim=-1)
+
+
+def make_local_critic(kind):
+    if kind == "local":
+        return LocalCritic()
+    if kind == "local-sn":
+        return LocalCriticSN()
+    if kind == "local-sn-w256":
+        return LocalCriticSN(width=256)
+    if kind == "local-film":
+        return LocalCriticFiLM()
+    if kind == "local-w64":
+        return LocalCritic(width=64)
+    if kind == "local-w256":
+        return LocalCritic(width=256)
+    if kind == "local-bounded":
+        return LocalCriticBounded()
+    raise ValueError(f"unknown local critic kind {kind!r}")
 
 
 class LearnedDistance(nn.Module):
@@ -364,6 +452,59 @@ METHOD_RATES = {
     # Iter 1: TTUR — slow the local critic (d_lr_mult 0.25) so it stays in
     # the informative regime instead of separating and destroying the peak.
     "direct-local-dlr025": {"d_lr_mult": 0.25},
+    # Iter 4: TTUR dose-response — d_lr_mult 0.1 (curve: 1.0 / 0.25 / 0.1).
+    "direct-local-dlr01": {"d_lr_mult": 0.1},
+    # Iter 7 (vs standing best SN): TTUR on the SN critic — d_lr_mult 0.25.
+    "direct-local-sn-dlr025": {"d_lr_mult": 0.25},
+    # Iter 12 (vs standing best SN): halve the base lr (0.014 -> 0.007).
+    "direct-local-sn-lr05": {"lr": 0.007},
+}
+
+# Phase-2: method name -> extra ConditionalParticleGAN kwargs (ONE lever).
+METHOD_ENGINE = {
+    # Iter 2: sigma 2.0 — double the residual game's noise level.
+    "direct-local-sigma2": {"sigma": 2.0},
+    # Iter 3: response_scale 2.0 — halve the residual gain in critic space.
+    "direct-local-rs2": {"response_scale": 2.0},
+    # Iter 11 (vs standing best SN): sigma 0.5 — sharpen the residual game.
+    "direct-local-sn-sigma05": {"sigma": 0.5},
+}
+
+# Phase-2: method name -> local-critic kind (see make_local_critic).
+METHOD_CRITIC = {
+    # Iter 5: spectral-norm local critic.
+    "direct-local-sn": "local-sn",
+    # Iter 6: FiLM-conditioned local critic.
+    "direct-local-film": "local-film",
+    # Iter 7: narrower local critic (width 64 vs 128).
+    "direct-local-w64": "local-w64",
+    # Iter 8: wider local critic (width 256 vs 128).
+    "direct-local-w256": "local-w256",
+    # Iter 9: bounded-logit local critic.
+    "direct-local-bounded": "local-bounded",
+    # Wave 2 (vs standing best SN, iters 7-12): SN-family kinds.
+    "direct-local-sn-dlr025": "local-sn",
+    "direct-local-sn-lr05": "local-sn",
+    "direct-local-sn-sigma05": "local-sn",
+    "direct-local-sn-w256": "local-sn-w256",
+    "direct-local-sn-mem": "local-sn",
+    "direct-local-sn-rank16": "local-sn",
+}
+
+# Phase-2: method name -> StudentNet kwargs (ONE lever).
+METHOD_STUDENT = {
+    # Iter 10: memory-prediction head on a DIRECT variant — the student
+    # predicts pass-2 memory and mixes it into the slider control, but
+    # the critic stays the plain local critic on the response only:
+    # no teacher state (m_t) ever reaches the critic or any loss.
+    "direct-local-mem": {"memory": True},
+    # Iter 11: adapter capacity — slider rank 16 vs 8.
+    "direct-local-rank16": {"rank": 16},
+    # Iter 12: adapter capacity — slider rank 4 vs 8.
+    "direct-local-rank4": {"rank": 4},
+    # Wave 2 (vs standing best SN): memory head / rank on the SN critic.
+    "direct-local-sn-mem": {"memory": True},
+    "direct-local-sn-rank16": {"rank": 16},
 }
 
 
@@ -385,19 +526,21 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
         rates = METHOD_RATES.get(method, {})
     device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     torch.manual_seed(seed + sum(_seed_key(method).encode()) % 1000)
-    train, heldout, net = harvest()
+    train, heldout, net = harvest(seed)
     rows, conds = make_rows(train, memory=memory)
     rows = [ToyRow(payload=r.payload.to(device), target=r.target.to(device),
                    neutral=r.neutral.to(device)) for r in rows]
     conds = conds.to(device)
     heldout = {k: (v.to(device) if isinstance(v, torch.Tensor) else v) for k, v in heldout.items()}
     net.coda.to(device)
-    student = StudentNet(memory=memory).to(device)
+    student_kw = METHOD_STUDENT.get(method, {})
+    student = StudentNet(memory=memory or bool(student_kw.get("memory")),
+                         rank=student_kw.get("rank", RANK)).to(device)
     backend = ToyResponse(student, net.coda, memory=memory)
     if method == "direct":
         critic = DirectCritic(2 * RESP_DIM if memory else RESP_DIM).to(device)
-    elif method.startswith("direct-local"):
-        critic = LocalCritic().to(device)
+    elif method.startswith("direct-local") or method.startswith("direct-mem"):
+        critic = make_local_critic(METHOD_CRITIC.get(method, "local")).to(device)
     elif method == "memory":
         critic = MemoryAnchoredCritic().to(device)
     else:
@@ -408,6 +551,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
         response_domain="continuous_vector", penalty_input_domain="continuous",
         total_steps=steps, seed=seed + sum(_seed_key(method).encode()) % 1000,
         batch_size=batch_size, recipe_overrides=rates or {},
+        **METHOD_ENGINE.get(method, {}),
     )
     evals = {}
     t0 = time.time()
@@ -423,7 +567,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     metrics = evaluate(student, net.coda, heldout, memory=memory)
     metrics.update({"method": method, "engine": "ConditionalParticleGAN",
                     "preset": "unified_v17", "pg_version": "0.16.0", "core_version": "0.16.0",
-                    "steps": steps, "batch_size": batch_size,
+                    "seed": seed, "steps": steps, "batch_size": batch_size,
                     "recipe_overrides": rates or {},
                     "wall_seconds": round(time.time() - t0, 2),
                     "trainable_params": sum(p.numel() for p in student.parameters()),
@@ -432,10 +576,22 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     return metrics
 
 
+ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap",
+               "direct-local-dlr025", "direct-local-dlr01",
+               "direct-local-sigma2", "direct-local-rs2",
+               "direct-local-sn", "direct-local-film",
+               "direct-local-w64", "direct-local-w256", "direct-local-bounded",
+               "direct-local-mem", "direct-local-rank16", "direct-local-rank4",
+               "direct-local-sn-dlr025", "direct-local-sn-lr05", "direct-local-sn-sigma05",
+               "direct-local-sn-w256", "direct-local-sn-mem", "direct-local-sn-rank16"]
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", choices=["baseline", "direct", "direct-local", "direct-local-dlr025", "anchored", "memory", "swap"])
+    ap.add_argument("--method", choices=ALL_METHODS)
     ap.add_argument("--tag", default=None, help="output filename stem (default: method name)")
+    ap.add_argument("--seed", type=int, default=SEED,
+                    help="campaign seed (drives harvest + training RNG); default is the frozen campaign seed")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--eval-at", default="500,1000,2000,3000")
@@ -457,15 +613,16 @@ def main():
         save(swap_diagnostic(heldout), "swap")
         save(analytic_ceiling(), "ceiling_analytic")
         for m in ["direct", "anchored", "memory"]:
-            save(train_pgan(m, steps=args.steps, eval_at=eval_at), m)
+            save(train_pgan(m, steps=args.steps, eval_at=eval_at, seed=args.seed), m)
         return
     if args.method == "baseline":
-        _, heldout, net = harvest()
+        _, heldout, net = harvest(args.seed)
         m = evaluate(None, net.coda, heldout); m["method"] = "baseline_no_adapter"; save(m, "baseline")
     elif args.method == "swap":
-        _, heldout, _ = harvest(); save(swap_diagnostic(heldout), "swap")
+        _, heldout, _ = harvest(args.seed); save(swap_diagnostic(heldout), "swap")
     else:
-        save(train_pgan(args.method, steps=args.steps, eval_at=eval_at), args.tag or args.method)
+        save(train_pgan(args.method, steps=args.steps, eval_at=eval_at, seed=args.seed),
+             args.tag or args.method)
 
 
 if __name__ == "__main__":
