@@ -1695,3 +1695,13 @@ leaders' 0.2360 / 0.680: parity on pair_id (the pairing-
 specific metric), ~0.007-0.009 behind on paired_mse, well
 inside the family's own spread. 134 round-2 run JSONs on
 file. Final cadence wave(s) run to the 08:00 boundary.
+
+### Waves 18-19 — deepening (PG 0.16.2 era; seeds 20261228-20261302)
+
+n = 25-27 per variant: l2-con-dlr003 **0.2454 ± 0.0159
+(n=27, pair_id 0.694)** — the most robust variant;
+l5-con-dlr003 0.2469 ± 0.0318 (n=27, pair_id 0.703);
+l35-con-dlr003 0.2602 ± 0.0764 (n=25, pair_id 0.693) — its
+spread keeps growing with occasional destabilized seeds:
+at slow D the lambda-3.5 dose is the fragile variant, lambda
+2 the robust one. 150 round-2 JSONs on file.
