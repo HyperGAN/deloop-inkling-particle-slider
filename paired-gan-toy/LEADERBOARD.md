@@ -62,13 +62,13 @@ Full per-test log with hypotheses and mechanism reads: LEDGER.md,
 "Round 2 — test log".
 
 Verified pair forms (canonical 3-seed protocol, seeds
-20261204/05/06; deeper n in notes):
+20261204/05/06; deep-n estimates from the full night in notes):
 
 | entry | 3-seed paired_mse | pair_id | note |
 |---|---|---|---|
-| pair-local-r1r2-l5-con-dlr003 | 0.2424 | 0.686 | 5-seed mean **0.2375 / 0.705** — deepest estimate, sits on the winner's number |
-| pair-local-r1r2-l2-con-dlr003 | 0.2442 | 0.688 | 6-seed mean 0.2425 / 0.696 |
-| pair-local-r1r2-l35-con-dlr003 | 0.2468 | 0.686 | 5-seed mean 0.2418 / 0.698 |
+| pair-local-r1r2-l5-con-dlr003 | 0.2424 | 0.686 | deep-n: **0.2451 ± 0.028 (n=73), pair_id 0.701** |
+| pair-local-r1r2-l2-con-dlr003 | 0.2442 | 0.688 | deep-n: **0.2475 ± 0.018 (n=74), pair_id 0.692** — tightest spread |
+| pair-local-r1r2-l35-con-dlr003 | 0.2468 | 0.686 | deep-n: 0.2582 ± 0.072 (n=28) — fragile dose at slow D |
 | pair-local-r1r2-l2-dlr003 (minimal, no con) | 0.2521 | 0.675 | the stripped recipe: RpGAN + R1R2 + slow D |
 | pair-local-r1r2-l35-con (fast D) | 0.3290 | 0.637 | pre-timescale best verified form |
 
@@ -80,7 +80,7 @@ achieved with no teacher anchor, no residual term, no regression
 loss. **Leader unchanged: the stock-engine direct winner
 (0.2381) still leads overall.**
 
-Round-2 mechanism summary (86 tests, waves 1–11): the paired game
+Round-2 mechanism summary (246 runs, waves 1–31): the paired game
 diverges out of the box on a **distance-from-neutral shortcut**
 (at init candidate == neutral, target is a full teacher-delta away;
 D wins on magnitude, G is pushed away from neutral — pair-local
