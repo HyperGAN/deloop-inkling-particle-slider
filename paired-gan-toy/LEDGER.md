@@ -2007,3 +2007,69 @@ construction:
    (mild slowdown, not 0.03) is the SN arm most likely to
    matter. If SN leads outright, the binding constraint is
    psi's slope, not its timescale.
+
+### Wave 1 results (seed 20261204, 3000 steps) + mechanism read
+
+| method | paired_mse | trajectory (250/500/1000/2000/3000) | d_loss |
+|---|---|---|---|
+| pairform | 0.8134 | - / 0.752 / 1.030 / 0.851 / 0.813 | -> 0.043 |
+| pairform-s05 | 0.7193 | - / 2.070 / 1.547 / 1.342 / 0.719 | ~0.07-0.14 |
+| pairform-s025 | 2.0871 | - / 2.471 / 2.401 / 2.466 / 2.087 | ~0.39-0.41 |
+| pairform-sn | 0.3328 | - / 0.315 / 0.334 / 0.362 / 0.333 | ~0.58 |
+| pairform-sn-s05 | **0.2688** | 0.2425 / 0.2459 / 0.285 / 0.275 / 0.269 | ~0.58-0.62 |
+| pairform-dlr025 | CRASHED | constructor rejected d_lr_mult as kwarg | — |
+
+Incident (honest log): the pairform dlr entries sat in
+METHOD_ENGINE, whose dict is splatted into the engine
+constructor — `d_lr_mult` is a recipe override, not a kwarg, so
+pairform-dlr025 died on construction (no run). Fixed by moving
+all pairform dlr entries to METHOD_RATES (recipe_overrides —
+the engine's own knob, same lever as direct-local-dlr025);
+verified by a clean pairform-dlr01 smoke run. The remaining
+dlr arms run in wave 2 with the fix.
+
+Mechanism read, against the wave-1 hypotheses:
+1. **Shortcut NOT defused for a free critic — transformed.**
+   No host-style blow-up (no 16.x, no d_loss -> 0.000 slam),
+   as predicted; instead every free-psi arm fails: sigma 1.0
+   and 0.5 saturate (d_loss 0.04-0.14, g_loss 10-15 — psi
+   separates and G's gradient turns destructive, finals WORSE
+   than the 0.4634 no-adapter baseline), and s025 — the
+   least-smoothed — is worst of all (2.0871) despite a
+   mid-range d_loss ~0.40. Read: with less common noise, psi
+   carves fine cliff structure around the target; d_loss can
+   look healthy while the score landscape teaches nothing.
+   The common noise sets psi's smoothness scale, but a free
+   psi spends that freedom on cliffs at any dose.
+2. **SN is necessary, not merely stabilizing (hypothesis 4
+   wrong).** Both SN arms hold d_loss ~0.58-0.62 for the
+   whole run — the healthy band — and teach. The score is a
+   DIFFERENCE of two psi passes, so its candidate-sensitivity
+   is roughly twice a single pass's; bounding each pass's
+   slope binds twice as hard here as in the pointwise game.
+   This is now the paired form's first law in-engine: bound
+   psi's slope or nothing else matters.
+3. **Sigma dose on SN: 0.5 > 1.0** (0.2688 vs 0.3328), and
+   sn-s05 peaks EARLY (0.2425 @250, 0.2459 @500) then slowly
+   degrades — the night round's ruin pattern reappearing
+   inside the stock engine, at SN-bounded slope. The peak is
+   already at FOUND depth (<= 0.2598); the open problem is
+   HOLDING it to step 3000.
+4. Baseline sanity: no-adapter baseline is 0.4634; every
+   free arm ended above it, both SN arms well below it.
+
+### Wave 2 hypothesis (written BEFORE the runs)
+
+The wave-1 winner's failure is late ruin at bounded slope —
+the exact signature the d_lr_mult timescale lever addresses.
+Arms (seed 20261204): pairform-sn-s05-dlr03, pairform-sn-s05-
+dlr01, pairform-sn-s05-dlr003 (SN + sigma 0.5 + slow D,
+composed); pairform-sn-dlr03 and pairform-sn-dlr01 (SN +
+timescale at sigma 1.0, to separate the levers); pairform-
+dlr01 and pairform-dlr003 (free critic + timescale — the
+control that tests whether timescale alone can rescue a free
+psi; prediction: NO, per read 2 — slope binds first).
+Predictions: sn-s05-dlr01 holds the ~0.245 peak to 3000
+(final <= 0.26, FOUND screen); dlr003 on sn-s05 may
+under-teach (recipe penalty + SN + very slow D compound);
+free-critic dlr arms still fail (> 0.46) at both doses.
