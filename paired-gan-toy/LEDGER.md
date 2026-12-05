@@ -2543,3 +2543,38 @@ its 3-seed mean lands < 0.1117 it becomes the pairform
 leader and strengthens the board claim at n=5 as well;
 s0075 finds the cliff or the curve's bottom (~0.10);
 s01-w256 ~ s01 on mse with pair_id ~0.95.
+
+### Wave 11 results + read
+
+- pairform-archg-s01: 3-seed 0.1137 / 0.936; 5-seed
+  0.1168 / 0.934. Does NOT beat s015 — **the verified dose
+  bottom is sigma 0.15** (s015 0.1117 < s01 0.1137 <
+  s02-w256 0.1178 < s025 0.1257, 3-seed means). The steep
+  seed-04 gradient below 0.25 was mostly seed-04 flattery:
+  seed-04 is this family's fastest seed at every dose.
+- pairform-archg-s015-w256: 3-seed 0.1126 / 0.936 — width
+  neutral at the top (vs 0.1117 at w128).
+- s0075 (seed-04) 0.1157 / 0.924 and s01-w256 (seed-04)
+  0.1085 / 0.930: consistent with a bottom at ~0.15.
+- **s015 stands as pairform leader + board holder**
+  (canonical 3-seed 0.1117 / 0.936 vs arch-winner 0.1121 /
+  0.907). Open evidentiary point: at n=5 s015's mean is
+  0.1147 — the board comparison needs more seeds, which
+  wave 12 supplies (s015 to n=9).
+
+### Wave 12 hypothesis (written BEFORE the runs)
+
+Arms: s015 seeds 20261209-12 (n -> 9: does the mean hold
+<= 0.1121 or settle ~0.115? — either outcome is reported
+as-is; the pair_id lead, 0.93+, is not in doubt);
+s01-w256 verification (05/06); two last architecture
+probes at the winning point — pairform-archg-s015-deep
+(psi depth 3: the one encoder axis never varied) and
+pairform-archg-s015-rs2 (response_scale 2.0: candidate
+noise rs*sigma = 0.30 at a different sample scaling —
+tests whether rs is really degenerate with sigma in this
+construction, as the algebra suggests for the candidate
+but NOT for the engine's penalty input). Predictions:
+deep ~ neutral (the MLP's plainness has been a feature);
+rs2 worse than s015 if penalty-input scaling matters,
+equal if fully degenerate.

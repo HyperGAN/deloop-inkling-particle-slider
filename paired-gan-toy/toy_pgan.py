@@ -829,18 +829,15 @@ class PairedFormCritic(nn.Module):
     through the engine's own knobs."""
     score_bound = 0
 
-    def __init__(self, response_scale=1.0, width=128, sn=False):
+    def __init__(self, response_scale=1.0, width=128, sn=False, depth=2):
         super().__init__()
         self.rs = float(response_scale)
-        if sn:
-            s = nn.utils.spectral_norm
-            self.enc = nn.Sequential(s(nn.Linear(2 * D, width)), nn.GELU(),
-                                     s(nn.Linear(width, width)), nn.GELU(),
-                                     s(nn.Linear(width, 1)))
-        else:
-            self.enc = nn.Sequential(nn.Linear(2 * D, width), nn.GELU(),
-                                     nn.Linear(width, width), nn.GELU(),
-                                     nn.Linear(width, 1))
+        wrap = nn.utils.spectral_norm if sn else (lambda m: m)
+        layers = [wrap(nn.Linear(2 * D, width)), nn.GELU()]
+        for _ in range(int(depth) - 1):
+            layers += [wrap(nn.Linear(width, width)), nn.GELU()]
+        layers.append(wrap(nn.Linear(width, 1)))
+        self.enc = nn.Sequential(*layers)
 
     def psi(self, sample, neutral):
         B = sample.shape[0]
@@ -907,7 +904,8 @@ PAIRFORM_ARCHG = {"pairform-archg-s05", "pairform-archg",
                   "pairform-archg-s02", "pairform-archg-s015",
                   "pairform-archg-s025-w256", "pairform-archg-s02-w256",
                   "pairform-archg-s01", "pairform-archg-s015-w256",
-                  "pairform-archg-s0075", "pairform-archg-s01-w256"}  # arch G, MLP SN encoder
+                  "pairform-archg-s0075", "pairform-archg-s01-w256",
+                  "pairform-archg-s015-deep", "pairform-archg-s015-rs2"}  # arch G, MLP SN encoder
 
 
 PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
@@ -923,7 +921,8 @@ PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
                "pairform-archg-s02", "pairform-archg-s015",
                "pairform-archg-s025-w256", "pairform-archg-s02-w256",
                "pairform-archg-s01", "pairform-archg-s015-w256",
-               "pairform-archg-s0075", "pairform-archg-s01-w256"}
+               "pairform-archg-s0075", "pairform-archg-s01-w256",
+               "pairform-archg-s015-deep", "pairform-archg-s015-rs2"}
 
 
 # ================================================================
@@ -1244,6 +1243,8 @@ METHOD_ENGINE = {
     "pairform-archg-s015-w256": {"sigma": 0.15},
     "pairform-archg-s0075": {"sigma": 0.075},
     "pairform-archg-s01-w256": {"sigma": 0.1},
+    "pairform-archg-s015-deep": {"sigma": 0.15},
+    "pairform-archg-s015-rs2": {"sigma": 0.15, "response_scale": 2.0},
     # Wave 3 (vs standing best sn-sigma05, iters 13-18). Entries that
     # build on sn-sigma05 carry sigma 0.5 as inherited context; the ONE
     # change per entry is named in its comment.
@@ -1342,6 +1343,9 @@ def _seed_key(method):
     return method
 
 
+PAIRFORM_DEPTH = {"pairform-archg-s015-deep": 3}
+
+
 PAIRFORM_WIDTH = {"pairform-sn-s05-w256": 256, "pairform-sn-s05-w64": 64,
                   "pairform-sn-s035-w256": 256, "pairform-sn-s025-w256": 256,
                   "pairform-sn-s035-w384": 384,
@@ -1387,6 +1391,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
         critic = PairedFormCritic(
             response_scale=METHOD_ENGINE.get(method, {}).get("response_scale", 1.0),
             width=PAIRFORM_WIDTH.get(method, 128),
+            depth=PAIRFORM_DEPTH.get(method, 2),
             sn=method in PAIRFORM_SN).to(device)
     elif method == "direct":
         critic = DirectCritic(2 * RESP_DIM if memory else RESP_DIM).to(device)
@@ -1497,7 +1502,8 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pairform-archg-s015", "pairform-archg-s025-w256",
                "pairform-archg-s02-w256", "pairform-archg-s01",
                "pairform-archg-s015-w256", "pairform-archg-s0075",
-               "pairform-archg-s01-w256"]
+               "pairform-archg-s01-w256", "pairform-archg-s015-deep",
+               "pairform-archg-s015-rs2"]
 
 
 def main():
