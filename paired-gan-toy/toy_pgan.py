@@ -556,11 +556,24 @@ PAIR_CFG = {
     "pair-local-sn-dsteps2": {"d_steps": 2},
     "pair-local-sn-noise01": {"noise": 0.1},
     "pair-local-sn-mem": {"memory": True},
+    # Research arms (round-2 research addendum, LEDGER): R3GAN
+    # (arXiv:2501.05441) pairs the RpGAN loss with zero-centered
+    # R1+R2 gradient penalties — the host owns its loss, so the
+    # penalty the stock engine forbids is expressible HERE.
+    "pair-local-r1r2": {"r1r2": 0.5},
+    "pair-local-sn-r1r2": {"r1r2": 0.5},
+    # Contrastive pairing pressure (GAN-CLS mismatched negatives,
+    # LITERATURE #2, host-side): the real pair must also beat a
+    # MISMATCHED real pair (another row's target, same neutral).
+    "pair-local-con": {"cross": 0.5},
+    "pair-local-sn-con": {"cross": 0.5},
 }
 PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
                     "pair-local-sn-lr006": PairLocalSN, "pair-local-sn-lr024": PairLocalSN,
                     "pair-local-sn-dlr05": PairLocalSN, "pair-local-sn-dsteps2": PairLocalSN,
-                    "pair-local-sn-noise01": PairLocalSN, "pair-local-sn-mem": PairLocalSN}
+                    "pair-local-sn-noise01": PairLocalSN, "pair-local-sn-mem": PairLocalSN,
+                    "pair-local-r1r2": PairLocal, "pair-local-sn-r1r2": PairLocalSN,
+                    "pair-local-con": PairLocal, "pair-local-sn-con": PairLocalSN}
 
 
 def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=True, device=None):
@@ -624,6 +637,18 @@ def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=
             else:
                 d_loss = (bce(s_r - s_f, torch.ones_like(s_r))
                           + bce(s_f - s_r, torch.zeros_like(s_f)))
+            if cfg.get("cross"):
+                perm = torch.randperm(real.shape[0], device=device)
+                s_x = critic(real[perm], neut)
+                d_loss = d_loss + cfg["cross"] * (bce(s_r - s_x, torch.ones_like(s_r))
+                                                  + bce(s_x - s_r, torch.zeros_like(s_x)))
+            if cfg.get("r1r2"):
+                real_g = real.detach().clone().requires_grad_(True)
+                fake_g = fake_d.detach().clone().requires_grad_(True)
+                gr = torch.autograd.grad(critic(real_g, neut).sum(), real_g, create_graph=True)[0]
+                gf = torch.autograd.grad(critic(fake_g, neut).sum(), fake_g, create_graph=True)[0]
+                pen = 0.5 * (gr.flatten(1).pow(2).sum(1).mean() + gf.flatten(1).pow(2).sum(1).mean())
+                d_loss = d_loss + cfg["r1r2"] * pen
             opt_d.zero_grad(); d_loss.backward(); opt_d.step()
         fake = gen(idx)
         if noise:
@@ -918,7 +943,8 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pair-local", "pair-local-sn", "pair-local-snscale", "pair-local-softband",
                "pair-global", "pair-local-ragan", "pair-local-sn-lr006", "pair-local-sn-lr024",
                "pair-local-sn-dlr05", "pair-local-sn-dsteps2", "pair-local-sn-noise01",
-               "pair-local-sn-mem"]
+               "pair-local-sn-mem", "pair-local-r1r2", "pair-local-sn-r1r2",
+               "pair-local-con", "pair-local-sn-con"]
 
 
 def main():

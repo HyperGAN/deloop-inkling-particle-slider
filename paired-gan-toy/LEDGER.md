@@ -561,3 +561,52 @@ formulation"
   pair-global, pair-local-ragan (batch-mean relativistic),
   dynamics: -sn-lr006, -sn-lr024, -sn-dlr05, -sn-dsteps2,
   -sn-noise01, -sn-mem (pairs over [y, m] vs [y_t, m_t]).
+
+### Round-2 research addendum (Mikkel: "do research and really dig deep on each cycle", 2026-12-04 23:31 MT)
+
+Per-cycle discipline, effective immediately for both running
+rounds: every test carries (1) a mechanism-level hypothesis BEFORE
+the run — what it should do to the d_loss / score-gap trajectory
+and why, grounded in a named source or a prior measured result in
+this ledger; (2) a post-run analysis that reads the trajectory
+against the prediction and states what the result rules in or out.
+A number without its mechanism read does not count as a dug cycle.
+
+Research grounding for the pairwise round (swept 2026-12-04):
+- **RpGAN is a proper divergence** (Jolicoeur-Martineau, "On
+  Relativistic f-Divergences", arXiv:1901.02474; original
+  arXiv:1807.00734 = LITERATURE #3). Why the paired form might
+  teach where pointwise saturates: D's output is a COMPARISON, so
+  as G improves the task stays informative — the score gap, not an
+  absolute confidence, carries the gradient. Prediction for wave 1:
+  if the form teaches, the score gap should close smoothly toward
+  ~0 while paired_mse falls, WITHOUT the pointwise pattern
+  (d_loss -> 0.03 separation, then G degrades). If the gap slams
+  shut early while paired_mse stalls, the critic is winning on a
+  shortcut feature of the pair (watch pair_id for which).
+- **Our pairing is stronger than the paper's**: RpGAN pairs real
+  and fake at random; the host pairs by ROW (same neutral) — the
+  comparison is conditional, which is exactly the paired metric's
+  structure. The divergence argument carries; the row-pairing is
+  the campaign's own contribution to test.
+- **R3GAN** ("The GAN is dead; long live the GAN!", arXiv:
+  2501.05441): the modern principled baseline is RpGAN + 
+  zero-centered R1+R2 gradient penalties, with local convergence
+  guarantees — regularization, not architecture tricks, is what
+  stabilizes the relativistic game. Our host v1 ships WITHOUT a
+  penalty; R3GAN predicts it may separate or oscillate. New arms
+  implemented in response: pair-local-r1r2 / pair-local-sn-r1r2
+  (lambda 0.5, host-side — the penalty the stock engine forbids is
+  expressible in the host because the host owns its loss).
+- **The paired form is a contrastive critic**: (target, neutral)
+  is the positive pair, (G(neutral), neutral) the negative pair,
+  neutral the shared anchor — the binary form of the
+  ContraGAN/InfoNCE family (LITERATURE #4; InfoMax-GAN,
+  arXiv:2007.04589, shows contrastive discriminators stabilize
+  conditional GANs). Consequence: mismatched-pair negatives
+  (GAN-CLS, LITERATURE #2 — parked for the stock engine) are
+  native here. New arms: pair-local-con / pair-local-sn-con —
+  the real pair must also beat a mismatched real pair (another
+  row's target against the same neutral), weight 0.5. Prediction:
+  if pairing information is what the critic lacks, -con arms lift
+  pair_id specifically, not just paired_mse.
