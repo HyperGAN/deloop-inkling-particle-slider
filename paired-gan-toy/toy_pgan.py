@@ -903,7 +903,9 @@ class PairedFormGmixCritic(nn.Module):
 PAIRFORM_GMIX = {"pairform-arch", "pairform-arch-s05", "pairform-arch-s035"}
 PAIRFORM_ARCHG = {"pairform-archg-s05", "pairform-archg",
                   "pairform-archg-s035", "pairform-archg-s025",
-                  "pairform-archg-s035-w256", "pairform-archg-s05-dlr03"}  # arch G, MLP SN encoder
+                  "pairform-archg-s035-w256", "pairform-archg-s05-dlr03",
+                  "pairform-archg-s02", "pairform-archg-s015",
+                  "pairform-archg-s025-w256", "pairform-archg-s02-w256"}  # arch G, MLP SN encoder
 
 
 PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
@@ -915,7 +917,9 @@ PAIRFORM_SN = {"pairform-sn", "pairform-sn-s05", "pairform-sn-dlr03",
                "pairform-sn-s025", "pairform-sn-s025-w256",
                "pairform-sn-s035-w384", "pairform-archg-s05",
                "pairform-archg", "pairform-archg-s035", "pairform-archg-s025",
-               "pairform-archg-s035-w256", "pairform-archg-s05-dlr03"}
+               "pairform-archg-s035-w256", "pairform-archg-s05-dlr03",
+               "pairform-archg-s02", "pairform-archg-s015",
+               "pairform-archg-s025-w256", "pairform-archg-s02-w256"}
 
 
 # ================================================================
@@ -1228,6 +1232,10 @@ METHOD_ENGINE = {
     "pairform-archg-s025": {"sigma": 0.25},
     "pairform-archg-s035-w256": {"sigma": 0.35},
     "pairform-archg-s05-dlr03": {"sigma": 0.5},
+    "pairform-archg-s02": {"sigma": 0.2},
+    "pairform-archg-s015": {"sigma": 0.15},
+    "pairform-archg-s025-w256": {"sigma": 0.25},
+    "pairform-archg-s02-w256": {"sigma": 0.2},
     # Wave 3 (vs standing best sn-sigma05, iters 13-18). Entries that
     # build on sn-sigma05 carry sigma 0.5 as inherited context; the ONE
     # change per entry is named in its comment.
@@ -1329,7 +1337,9 @@ def _seed_key(method):
 PAIRFORM_WIDTH = {"pairform-sn-s05-w256": 256, "pairform-sn-s05-w64": 64,
                   "pairform-sn-s035-w256": 256, "pairform-sn-s025-w256": 256,
                   "pairform-sn-s035-w384": 384,
-                  "pairform-archg-s035-w256": 256}
+                  "pairform-archg-s035-w256": 256,
+                  "pairform-archg-s025-w256": 256,
+                  "pairform-archg-s02-w256": 256}
 
 
 def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
@@ -1473,7 +1483,9 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pairform-arch", "pairform-arch-s05", "pairform-arch-s035",
                "pairform-archg-s05", "pairform-archg", "pairform-archg-s035",
                "pairform-archg-s025", "pairform-archg-s035-w256",
-               "pairform-archg-s05-dlr03"]
+               "pairform-archg-s05-dlr03", "pairform-archg-s02",
+               "pairform-archg-s015", "pairform-archg-s025-w256",
+               "pairform-archg-s02-w256"]
 
 
 def main():

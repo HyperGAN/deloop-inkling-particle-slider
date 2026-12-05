@@ -2448,3 +2448,39 @@ helping to 0.25); w256 gains ~0.005-0.01 if capacity binds;
 dlr03 neutral-to-worse (in-engine timescale has hurt on
 every G so far; archg's trajectories are already flat).
 Board watch: a verified mean < 0.1121 claims the board.
+
+### Wave 8 results + read
+
+- **pairform-archg-s035: 3-seed 0.1391 / 0.883; 5-seed
+  0.1402 / 0.884** — verified + deepened FOUND.
+- **pairform-archg-s025 (seed-04): 0.1163 / pair_id
+  0.917** — pair_id already EXCEEDS the board's 0.907;
+  mse within 0.004 of the board (0.1121).
+- Sigma dose on Branch G is monotone over the full range:
+  1.0 -> 0.2039, 0.5 -> 0.1570, 0.35 -> 0.1391, 0.25 ->
+  0.1163 (seed-04). No cliff yet — SN bounds psi while the
+  Branch G's gradients stay conditioned, so sharper common
+  noise keeps paying. The bottom of this curve is untested.
+- archg-s035-w256 (seed-04): 0.1306 / 0.900 — width is
+  mse-neutral, pair_id-positive at s035 (vs w128 0.1288 /
+  0.887).
+- archg-s05-dlr03: 0.1894 / 0.793 — **dlr hurts on the
+  Branch G too.** The timescale axis is now closed on
+  every G and every encoder tested, in both directions of
+  the comparison (host: helped; stock engine: always
+  hurts). In-engine, the recipe's own penalty already
+  sets the critic's effective timescale; overriding it
+  only starves D.
+
+### Wave 9 hypothesis — the board push (written BEFORE the runs)
+
+Arms: archg-s025 verification (05/06) + deepening (07/08);
+archg-s025-w256 and archg-s02-w256 (compose sharp + wide);
+archg-s02 and archg-s015 (find the dose bottom). Predictions:
+s025 verifies ~0.12-0.13 (seed-04 flattered it slightly, per
+the campaign's pattern); the dose bottom is at or below
+0.20 — s02 lands ~0.11, s015 either ~0.105 (board falls) or
+shows the first cliff (psi resolution limit: at sigma 0.15
+the common noise is ~6x smaller than the candidate-target
+displacement scale and the comparison goes near-noiseless).
+w256 adds pair_id headroom (0.90+ at s035) more than mse.
