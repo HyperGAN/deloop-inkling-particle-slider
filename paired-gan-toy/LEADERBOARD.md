@@ -61,6 +61,12 @@ Re-measured under unified_v17 (3000 steps, seed 20261204,
 tames the blow-ups; the early-peak-then-degrade signature remains
 the thing to kill.)
 
+## Phase-2 iterations (one change each vs standing best direct-local)
+
+| iter | change | paired_mse | pair_id | verdict |
+|---|---|---|---|---|
+| 1 | direct-local + d_lr_mult 0.25 (TTUR) | 0.3051 | 0.664 | rejected — flatter mid-training, endpoint margin inside noise, degradation delayed not cured; standing best unchanged (direct-local 0.3116) |
+
 ## Superseded board — EMPF preset, PG 0.12.0 / core 0.15.3 (record only)
 
 | entry | paired_mse | pair_id | steps |

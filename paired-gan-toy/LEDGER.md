@@ -219,4 +219,38 @@ Target: ≤ 0.2466 with pair_id ≥ 0.769 (3-seed mean) — see PROBLEM.md.
 
 Iteration log (hypothesis · change · result · verdict · next):
 
-*(iterations begin with the first cron run after founding)*
+Standing best direct-game configuration at Phase-2 start (post re-base):
+**direct-local, paired_mse 0.3116** (peak 0.2630 @250), pair_id 0.654.
+Bar: paired_mse ≤ 0.2598 AND pair_id ≥ 0.675 (3-seed mean).
+
+- **Iteration 1 — TTUR: slow the local critic (d_lr_mult 0.25).**
+  Hypothesis: direct-local's early-peak-then-degrade signature is a
+  critic-timescale problem — D separates (final d_loss 0.049, g_adv
+  15.6) and its gradient then destroys the pairing; quartering the
+  critic's lr (LITERATURE #10, expressible via recipe_overrides)
+  should hold D in the informative regime and preserve the peak.
+  Change (ONE): `direct-local-dlr025` = LocalCritic + unified_v17
+  with `recipe_overrides={"d_lr_mult": 0.25}`; seed derivation pinned
+  to the base method so the comparison is apples-to-apples. 3000
+  steps, batch 32, seed 20261204, pop-os GPU 1 (GPU 0 busy with
+  another lane — interleaved, not displaced). Result:
+  **paired_mse 0.3051, pair_id 0.664, cosine 0.947, pooled 0.0193**
+  (`results-pgan/iter01.json`, copy in `results-pgan16/`).
+  Trajectory 0.2985 @250 → 0.2767 @500 → 0.2856 @1000 → 0.2808 @2000
+  → 0.3051 @3000 vs base 0.2630 → 0.2705 → 0.2774 → 0.2811 → 0.3116:
+  mid-training genuinely flatter (500–2000 band ±0.005 vs base's
+  steady climb) and the endpoint edges the base on both metrics —
+  but final d_loss 0.048 ≈ base's 0.049 (the critic still separates,
+  just later), the 2000→3000 rise (+8.6%) means the run is
+  budget-capped, not plateaued, and the 0.0065 margin is inside the
+  run-to-run noise this board already flags for the 0.2360/0.2362 tie.
+  **Verdict: REJECT as new standing best** — degradation delayed, not
+  cured; timescale is a real but insufficient lever on its own.
+  Next: Iteration 2 — dose-response on the same lever is possible
+  (d_lr_mult 0.1), but the sharper test is the other named dynamics
+  lever, response_scale/sigma, which changes the residual game's
+  scale directly; alternatively a bounded-capacity local critic
+  (architecture) so D *cannot* separate fully. Decide at iter-2 start
+  from this entry: prefer the sigma lever, since d_loss still hit
+  ~0.05 even at 0.25× lr — slowing arrival at separation did not
+  change the destination.

@@ -358,13 +358,33 @@ def analytic_ceiling():
 
 # ---------------------------------------------------------------- training via the core
 
+# Phase-2 iteration configs: method name -> recipe_overrides.
+# Each entry changes exactly ONE lever vs its base method (see LEDGER.md).
+METHOD_RATES = {
+    # Iter 1: TTUR — slow the local critic (d_lr_mult 0.25) so it stays in
+    # the informative regime instead of separating and destroying the peak.
+    "direct-local-dlr025": {"d_lr_mult": 0.25},
+}
+
+
+def _seed_key(method):
+    """Seed derivation key: iteration variants share their base method's
+    seed so comparisons against the seeded entry are apples-to-apples."""
+    for base in ("direct-local", "direct", "anchored", "memory"):
+        if method == base or method.startswith(base + "-"):
+            return base
+    return method
+
+
 def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
                rates=None, verbose=True, device=None):
-    """One formulation, trained end-to-end by ConditionalParticleGAN (EMPF)."""
+    """One formulation, trained end-to-end by ConditionalParticleGAN."""
     from particle_sliders.engine import ConditionalParticleGAN
     memory = (method == "memory")
+    if rates is None:
+        rates = METHOD_RATES.get(method, {})
     device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    torch.manual_seed(seed + sum(method.encode()) % 1000)
+    torch.manual_seed(seed + sum(_seed_key(method).encode()) % 1000)
     train, heldout, net = harvest()
     rows, conds = make_rows(train, memory=memory)
     rows = [ToyRow(payload=r.payload.to(device), target=r.target.to(device),
@@ -376,7 +396,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     backend = ToyResponse(student, net.coda, memory=memory)
     if method == "direct":
         critic = DirectCritic(2 * RESP_DIM if memory else RESP_DIM).to(device)
-    elif method == "direct-local":
+    elif method.startswith("direct-local"):
         critic = LocalCritic().to(device)
     elif method == "memory":
         critic = MemoryAnchoredCritic().to(device)
@@ -386,7 +406,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
         backend, rows, critic, conditions=conds, particles=backend.particles,
         preset="unified_v17", optimizer_dense_profile="recipe",
         response_domain="continuous_vector", penalty_input_domain="continuous",
-        total_steps=steps, seed=seed + sum(method.encode()) % 1000,
+        total_steps=steps, seed=seed + sum(_seed_key(method).encode()) % 1000,
         batch_size=batch_size, recipe_overrides=rates or {},
     )
     evals = {}
@@ -404,6 +424,7 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
     metrics.update({"method": method, "engine": "ConditionalParticleGAN",
                     "preset": "unified_v17", "pg_version": "0.16.0", "core_version": "0.16.0",
                     "steps": steps, "batch_size": batch_size,
+                    "recipe_overrides": rates or {},
                     "wall_seconds": round(time.time() - t0, 2),
                     "trainable_params": sum(p.numel() for p in student.parameters()),
                     "final_losses": {k: last[k] for k in ("g_loss", "d_loss", "g_adv", "d_adv", "d_pen")},
@@ -413,7 +434,8 @@ def train_pgan(method, steps, seed=SEED, batch_size=32, eval_at=(),
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", choices=["baseline", "direct", "direct-local", "anchored", "memory", "swap"])
+    ap.add_argument("--method", choices=["baseline", "direct", "direct-local", "direct-local-dlr025", "anchored", "memory", "swap"])
+    ap.add_argument("--tag", default=None, help="output filename stem (default: method name)")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--steps", type=int, default=3000)
     ap.add_argument("--eval-at", default="500,1000,2000,3000")
@@ -443,7 +465,7 @@ def main():
     elif args.method == "swap":
         _, heldout, _ = harvest(); save(swap_diagnostic(heldout), "swap")
     else:
-        save(train_pgan(args.method, steps=args.steps, eval_at=eval_at), args.method)
+        save(train_pgan(args.method, steps=args.steps, eval_at=eval_at), args.tag or args.method)
 
 
 if __name__ == "__main__":
