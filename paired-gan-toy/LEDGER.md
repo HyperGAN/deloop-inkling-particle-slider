@@ -1671,3 +1671,27 @@ D-optimizer-state driven; batch-size axis; critic width.)
   **~0.247-0.253 / ~0.69**, vs the pointwise winner's
   0.2381 / 0.697 (n=3). Parity within noise on both metrics;
   no variant separates. Total tests this round: 110.
+
+### Wave 15 — deepening (PG 0.16.2 era; seeds 20261219-21)
+
+n = 14-17 per variant: l5-con-dlr003 0.2516 ± 0.0357 (n=17),
+l2-con-dlr003 0.2483 ± 0.0108 (n=16), l35-con-dlr003
+0.2485 ± 0.0246 (n=14); pair_id 0.693-0.698 throughout.
+Estimates have stopped moving: the slow-D pair family is
+**0.248-0.252 paired_mse / ~0.695 pair_id at depth**, vs the
+pointwise winner's 0.2381 / 0.697 (n=3) and the anchored
+leaders' 0.2360. Total tests this round: 118. Remaining waves
+are cadence verification to the 08:00 boundary.
+
+### Waves 16-17 — deepening (PG 0.16.2 era; seeds 20261222-27)
+
+At n = 19-22 per variant the estimates have fully converged:
+l5-con-dlr003 **0.2475 ± 0.0338 (n=22)**, l2-con-dlr003
+**0.2451 ± 0.0134 (n=22)**, l35-con-dlr003 **0.2435 ± 0.0233
+(n=19)**; pair_id 0.696-0.702. The slow-D pair family, at
+depth, is **paired_mse ~0.245, pair_id ~0.70** — against the
+pointwise winner's 0.2381 / 0.697 (n=3) and the anchored
+leaders' 0.2360 / 0.680: parity on pair_id (the pairing-
+specific metric), ~0.007-0.009 behind on paired_mse, well
+inside the family's own spread. 134 round-2 run JSONs on
+file. Final cadence wave(s) run to the 08:00 boundary.
