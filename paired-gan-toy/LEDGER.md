@@ -528,3 +528,36 @@ in the direct critic's condition. It is not relativistic (still
 unary evaluations, real branch still noise), and it routes teacher
 state into the direct critic — the leakage the campaign's direct
 game is defined against. Not implemented without his say-so.
+
+## Round 2 — pairwise formulation (Mikkel's go, 2026-12-04 23:27 MT)
+
+"great go ahead. lets do another 30 tests. parallelize as much as
+the box will hold. lets figure out these pairwise sliders
+formulation"
+
+- **The reviewed core arm is APPROVED and BUILT:** a relativistic
+  paired host, additive and separable in toy_pgan.py (section
+  "REVIEWED CORE ARM — relativistic paired host"). It implements
+  Mikkel's form exactly: critic scores a (sample, neutral) pair;
+  loss is relativistic over the two pairs of the same row (paired
+  RpGAN): d = BCE(s_real - s_fake -> 1) + BCE(s_fake - s_real ->
+  0), g mirrored. No residual, no diff term, no noise reference
+  law; target appears only as the real sample. Spec'd from Anima's
+  relativistic-paired production critic minus the normalised
+  residual. Host optimizer law is its own (Adam, lr 0.012 mirroring
+  the recipe headline rate, betas (0.0, 0.999)) and is documented
+  as such — the stock engine and unified_v17 remain the reference
+  for all other arms; board claims from the host are labelled
+  engine=RelativisticPairedHost.
+- Round shape: 30 tests, parallel batches on pop-os (8 workers,
+  4 per GPU, ~0.9 GB each). Headline: the pairwise host raced
+  against both leaders (anchored-with-diff 0.2360; pointwise direct
+  winner 0.2381) and composed with the flexible-Lipschitz arms.
+  Board discipline unchanged: a claim needs the 3-seed mean
+  (paired_mse vs 0.2381, pair_id >= 0.675); d_loss / score-gap
+  trajectories reported per arm.
+- Pair methods implemented + smoke-tested: pair-local,
+  pair-local-sn, pair-local-snscale, pair-local-softband,
+  pair-global, pair-local-ragan (batch-mean relativistic),
+  dynamics: -sn-lr006, -sn-lr024, -sn-dlr05, -sn-dsteps2,
+  -sn-noise01, -sn-mem (pairs over [y, m] vs [y_t, m_t]).

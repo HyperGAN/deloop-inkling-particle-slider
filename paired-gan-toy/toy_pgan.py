@@ -452,6 +452,211 @@ class MemoryAnchoredCritic(nn.Module):
                    + self.dist_mem(response[:, RESP_DIM:], condition))
         return self.bias - d
 
+# ================================================================
+# REVIEWED CORE ARM — relativistic paired host (authorized by
+# Mikkel, 2026-12-04 23:27 MT). ADDITIVE and separable: nothing in
+# the stock-engine path above changes. This host implements the
+# formulation Mikkel specified — D([G(neutral), neutral],
+# [target, neutral]): the critic scores a (sample, neutral) PAIR,
+# and the loss is relativistic over the two pairs of the SAME row
+# (paired RpGAN form): the fake pair is judged against its own
+# row's real pair. No residual, no difference term, no noise
+# reference law; the target appears only as the real sample.
+# Spec'd from Anima's relativistic-paired production critic minus
+# the normalised residual. Optimizers: Adam(lr, betas=(0.0, 0.999))
+# — lr 0.012 mirrors the unified_v17 recipe's headline rate; the
+# host's optimizer law is its own and is documented as such.
+# ================================================================
+
+class _PairLocalBase(nn.Module):
+    """Per-position pair critic: head over [sample_pos, neutral_pos]
+    slices, mean over positions (winner's local geometry, pair input)."""
+    score_bound = 0
+
+    def forward(self, sample, neutral):
+        B = sample.shape[0]
+        P = sample.shape[-1] // D  # 12 positions; 24 for the memory variant ([y, m])
+        s = sample.view(B, P, D)
+        n = neutral.view(B, P, D)
+        return self.head(torch.cat([s, n], dim=-1)).squeeze(-1).mean(dim=-1)
+
+
+class PairLocal(_PairLocalBase):
+    def __init__(self, width=128):
+        super().__init__()
+        self.head = nn.Sequential(nn.Linear(2 * D, width), nn.GELU(),
+                                  nn.Linear(width, width), nn.GELU(), nn.Linear(width, 1))
+
+
+class PairLocalSN(_PairLocalBase):
+    def __init__(self, width=128):
+        super().__init__()
+        sn = nn.utils.spectral_norm
+        self.head = nn.Sequential(sn(nn.Linear(2 * D, width)), nn.GELU(),
+                                  sn(nn.Linear(width, width)), nn.GELU(),
+                                  sn(nn.Linear(width, 1)))
+
+
+class PairLocalSNScale(_PairLocalBase):
+    def __init__(self, width=128):
+        super().__init__()
+        self.head = nn.Sequential(_SNScaleLinear(2 * D, width), nn.GELU(),
+                                  _SNScaleLinear(width, width), nn.GELU(),
+                                  _SNScaleLinear(width, 1))
+
+
+class PairLocalSoftBand(_PairLocalBase):
+    def __init__(self, width=128):
+        super().__init__()
+        self.body = nn.Sequential(nn.Linear(2 * D, width), nn.GELU(),
+                                  nn.Linear(width, width), nn.GELU(), nn.Linear(width, 1))
+        self.raw_g = nn.Parameter(torch.tensor(1.6))
+
+    def forward(self, sample, neutral):
+        B = sample.shape[0]
+        P = sample.shape[-1] // D
+        s = sample.view(B, P, D)
+        n = neutral.view(B, P, D)
+        raw = self.body(torch.cat([s, n], dim=-1)).squeeze(-1)
+        g = F.softplus(self.raw_g) + 0.1
+        return (g * torch.tanh(raw / g)).mean(dim=-1)
+
+
+class PairGlobal(nn.Module):
+    """Pair critic over the flattened [sample, neutral] (global form)."""
+    score_bound = 0
+
+    def __init__(self, resp_dim):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(2 * resp_dim, 512), nn.GELU(),
+                                 nn.Linear(512, 512), nn.GELU(), nn.Linear(512, 1))
+
+    def forward(self, sample, neutral):
+        return self.net(torch.cat([sample, neutral], dim=-1)).squeeze(-1)
+
+
+PAIR_CRITICS = {
+    "pair-local": PairLocal,
+    "pair-local-sn": PairLocalSN,
+    "pair-local-snscale": PairLocalSNScale,
+    "pair-local-softband": PairLocalSoftBand,
+}
+
+# method -> host config overrides (lr applies to G; d_lr to D)
+PAIR_CFG = {
+    "pair-local": {},
+    "pair-local-sn": {},
+    "pair-local-snscale": {},
+    "pair-local-softband": {},
+    "pair-global": {},
+    "pair-local-ragan": {"ragan": True},
+    "pair-local-sn-lr006": {"lr": 0.006},
+    "pair-local-sn-lr024": {"lr": 0.024},
+    "pair-local-sn-dlr05": {"d_lr_mult": 0.5},
+    "pair-local-sn-dsteps2": {"d_steps": 2},
+    "pair-local-sn-noise01": {"noise": 0.1},
+    "pair-local-sn-mem": {"memory": True},
+}
+PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
+                    "pair-local-sn-lr006": PairLocalSN, "pair-local-sn-lr024": PairLocalSN,
+                    "pair-local-sn-dlr05": PairLocalSN, "pair-local-sn-dsteps2": PairLocalSN,
+                    "pair-local-sn-noise01": PairLocalSN, "pair-local-sn-mem": PairLocalSN}
+
+
+def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=True, device=None):
+    """One pairwise formulation, trained by the relativistic paired
+    host (reviewed core arm — NOT the stock engine)."""
+    cfg = dict(PAIR_CFG[method])
+    memory = bool(cfg.get("memory"))
+    device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+    torch.manual_seed(seed + sum(method.encode()) % 1000)
+    train, heldout, net = harvest(seed)
+    net.coda.to(device)
+    n_tr = train["n"].to(device)
+    yt = train["y_t"].to(device)
+    yn = train["y_n"].to(device)
+    mt = train["m_t"].to(device)
+    heldout = {k: (v.to(device) if isinstance(v, torch.Tensor) else v) for k, v in heldout.items()}
+    student = StudentNet(memory=memory).to(device)
+    critic_cls = PAIR_CRITICS.get(method) or PAIR_BASE_CRITIC[method]
+    critic = (critic_cls(RESP_DIM) if method == "pair-global" else critic_cls()).to(device)
+    lr = cfg.get("lr", 0.012)
+    opt_g = torch.optim.Adam(student.parameters(), lr=lr, betas=(0.0, 0.999))
+    opt_d = torch.optim.Adam(critic.parameters(), lr=lr * cfg.get("d_lr_mult", 1.0), betas=(0.0, 0.999))
+    bce = F.binary_cross_entropy_with_logits
+    n_rows = n_tr.shape[0]
+    evals = {}
+    t0 = time.time()
+    last = {}
+
+    def gen(idx):
+        band_g, m_hat = student.band_candidate(n_tr[idx])
+        y = net.coda(band_g)
+        if memory:
+            return torch.cat([y.reshape(len(idx), -1), m_hat.reshape(len(idx), -1)], dim=-1)
+        return y.reshape(len(idx), -1)
+
+    def pairs(idx):
+        if memory:
+            real = torch.cat([yt[idx].reshape(len(idx), -1), mt[idx].reshape(len(idx), -1)], dim=-1)
+            neut = torch.cat([yn[idx].reshape(len(idx), -1), n_tr[idx].reshape(len(idx), -1)], dim=-1)
+        else:
+            real = yt[idx].reshape(len(idx), -1)
+            neut = yn[idx].reshape(len(idx), -1)
+        return real, neut
+
+    for s in range(1, steps + 1):
+        idx = torch.randint(0, n_rows, (batch_size,), device=device)
+        real, neut = pairs(idx)
+        noise = cfg.get("noise", 0.0)
+        for _ in range(cfg.get("d_steps", 1)):
+            with torch.no_grad():
+                fake = gen(idx)
+            if noise:
+                fake_d = fake + noise * torch.randn_like(fake)
+            else:
+                fake_d = fake
+            s_r = critic(real, neut)
+            s_f = critic(fake_d, neut)
+            if cfg.get("ragan"):
+                d_loss = (bce(s_r - s_f.mean(), torch.ones_like(s_r))
+                          + bce(s_f - s_r.mean(), torch.zeros_like(s_f)))
+            else:
+                d_loss = (bce(s_r - s_f, torch.ones_like(s_r))
+                          + bce(s_f - s_r, torch.zeros_like(s_f)))
+            opt_d.zero_grad(); d_loss.backward(); opt_d.step()
+        fake = gen(idx)
+        if noise:
+            fake = fake + noise * torch.randn_like(fake)
+        s_r = critic(real, neut).detach()
+        s_f = critic(fake, neut)
+        if cfg.get("ragan"):
+            g_loss = (bce(s_f - s_r.mean(), torch.ones_like(s_f))
+                      + bce(s_r - s_f.mean(), torch.zeros_like(s_r)))
+        else:
+            g_loss = (bce(s_f - s_r, torch.ones_like(s_f))
+                      + bce(s_r - s_f, torch.zeros_like(s_r)))
+        opt_g.zero_grad(); g_loss.backward(); opt_g.step()
+        last = {"d_loss": float(d_loss), "g_loss": float(g_loss),
+                "score_gap": float((s_r - s_f).mean())}
+        if s in eval_at:
+            evals[s] = evaluate(student, net.coda, heldout, memory=memory)
+            evals[s]["losses"] = dict(last)
+            if verbose:
+                print(f"  [{method}] step {s}: paired_mse {evals[s]['paired_mse']:.4f} "
+                      f"d_loss {last['d_loss']:.3f} gap {last['score_gap']:.3f}", flush=True)
+    metrics = evaluate(student, net.coda, heldout, memory=memory)
+    metrics.update({"method": method, "engine": "RelativisticPairedHost",
+                    "preset": "pairwise-relativistic (reviewed core arm; additive, not unified_v17)",
+                    "pg_version": "0.16.0", "core_version": "0.16.0",
+                    "seed": seed, "steps": steps, "batch_size": batch_size,
+                    "recipe_overrides": cfg, "wall_seconds": round(time.time() - t0, 2),
+                    "trainable_params": sum(p.numel() for p in student.parameters()),
+                    "final_losses": last,
+                    "eval_at": {str(k): v for k, v in evals.items()}})
+    return metrics
+
+
 # ---------------------------------------------------------------- metrics (diagnostics only)
 
 @torch.no_grad()
@@ -702,7 +907,11 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "direct-local-sn-sigma025", "direct-local-sn-sigma05-rank16",
                "direct-local-sn-sigma05-w256", "direct-local-sn-sigma05-mem",
                "direct-local-sn-sigma075", "direct-local-sn-sigma05-rs05",
-               "direct-local-snscale", "direct-local-softband", "direct-local-adapsigma"]
+               "direct-local-snscale", "direct-local-softband", "direct-local-adapsigma",
+               "pair-local", "pair-local-sn", "pair-local-snscale", "pair-local-softband",
+               "pair-global", "pair-local-ragan", "pair-local-sn-lr006", "pair-local-sn-lr024",
+               "pair-local-sn-dlr05", "pair-local-sn-dsteps2", "pair-local-sn-noise01",
+               "pair-local-sn-mem"]
 
 
 def main():
@@ -739,6 +948,9 @@ def main():
         m = evaluate(None, net.coda, heldout); m["method"] = "baseline_no_adapter"; save(m, "baseline")
     elif args.method == "swap":
         _, heldout, _ = harvest(args.seed); save(swap_diagnostic(heldout), "swap")
+    elif args.method.startswith("pair-"):
+        save(train_pairwise(args.method, steps=args.steps, eval_at=eval_at, seed=args.seed),
+             args.tag or args.method)
     else:
         save(train_pgan(args.method, steps=args.steps, eval_at=eval_at, seed=args.seed),
              args.tag or args.method)
