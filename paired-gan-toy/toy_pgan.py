@@ -598,6 +598,34 @@ PAIR_CFG = {
     "pair-local-r1r2-l2-con-lr024": {"r1r2": 2.0, "cross": 0.5, "lr": 0.024},
     "pair-local-r1r2-l2-con-lr006": {"r1r2": 2.0, "cross": 0.5, "lr": 0.006},
     "pair-local-r1r2-l10": {"r1r2": 10.0},
+    # Round-2 wave-6 (LEDGER): con dose bracket, both pairing
+    # slots, dose fine point, hold-the-peak probes.
+    "pair-local-r1r2-l2-con-w10": {"r1r2": 2.0, "cross": 1.0},
+    "pair-local-r1r2-l2-con-w025": {"r1r2": 2.0, "cross": 0.25},
+    "pair-local-r1r2-l2-both": {"r1r2": 2.0, "cross": 0.5, "cross_neutral": 0.5},
+    "pair-local-r1r2-l35-con": {"r1r2": 3.5, "cross": 0.5},
+    "pair-local-r1r2-l2-con-dlr01": {"r1r2": 2.0, "cross": 0.5, "d_lr_mult": 0.1},
+    "pair-local-r1r2-l2-con-noise01": {"r1r2": 2.0, "cross": 0.5, "noise": 0.1},
+    # Round-2 wave-7 (LEDGER): compose the three measured hold
+    # mechanisms (dose / slow-D / fake-noise) on the con forms.
+    "pair-local-r1r2-l35-con-noise01": {"r1r2": 3.5, "cross": 0.5, "noise": 0.1},
+    "pair-local-r1r2-l2-con-dlr01-noise01": {"r1r2": 2.0, "cross": 0.5, "d_lr_mult": 0.1, "noise": 0.1},
+    "pair-local-r1r2-l2-con-dlr003": {"r1r2": 2.0, "cross": 0.5, "d_lr_mult": 0.03},
+    "pair-local-r1r2-l35-con-dlr01": {"r1r2": 3.5, "cross": 0.5, "d_lr_mult": 0.1},
+    "pair-local-r1r2-l2-con-noise02": {"r1r2": 2.0, "cross": 0.5, "noise": 0.2},
+    # Round-2 wave-8 (LEDGER): the D-timescale axis around the
+    # dlr003 discovery — edge, floor, and ablations of con/dose.
+    "pair-local-r1r2-l2-con-dlr006": {"r1r2": 2.0, "cross": 0.5, "d_lr_mult": 0.06},
+    "pair-local-r1r2-l2-con-dlr0015": {"r1r2": 2.0, "cross": 0.5, "d_lr_mult": 0.015},
+    "pair-local-r1r2-l35-con-dlr003": {"r1r2": 3.5, "cross": 0.5, "d_lr_mult": 0.03},
+    "pair-local-r1r2-l2-con-dlr003-noise01": {"r1r2": 2.0, "cross": 0.5, "d_lr_mult": 0.03, "noise": 0.1},
+    "pair-local-r1r2-l2-dlr003": {"r1r2": 2.0, "d_lr_mult": 0.03},
+    # Round-2 wave-9 (LEDGER): slow-D generality — SN critic,
+    # global critic, memory channel, cliff edge.
+    "pair-local-sn-dlr003": {"d_lr_mult": 0.03},
+    "pair-local-r1r2-l2-dlr003-mem": {"r1r2": 2.0, "d_lr_mult": 0.03, "memory": True},
+    "pair-local-r1r2-l2-con-dlr0045": {"r1r2": 2.0, "cross": 0.5, "d_lr_mult": 0.045},
+    "pair-global-r1r2-dlr003": {"r1r2": 2.0, "d_lr_mult": 0.03},
 }
 PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
                     "pair-local-sn-lr006": PairLocalSN, "pair-local-sn-lr024": PairLocalSN,
@@ -616,7 +644,27 @@ PAIR_BASE_CRITIC = {"pair-local-ragan": PairLocal, "pair-global": PairGlobal,
                     "pair-local-r1r2-l2-xneut": PairLocal,
                     "pair-local-r1r2-l2-con-lr024": PairLocal,
                     "pair-local-r1r2-l2-con-lr006": PairLocal,
-                    "pair-local-r1r2-l10": PairLocal}
+                    "pair-local-r1r2-l10": PairLocal,
+                    "pair-local-r1r2-l2-con-w10": PairLocal,
+                    "pair-local-r1r2-l2-con-w025": PairLocal,
+                    "pair-local-r1r2-l2-both": PairLocal,
+                    "pair-local-r1r2-l35-con": PairLocal,
+                    "pair-local-r1r2-l2-con-dlr01": PairLocal,
+                    "pair-local-r1r2-l2-con-noise01": PairLocal,
+                    "pair-local-r1r2-l35-con-noise01": PairLocal,
+                    "pair-local-r1r2-l2-con-dlr01-noise01": PairLocal,
+                    "pair-local-r1r2-l2-con-dlr003": PairLocal,
+                    "pair-local-r1r2-l35-con-dlr01": PairLocal,
+                    "pair-local-r1r2-l2-con-noise02": PairLocal,
+                    "pair-local-r1r2-l2-con-dlr006": PairLocal,
+                    "pair-local-r1r2-l2-con-dlr0015": PairLocal,
+                    "pair-local-r1r2-l35-con-dlr003": PairLocal,
+                    "pair-local-r1r2-l2-con-dlr003-noise01": PairLocal,
+                    "pair-local-r1r2-l2-dlr003": PairLocal,
+                    "pair-local-sn-dlr003": PairLocalSN,
+                    "pair-local-r1r2-l2-dlr003-mem": PairLocal,
+                    "pair-local-r1r2-l2-con-dlr0045": PairLocal,
+                    "pair-global-r1r2-dlr003": PairGlobal}
 
 
 def train_pairwise(method, steps, seed=SEED, batch_size=32, eval_at=(), verbose=True, device=None):
@@ -810,6 +858,10 @@ METHOD_RATES = {
     "direct-local-sn-dlr025": {"d_lr_mult": 0.25},
     # Iter 12 (vs standing best SN): halve the base lr (0.014 -> 0.007).
     "direct-local-sn-lr05": {"lr": 0.007},
+    # Round-2 wave-9 CONTROL: the pointwise winner's recipe at the
+    # pair form's winning timescale (d_lr_mult 0.03; sigma 0.5 via
+    # METHOD_ENGINE). Tests whether slow-D is pair-specific.
+    "direct-local-sn-sigma05-dlr003": {"d_lr_mult": 0.03},
 }
 
 # Phase-2: method name -> extra ConditionalParticleGAN kwargs (ONE lever).
@@ -841,6 +893,8 @@ METHOD_ENGINE = {
     "direct-local-snscale": {"sigma": 0.5},
     "direct-local-softband": {"sigma": 0.5},
     "direct-local-adapsigma": {"sigma": 1.0},
+    # Round-2 wave-9 control: winner's sigma for the dlr003 A/B.
+    "direct-local-sn-sigma05-dlr003": {"sigma": 0.5},
 }
 
 # Flexible-Lipschitz arm 3: adaptive coupling. The harness owns the
@@ -870,6 +924,7 @@ METHOD_CRITIC = {
     "direct-local-sn-dlr025": "local-sn",
     "direct-local-sn-lr05": "local-sn",
     "direct-local-sn-sigma05": "local-sn",
+    "direct-local-sn-sigma05-dlr003": "local-sn",
     "direct-local-sn-w256": "local-sn-w256",
     "direct-local-sn-mem": "local-sn",
     "direct-local-sn-rank16": "local-sn",
@@ -1015,7 +1070,17 @@ ALL_METHODS = ["baseline", "direct", "direct-local", "anchored", "memory", "swap
                "pair-local-r1r2-l2-con", "pair-local-r1r2-l5-con",
                "pair-local-sn-r1r2-con", "pair-local-r1r2-l2-xneut",
                "pair-local-r1r2-l2-con-lr024", "pair-local-r1r2-l2-con-lr006",
-               "pair-local-r1r2-l10"]
+               "pair-local-r1r2-l10", "pair-local-r1r2-l2-con-w10",
+               "pair-local-r1r2-l2-con-w025", "pair-local-r1r2-l2-both",
+               "pair-local-r1r2-l35-con", "pair-local-r1r2-l2-con-dlr01",
+               "pair-local-r1r2-l2-con-noise01", "pair-local-r1r2-l35-con-noise01",
+               "pair-local-r1r2-l2-con-dlr01-noise01", "pair-local-r1r2-l2-con-dlr003",
+               "pair-local-r1r2-l35-con-dlr01", "pair-local-r1r2-l2-con-noise02",
+               "pair-local-r1r2-l2-con-dlr006", "pair-local-r1r2-l2-con-dlr0015",
+               "pair-local-r1r2-l35-con-dlr003", "pair-local-r1r2-l2-con-dlr003-noise01",
+               "pair-local-r1r2-l2-dlr003", "pair-local-sn-dlr003",
+               "pair-local-r1r2-l2-dlr003-mem", "pair-local-r1r2-l2-con-dlr0045",
+               "pair-global-r1r2-dlr003", "direct-local-sn-sigma05-dlr003"]
 
 
 def main():

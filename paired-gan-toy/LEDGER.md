@@ -1207,3 +1207,234 @@ now: stabilize + pair (con) + dose, composed.
   Prediction: modest flattening at best (engine-side noise
   hurt the pointwise game, iter 2 — but that noise entered
   through a different game).
+
+### Wave 6 — RESULTS (PG 0.16.2 era)
+
+| test | method | seed | paired_mse | pair_id | cos | pooled | d_loss | gap |
+|---|---|---|---|---|---|---|---|---|
+| T39 | pair-local-r1r2-l2-con | 06 | 0.4403 | 0.589 | 0.926 | 0.0253 | 0.370 | 2.468 |
+| T40 | pair-local-r1r2-l5 | 06 | 0.4747 | 0.566 | 0.919 | 0.0394 | 0.322 | 2.720 |
+| T41 | pair-local-r1r2-l2-con-w10 | 04 | 0.4019 | 0.607 | 0.931 | 0.0201 | 0.250 | 2.954 |
+| T42 | pair-local-r1r2-l2-con-w025 | 04 | 0.4591 | 0.563 | 0.921 | 0.0335 | 0.262 | 3.621 |
+| T43 | pair-local-r1r2-l2-both | 04 | 0.4873 | 0.617 | 0.924 | 0.0197 | 0.391 | 2.601 |
+| T44 | pair-local-r1r2-l35-con | 04 | 0.2977 | 0.624 | 0.947 | 0.0178 | 0.358 | 2.767 |
+| T45 | pair-local-r1r2-l2-con-dlr01 | 04 | 0.4833 | 0.556 | 0.915 | 0.0312 | 0.113 | 3.748 |
+| T46 | pair-local-r1r2-l2-con-noise01 | 04 | 0.2686 | 0.639 | 0.953 | 0.0199 | 0.259 | 2.951 |
+
+**3-seed standings (finals):** r1r2-l5 mean **0.3954 / 0.595**
+(0.340/0.372/0.475); r1r2-l2-con mean **0.4107 / 0.605**
+(0.328/0.463/0.440). Neither approaches the board bar
+(3-seed < 0.2381) — no leader change. **But the @250 peaks are
+seed-invariant to three decimals** (l2-con: 0.2391/0.2379/0.2367;
+l5: 0.2500/0.2484/0.2528): the peak is a property of the
+formulation, the FINAL is a property of the seed's late-training
+noise. That asymmetry is itself the round's cleanest measurement.
+
+**Analysis vs predictions:**
+- **Con dose bracketed (T41/T42):** w1.0 and w0.25 both worse
+  than w0.5 (0.402/0.459 vs 0.328). Optimum at 0.5, axis closed.
+- **Both slots together hurt (T43, 0.4873):** con + xneut are
+  NOT complementary — combined pairing pressure distorts the
+  main game. Closed.
+- **Dose fine point wins (T44):** lambda 3.5 + con = 0.2977,
+  new best pair-host final, best pooled (0.0178). Needs seeds.
+- **dlr01 resolves the T18 paradox (T45):** final is poor
+  (0.4833) but the TRAJECTORY is the finding — 0.2454 @250,
+  0.2271 @500, **0.2267 @1000** (below the pointwise winner's
+  final, at checkpoint, in the pair host), then blow-up
+  1000->2000. A near-frozen D holds the peak ~4x longer
+  (onset 250 -> 1000+). Degradation onset scales with D's
+  adaptation speed: the late failure IS D continuing to adapt
+  against a converged G. T18's dlr05 "D separated more" read
+  was the same effect at a dose too weak to see the hold phase.
+- **Instance noise is a real hold (T46):** noise 0.1 on the
+  fake = 0.2686, 2nd-best final, best pair_id of the night
+  (0.639), best cosine (0.953). Blurring the fake's exact
+  signature blunts D's artifact-overfitting, as hypothesized —
+  magnitude underestimated in the prediction.
+
+**Frontier after 46 tests:** three INDEPENDENT hold mechanisms
+now measured — penalty dose (lambda ~3.5), pairing pressure
+(con w0.5), D-slowing (dlr01), fake-noise (0.1). Wave 7 composes
+them and verifies T44/T46.
+
+### Wave 7 — hypotheses (pre-registered; PG 0.16.2 era, seed 20261204 unless noted)
+
+- **T47/T48 r1r2-l35-con seeds 05/06:** verify the best form.
+  Expect means ~0.36-0.41 per family variance; the claim at
+  stake is only "best pair form", not the board.
+- **T49 r1r2-l2-con-noise01 seed 05:** verify the noise form.
+- **T50 r1r2-l35-con-noise01:** dose + con + noise composed.
+  Prediction: <= 0.27 if holds are independent.
+- **T51 r1r2-l2-con-dlr01-noise01:** slow-D + noise composed.
+  Prediction: peak held past 1000 AND final <= 0.27.
+- **T52 r1r2-l2-con-dlr003 (d_lr_mult 0.03):** does the hold
+  extend to 3000? Prediction: either final ~0.25 (hold
+  completes) or the peak arrives late/flat (D never catches
+  up) — both are decisive for the D-adaptation theory.
+- **T53 r1r2-l35-con-dlr01:** best dose + slow D (no noise).
+- **T54 noise dose bracket on l2-con: noise 0.2 (T54) and
+  0.05 (T55-slot)** — wait, 8 slots: T47,T48,T49,T50,T51,T52,
+  T53 + ONE of the noise doses (0.2). The 0.05 dose goes to
+  wave 8. Prediction for 0.2: over-smoothing — D loses the
+  pairing signal too, pair_id drops.
+
+### Wave 7 — RESULTS (PG 0.16.2 era)
+
+| test | method | seed | paired_mse | pair_id | cos | pooled | d_loss | gap |
+|---|---|---|---|---|---|---|---|---|
+| T47 | pair-local-r1r2-l35-con | 05 | 0.2974 | 0.650 | 0.950 | 0.0192 | 0.377 | 2.553 |
+| T48 | pair-local-r1r2-l35-con | 06 | 0.3919 | 0.637 | 0.941 | 0.0191 | 0.402 | 2.394 |
+| T49 | pair-local-r1r2-l2-con-noise01 | 05 | 0.3736 | 0.657 | 0.938 | 0.0218 | 0.308 | 3.093 |
+| T50 | pair-local-r1r2-l35-con-noise01 | 04 | 0.2945 | 0.617 | 0.948 | 0.0199 | 0.408 | 2.350 |
+| T51 | pair-local-r1r2-l2-con-dlr01-noise01 | 04 | 0.4883 | 0.587 | 0.916 | 0.0460 | 0.044 | 4.908 |
+| T52 | pair-local-r1r2-l2-con-dlr003 | 04 | 0.2316 | 0.690 | 0.960 | 0.0217 | 0.236 | 3.119 |
+| T53 | pair-local-r1r2-l35-con-dlr01 | 04 | 0.3705 | 0.616 | 0.935 | 0.0383 | 0.312 | 2.608 |
+| T54 | pair-local-r1r2-l2-con-noise02 | 04 | 0.2847 | 0.641 | 0.950 | 0.0198 | 0.219 | 2.956 |
+
+**l35-con 3-seed verified: mean 0.3290 / pair_id 0.637**
+(0.2977/0.2974/0.3919) — best verified pair form of the round,
+still 0.09 above the board bar. No leader change.
+
+**T52 IS THE ROUND'S DISCOVERY.** dlr003 (D at 3% of G's lr)
+inverts the universal trajectory: 0.6305 @250 -> 0.4632 ->
+0.2949 -> 0.2580 -> **0.2316 @3000, monotonically improving,
+never degrading** — final below the pointwise winner's
+single-seed 0.2332, pair_id 0.690 above the 0.675 gate, best
+cosine of the round (0.960). With D nearly frozen there is no
+early peak to hold: G learns slowly against a slowly-adapting
+critic and the game simply never enters the degradation
+regime. This decides the mechanism question the round has
+been circling: **the paired game's late failure is D's
+continued adaptation against a converged G** (D re-separates
+on artifact directions; onset time scales inversely with
+d_lr: dlr 1.0 -> ~250 steps, 0.1 -> ~1000, 0.03 -> >3000).
+R3GAN's local-convergence framing made this prediction
+available in advance; the dose-response across dlr
+{1.0, 0.5, 0.1, 0.03} is the measurement.
+
+Also: T51/T53 (dlr01 +/- noise) both show the hold-then-blow
+shape (peak held to ~1000 at 0.226-0.228, then failure) —
+the dlr01 edge is a cliff, not a plateau, and noise does not
+compose with slow-D (T51 worst of the holds). T50: noise does
+not stack on l35 either. Noise axis: single-form effect only
+(T46), closed.
+
+### Wave 8 — hypotheses (pre-registered; PG 0.16.2 era)
+
+- **T55/T56 dlr003 seeds 05/06 (verification).** If the
+  monotone trajectory is formulation-driven, seeds land
+  0.23-0.30 and the 3-seed mean may cross the board bar
+  (< 0.2381, pair_id >= 0.675). Seed variance has bitten
+  every other form; this is the test of whether slow-D also
+  tames variance (its @250 values will be HIGH — slow start
+  is expected and is not failure).
+- **T57 dlr003 at 6000 steps (seed 04).** Still improving at
+  3000 -> prediction: final < 0.2316; if so, the binding
+  constraint on this form was the step budget, and the
+  campaign's 3000-step convention itself gets a caveat in
+  the report.
+- **T58 dlr006 (d_lr_mult 0.06).** Locates the timescale
+  edge between dlr01's cliff (~1000) and dlr003's clean run:
+  prediction — hold extends past 2000, mild late sag.
+- **T59 dlr0015 (0.015).** The other direction: prediction —
+  still improving at 3000 but ABOVE T52 (D too slow to teach
+  within budget); the timescale optimum is where D's
+  learning time matches the budget.
+- **T60 l35-con-dlr003.** Was lambda 3.5 only compensating
+  for fast D? Prediction: ~T52 or worse (over-penalized at
+  slow D).
+- **T61 dlr003-noise01.** Noise conflicted at dlr01 (T51);
+  at dlr003 D is too slow to overfit artifacts anyway —
+  prediction: neutral (~T52).
+- **T62 r1r2-l2-dlr003 (NO con).** Isolates con at slow D:
+  if T62 ~= T52, con was a fast-D compensator and the pure
+  form is (RpGAN + R1R2 + slow D); if worse by ~0.03, con is
+  signal in its own right.
+
+### Wave 8 — RESULTS (PG 0.16.2 era)
+
+| test | method | seed/steps | paired_mse | pair_id | cos | pooled | d_loss | gap |
+|---|---|---|---|---|---|---|---|---|
+| T55 | pair-local-r1r2-l2-con-dlr003 | 05 | 0.2543 | 0.692 | 0.957 | 0.0265 | 0.241 | 3.084 |
+| T56 | pair-local-r1r2-l2-con-dlr003 | 06 | 0.2467 | 0.682 | 0.958 | 0.0352 | 0.148 | 3.503 |
+| T57 | pair-local-r1r2-l2-con-dlr003 | 04 / 6000 steps | 0.3467 | 0.608 | 0.940 | 0.0296 | 0.093 | 4.001 |
+| T58 | pair-local-r1r2-l2-con-dlr006 | 04 | 0.3728 | 0.586 | 0.934 | 0.0249 | 0.100 | 4.111 |
+| T59 | pair-local-r1r2-l2-con-dlr0015 | 04 | 0.2729 | 0.628 | 0.953 | 0.0218 | 0.280 | 2.849 |
+| T60 | pair-local-r1r2-l35-con-dlr003 | 04 | 0.2379 | 0.680 | 0.959 | 0.0229 | 0.328 | 2.676 |
+| T61 | pair-local-r1r2-l2-con-dlr003-noise01 | 04 | 0.2345 | 0.672 | 0.959 | 0.0211 | 0.235 | 3.154 |
+| T62 | pair-local-r1r2-l2-dlr003 (no con) | 04 | 0.2435 | 0.675 | 0.958 | 0.0251 | 0.235 | 2.918 |
+
+**dlr003 3-SEED VERIFIED: mean paired_mse 0.2442, pair_id
+0.688** (finals 0.2316 / 0.2543 / 0.2467 — sigma 0.011, the
+tightest spread of any pair form; fast-D forms ran sigma ~0.07).
+Pair_id gate passed (0.688 >= 0.675); paired mean misses the
+overall-lead bar (< 0.2381) by 0.006. **No leader change** —
+but this is the first pair form in the pointwise winner's
+class, verified.
+
+**Analysis vs predictions:**
+- **The win is budget-matched, not an equilibrium (T57):**
+  at 6000 steps the same run degrades (0.2316 @3000 -> 0.44
+  @4500 -> 0.3467 @6000, d_loss 0.093 = D fully separated).
+  Slow D DELAYS ruin; it does not abolish it. Onset scales
+  with 1/dlr (dlr 1.0: <250; 0.1: ~1000-2000; 0.06: ~2000-3000
+  (T58 peaked 0.2269 @2000 then fell); 0.03: ~3000-4500;
+  0.015: >3000, still improving (T59)). The formulation law
+  of the round: **choose d_lr so D's ruin time lands just
+  past the training budget** — at the campaign's standard
+  3000 steps, dlr 0.03 is that point. Stated honestly: this
+  is a timescale-matched recipe, and its number is
+  budget-relative.
+- **At slow D, the other knobs go quiet (T60/T61/T62):**
+  lambda 3.5 (0.2379), noise (0.2345), no-con (0.2435) all
+  land within ~0.01 of plain dlr003 (0.2316). Con and dose
+  were compensating for fast D; at the right timescale the
+  minimal form — **paired RpGAN + R1+R2 (lambda 2) + slow D
+  (dlr 0.03), free local pair critic** — is the whole recipe.
+  Mikkel's critic form was never the problem; its training
+  timescale was.
+- Seed variance collapses at slow D (finals spread 0.023 vs
+  0.135 for l2-con at dlr 1.0): D-adaptation was also the
+  variance source.
+
+### Wave 9 — hypotheses (pre-registered; PG 0.16.2 era)
+
+- **T63 pair-local-sn-dlr003** (SN critic, dlr 0.03, no
+  penalty). Does slow D rescue the SN form too? Prediction:
+  SN's own slow degradation was also D-adaptation — lands
+  ~0.30-0.40 (SN family ran worse all night); if it lands
+  ~0.24, the timescale law is critic-agnostic.
+- **T64 pair-local-r1r2-l2-dlr003-mem** (memory pairs at slow
+  D). The memory channel failed at fast D (T22: mem MSE
+  0.7806 vs 0.1101 neutral baseline). Prediction: at dlr003
+  the channel finally learns (mem MSE < 0.1101); whether it
+  approaches the anchored form's 0.0202 is the real question
+  for the production formulation.
+- **T65 pair-local-r1r2-l2-con-dlr0045.** Pinpoints the cliff
+  between 0.03 (clean) and 0.06 (sags at 2000-3000).
+  Prediction: onset ~3000, final ~0.28-0.33.
+- **T66 dlr0015 at 6000 steps.** Budget-matching check:
+  prediction — lands ~0.24 (dlr003's 3000-step value at
+  double budget), confirming ruin-time scaling.
+- **T67 CONTROL (stock engine): direct-local-sn-sigma05 with
+  d_lr_mult 0.03** (config addition mirroring the winner's
+  recipe + the pair form's timescale). The honesty control:
+  if the pointwise winner ALSO drops to ~0.23 at dlr003,
+  "slow D" is a universal GAN-training fact and the pair
+  form's specific contribution shrinks to parity-at-equal-
+  dynamics; if it stays ~0.26+, the pair form + slow D is
+  doing something the pointwise game cannot. Prediction:
+  pointwise improves somewhat (its degradation was also
+  D-driven in Phase 2) but stays above the pair form — its
+  @250-peak-then-degrade shape had a different (saturation)
+  component the SN already handles.
+- **T68 dlr003 seed 20261207 (4th seed, l2-con form).**
+  Tightens the verified mean for the report.
+- **T69 l35-con-dlr003 seed 20261205.** Second seed for the
+  dose variant at slow D.
+- **T70 pair-global-r1r2-dlr003.** Form-generality: the worst
+  critic (global, diverged at 10.19) + penalty + slow D.
+  Prediction: rescued from divergence but stays >> local
+  (credit assignment still binds) — if it lands ~0.25, the
+  timescale law overrides even critic structure.

@@ -49,6 +49,46 @@ count. Note the incumbents now sit *below* the bar's absolute number
 (0.236) — the bar stays as set; beating it means the direct game
 reaches incumbent-class paired quality without the teacher anchor.
 
+## Round 2 — relativistic paired host entries (labelled section)
+
+These run on the **reviewed core arm** (`engine=RelativisticPairedHost`,
+Mikkel's D([G(n),n],[t,n]) form) — NOT the stock engine, so they are
+listed separately and are NOT ranked against the stock-engine entries
+above without this label. A pairwise arm takes the overall lead only
+on a 3-seed mean paired_mse < 0.2381 with pair_id >= 0.675. Eras:
+waves 1–3 PG 0.16.0, waves 4+ PG 0.16.2 (host path is
+era-insensitive by construction; labels kept for discipline).
+Full per-test log with hypotheses and mechanism reads: LEDGER.md,
+"Round 2 — test log".
+
+Verified (3-seed) pair forms:
+
+| entry | 3-seed paired_mse | pair_id | note |
+|---|---|---|---|
+| pair-local-r1r2-l35-con (λ3.5 + con) | 0.3290 | 0.637 | best verified pair form (waves 4/7) |
+| pair-local-r1r2-l5 | 0.3954 | 0.595 | dose leader without con |
+| pair-local-r1r2-l2-con | 0.4107 | 0.605 | — |
+
+Best single-seed pair finals (seed 20261204, unverified):
+**pair-local-r1r2-l2-con-dlr003 — 0.2316 / pair_id 0.690** (D at 3%
+lr; monotone-improving trajectory, still falling at step 3000 —
+verification + 6000-step probe in wave 8); pair-local-r1r2-l2-con-noise01
+0.2686 / 0.639; pair-local-r1r2-l35-con 0.2977 / 0.624.
+
+Round-2 mechanism summary (54 tests, waves 1–7): the paired game
+diverges out of the box on a **distance-from-neutral shortcut**
+(at init candidate == neutral, target is a full teacher-delta away;
+D wins on magnitude, G is pushed away from neutral — pair-local
+16.59, d_loss 0). Slope-limiters (SN, R1+R2 penalty) let it teach;
+pairing pressure (con/xneut) adds real signal only once stabilized.
+Every fast-D form peaks at paired ~0.23–0.25 by step 250
+(seed-invariant) then degrades as D keeps adapting against the
+converged G; slowing D (dlr 0.1 → hold to ~1000 steps; 0.03 → no
+degradation within 3000) is the binding axis. Relativistic hinge
+is dead in this host at any usable margin (flat region swallows
+the ~0.01 initial gaps). **Leader unchanged: the stock-engine
+direct winner (0.2381) still leads overall.**
+
 ## Diagnostics (not ranked)
 
 - **Swap control:** paired 2.7233 at pooled exactly 0.0000 (v2 harvest; formulation-independent — the metric suite still separates paired from pooled).
