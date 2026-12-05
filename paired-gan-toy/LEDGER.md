@@ -2122,3 +2122,58 @@ width: pairform-sn-s05-w256 (capacity for row-specific
 structure — the pair_id lever, if any) and pairform-sn-s05-
 w64 (smoother psi). (e) pairform-dlr003 — completes the
 free-critic timescale control (predict fail).
+
+### Wave 2 CORRECTION + wave 3 partial (2026-12-05, ~07:20 MT)
+
+Wiring incident #2, found by auditing the JSONs'
+recipe_overrides fields (the ground truth of what ran): my
+wave-2 fix used str.replace on a 4-line block that existed in
+BOTH dicts after the first replacement, so it rewrote both
+copies. Consequences, per JSON audit:
+- sn-s05-dlr03/01/003 and sn-dlr01: overrides verified
+  correct ({d_lr_mult} in RATES-late keys shadowed the stray
+  sigma copies; sigma via METHOD_ENGINE). Their results
+  STAND as reported.
+- **pairform-sn-dlr03 (0.3419) actually ran with overrides
+  {}** — it was pairform-sn (sigma 1.0, dlr 1.0) under a
+  different seed key: a second seed of pairform-sn (0.3328),
+  NOT a dlr arm. The wave-2 sentence "sn-dlr03 worse than
+  sn" is retracted; the dlr-hurts conclusion rests on the
+  four verified arms above.
+- **pairform-dlr01 (1.0756) and pairform-dlr003 (0.664,
+  wave 3) also ran with overrides {}** — re-seeded free
+  pairform, not dlr arms. Free-critic failure now has three
+  seeds (0.8134 / 1.0756 / 0.664), all >> baseline; the
+  genuine free+dlr test was still owed (restored below).
+- Wave-3 arms s035 / s075 / w256 / w64 CRASHED at
+  construction: their sigma entries had also been duplicated
+  into METHOD_RATES by the same double-replace, and with no
+  later dlr key to shadow them the engine rejected
+  recipe_overrides ['sigma']. Cleaned: sigma lives ONLY in
+  METHOD_ENGINE now (dict-hygiene check passes, no duplicate
+  pairform keys in either dict); the three eaten RATES dlr
+  entries (dlr01, dlr003, sn-dlr03) are restored.
+
+Wave-3 results that did run (seed 20261204):
+- pairform-sn-s05-s500: 0.2459 / id 0.663; -s1000: 0.2849 /
+  0.660 — EXACTLY the 3000-run's @500/@1000 evals: total_steps
+  does not rescale the trajectory here; budget probes are
+  prefixes. Budget-matching alone cannot FOUND: at 500 the
+  mse passes (0.2459) but pair_id fails (0.663 < 0.675).
+- pairform-sn-s05-lr05: 0.2856 / 0.632 — halving the base lr
+  does NOT settle the orbit; slightly worse on both metrics
+  than sn-s05 (0.2688 / 0.663). G-lr is not the settling
+  lever either.
+
+### Wave 4 hypothesis (written BEFORE the runs)
+
+Re-run the four crashed arms (pairform-sn-s035, pairform-sn-
+s075, pairform-sn-s05-w256, pairform-sn-s05-w64) plus the
+two genuine missing arms (pairform-sn-dlr03 at dlr 0.3,
+pairform-dlr003 free at dlr 0.03), seed 20261204. Open
+questions they answer: the sigma bracket on SN (does 0.35 or
+0.75 beat 0.5 on mse or pair_id?), psi width (w256 = capacity
+for row-specific structure, the pair_id candidate; w64 =
+smoother psi), the isolated sigma-1.0 + dlr03 point, and the
+free-critic timescale control at the host's winning dose
+(predict: still fail — slope binds before timescale).

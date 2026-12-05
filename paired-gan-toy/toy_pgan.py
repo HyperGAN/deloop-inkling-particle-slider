@@ -1116,24 +1116,24 @@ METHOD_RATES = {
     # pair form's winning timescale (d_lr_mult 0.03; sigma 0.5 via
     # METHOD_ENGINE). Tests whether slow-D is pair-specific.
     "direct-local-sn-sigma05-dlr003": {"d_lr_mult": 0.03},
-    # Paired-form campaign: d_lr_mult is a RECIPE override (the
-    # engine constructor rejects it as a kwarg — the dlr entries
-    # briefly sat in METHOD_ENGINE and crashed on construction;
-    # moved here 2026-12-05, same lever as direct-local-dlr025).
-    "pairform-sn-s05-dlr03": {"sigma": 0.5},
-    "pairform-sn-s05-dlr01": {"sigma": 0.5},
-    "pairform-sn-s05-dlr003": {"sigma": 0.5},
-    "pairform-sn-s05-lr05": {"sigma": 0.5},
-    "pairform-sn-s035": {"sigma": 0.35},
-    "pairform-sn-s075": {"sigma": 0.75},
-    "pairform-sn-s05-w256": {"sigma": 0.5},
-    "pairform-sn-s05-w64": {"sigma": 0.5},
-    # Wave 2 combos: SN + sigma 0.5 + slow D (the two wave-1
-    # levers, composed).
+    # Paired-form campaign: d_lr_mult / lr are RECIPE overrides
+    # (the engine constructor rejects d_lr_mult as a kwarg;
+    # sigma belongs in METHOD_ENGINE only — a duplicated sigma
+    # block briefly sat here shadowed by the dlr entries below
+    # and crashed the wave-3 arms that had no dlr entry; removed
+    # 2026-12-05. Wave-2 results unaffected: the later dlr keys
+    # shadowed the stray sigma keys, verified in their JSONs.)
+    # Wave 2 combos: SN + sigma 0.5 (METHOD_ENGINE) + slow D.
     "pairform-sn-s05-dlr03": {"d_lr_mult": 0.3},
     "pairform-sn-s05-dlr01": {"d_lr_mult": 0.1},
     "pairform-sn-s05-dlr003": {"d_lr_mult": 0.03},
     "pairform-sn-dlr01": {"d_lr_mult": 0.1},
+    # Restored 2026-12-05 (were eaten by the wave-2 double-
+    # replace; their earlier runs silently used overrides {}
+    # — see the wave-2 correction in LEDGER.md).
+    "pairform-dlr01": {"d_lr_mult": 0.1},
+    "pairform-dlr003": {"d_lr_mult": 0.03},
+    "pairform-sn-dlr03": {"d_lr_mult": 0.3},
     # Wave 3: halve the base lr (G-side orbit settling; cf.
     # direct-local-sn-lr05) on the wave-1 winner.
     "pairform-sn-s05-lr05": {"lr": 0.007},
