@@ -2334,3 +2334,34 @@ Predictions:
    base case. If arch << archg, the D geometry is doing
    real work in paired form; if arch ~= archg, the paired
    form was purely G-starved and the encoder never mattered.
+
+### Wave 5 results (seed 20261204) + verification outcomes
+
+| method | paired_mse | pair_id |
+|---|---|---|
+| pairform-sn-s025 | **0.2434** | **0.678** |
+| pairform-sn-s025-w256 | **0.2486** | **0.686** |
+| pairform-sn-s035-w256 | 0.2577 | 0.674 |
+| pairform-sn-s035-w384 | 0.2629 | 0.663 |
+| pairform-sn-s05-w256 (3-seed) | 0.2685 | 0.675 |
+| pairform-sn-s035 (3-seed) | 0.2653 | 0.676 |
+
+Reads:
+- **Sigma bracket closes at 0.25 on SN:** s025 (0.2434) <
+  s035 (0.2644) < s05 (0.2688) < s075 (0.3297). With psi's
+  slope bounded, sharper common noise keeps helping — the
+  free critic's cliff catastrophe does not recur under SN.
+- **s025 and s025-w256 both clear BOTH FOUND bars on
+  seed-04** (0.2434/0.678 and 0.2486/0.686). pair_id finally
+  moved: s025-w256's 0.686 is the best pair_id of the
+  campaign. Verification (seeds 05/06) launched with wave 6.
+- The two earlier leaders FAIL 3-seed verification on mse
+  (w256 mean 0.2685, s035 mean 0.2653 — both > 0.2598),
+  though both pass pair_id on mean (0.675 / 0.676). Seed-04
+  was flattering them by ~0.01; noted against future
+  seed-04 reads.
+- Width beyond 256 stops helping at s035 (w384 0.2629 <
+  w256-at-s035 0.2577 — noise between them, no dose gain).
+
+Wave 6 (composition, hypothesis above) launches together
+with the s025 / s025-w256 verifications — 8 runs.
