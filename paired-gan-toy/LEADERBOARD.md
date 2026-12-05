@@ -59,6 +59,48 @@ count. Note the incumbents now sit *below* the bar's absolute number
 (0.236) — the bar stays as set; beating it means the direct game
 reaches incumbent-class paired quality without the teacher anchor.
 
+## Paired-form entries — D([G(x), neutral], [target, neutral]) (stock PG 0.16.2, critic form: paired)
+
+Formulation: stock `ConditionalParticleGAN` / `unified_v17`,
+particlegan **0.16.2** — no custom host, no custom loss. The
+paired shape is a critic ARCHITECTURE (`PairedFormCritic`):
+cond = [target, neutral]; the critic reconstructs the
+candidate (target + rs·sample, common noise on both branches)
+and scores psi([candidate, neutral]) − psi([target, neutral])
+through a shared per-position pair encoder. 3000 steps,
+batch 32, seeds 20261204/05/06 for verified entries.
+
+**🎯 FOUND (2026-12-05): the paired form is learned inside
+the latest ParticleGAN formulation.** Two configs clear the
+FOUND bar (3-seed paired_mse ≤ 0.2598 AND pair_id ≥ 0.675):
+
+| entry | paired_mse (3-seed) | pair_id (3-seed) | per-seed mse |
+|---|---|---|---|
+| **pairform-sn-s025** | **0.2508** | **0.680** | 0.2434 / 0.2620 / 0.2471 |
+| **pairform-sn-s025-w256** | **0.2534** | **0.685** | 0.2486 / 0.2568 / 0.2547 |
+
+Recipe: SN-bounded MLP pair encoder (width 128 / 256),
+sigma 0.25, house slider G. Full wave-by-wave record in
+LEDGER.md (paired-form campaign sections).
+
+**Composition with the board architecture (seed 20261204):**
+`pairform-archg-s05` — Branch G (ARCH_WINNER) + the MLP SN
+pair encoder, sigma 0.5 — scores **0.1463 / pair_id 0.807**
+(single seed; verification + deepening in flight). The paired
+form was G-starved: the same encoder that plateaued at
+0.2688 on the house slider reaches the board's class on the
+Branch reachable set. The gmix pair encoder
+(`pairform-arch*`) FAILS in siamese form (0.545–0.680,
+separation without teaching) — the plain slope-bounded psi
+is the paired form's encoder; the gmix geometry only works
+in the residual game.
+
+Near-misses (3-seed, mse bar missed): pairform-sn-s035
+0.2653 / 0.676; pairform-sn-s05-w256 0.2685 / 0.675.
+Key negatives: free (unbounded) psi fails at every sigma
+and timescale (finals 0.66–2.09); d_lr_mult monotonically
+hurts in-engine (the host's timescale law does not transfer).
+
 ## Round 2 — relativistic paired host entries (labelled section)
 
 These run on the **reviewed core arm** (`engine=RelativisticPairedHost`,
