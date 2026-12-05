@@ -498,3 +498,33 @@ so the ONE change is the Lipschitz mechanism):
   [0.25, 2.0]) steers it — formulation-native adaptive coupling.
 - Secondary (queued behind the headline arms): sn-sigma025,
   sn-sigma075, sn-sigma05-rank16 (wave-3 paths, already in the toy).
+
+### Named arm (Mikkel, 2026-12-04 23:24 MT): relativistic paired critic — STOPPED at the expressibility gate
+
+Mikkel's specified form: **D([G(neutral), neutral], [target,
+neutral])** — one evaluation taking BOTH pairs, judging whether the
+generated sample stands in the same relation to the shared neutral
+as the target does. No residual, no diff term; target enters only
+as the real sample. (Production reference: Anima's critic is
+relativistic-paired but over the normalised residual; this form
+keeps the pairing, drops the residual.)
+
+**Verdict: NOT expressible through the stock engine — arm stopped,
+not forked** (per Mikkel's own rule for this round). Evidence from
+core 0.16.0 engine source: the loss is computed from separate unary
+evaluations — `d_loss(critic(d_real, cond), critic(d_fake, cond))`
+(engine.py:560, likewise g_loss :574) — and the reference law is
+fixed Gaussian noise (engine.py:308): the "real" branch is noise,
+the fake is noise + (generated - target)/scale. The critic never
+sees the target, never sees two samples jointly, and the loss is
+non-relativistic. Hosting Mikkel's form needs a pairwise
+relativistic host — an engine change, i.e. the separately reviewed
+core arm that has been parked as his decision since the literature
+sweep. This specification is now the concrete payload for that
+decision (flagged to Mikkel 2026-12-04 23:2x MT).
+
+Considered and rejected as a substitute: putting [target, neutral]
+in the direct critic's condition. It is not relativistic (still
+unary evaluations, real branch still noise), and it routes teacher
+state into the direct critic — the leakage the campaign's direct
+game is defined against. Not implemented without his say-so.
