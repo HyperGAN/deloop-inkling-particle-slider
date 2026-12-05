@@ -391,3 +391,62 @@ are the audit trail (wave-level git commits).
   lr is not the constraint. Next: wave 3 on sn-sigma05 (sigma dose
   0.25 / 0.75, +rank16, +w256, +mem, +response_scale 0.5), plus
   verifications for sn-sigma05 and sn-rank16.
+
+## 🎯 BREAKTHROUGH — bar met, 3-seed verified (2026-12-04, marathon)
+
+**direct-local-sn-sigma05** (iter 11's configuration: per-position
+local critic with spectral norm on every linear, engine sigma 0.5,
+stock slider rank 8, unified_v17 as-is) verified on the full
+protocol — seeds 20261204 / 20261205 / 20261206, 3000 steps each:
+
+| seed | paired_mse | pair_id | cosine | pooled |
+|---|---|---|---|---|
+| 20261204 | 0.2332 | 0.676 | 0.960 | 0.0198 |
+| 20261205 | 0.2389 | 0.739 | 0.960 | 0.0208 |
+| 20261206 | 0.2421 | 0.677 | 0.959 | 0.0208 |
+| **mean** | **0.2381** | **0.697** | 0.960 | 0.0205 |
+
+Bar: paired_mse ≤ 0.2598 ✓ (margin −0.022) AND pair_id ≥ 0.675 ✓
+(margin +0.022). No teacher state enters the critic (it sees only
+the core's residual samples + the frozen context); no regression
+term anywhere in training; the run JSONs are
+`results-pgan/iter11.json`, `iter11v-20261205.json`,
+`iter11w-20261206.json`.
+
+**The campaign's question is answered: the direct game CAN match
+the anchored critic on the paired metric** — on this toy, through
+the production ParticleGAN core — once (a) the critic is local
+(per-position) so every wrong position keeps a live gradient,
+(b) the critic is Lipschitz-bounded (spectral norm) so it cannot
+separate into a step function (final d_loss ≈ 0.48–0.55 across all
+SN runs vs 0.02–0.05 for free critics), and (c) the residual game
+is sharpened (sigma 0.5) so the bounded critic adjudicates a
+higher-SNR signal. On the campaign seed the direct entry (0.2332)
+also edges both incumbents (memory 0.2360, anchored 0.2362); the
+3-seed mean (0.2381) is statistically level with them — the claim
+is *parity without the anchor*, which is exactly what the bar
+asked for.
+
+**Stop condition triggered:** per the campaign rules the marathon
+stops here. Iterations 13–30 were NOT run; the wave-3 probes and
+the sn-rank16 verification seeds were queued behind the sigma05
+verification and were cancelled when it landed (one in-flight
+rank16 verification run was stopped). The 5×/day cron's own stop
+condition (bar met + verified → report + disable) now applies —
+flagged for the main chat in the iteration-30-style report.
+
+What the 12 iterations measured, in one paragraph: the direct
+game's failure was never conditioning style (FiLM ≈ concat,
+iter 6), never saturation level per se (softening via sigma/rs
+made it worse, iters 2–3), and only partly timescale (TTUR dose
+0.25 → 0.1 flattened then fixed the trajectory, iters 1/4, verified
+0.2832 — real but insufficient). It was critic *form*: an
+unbounded free critic separates and its gradient then points
+nowhere useful (FM-1); bounding its Lipschitz constant converts
+the same game into a smooth, persistent teaching signal, and
+adapter capacity (rank 8 → 16, iter 10: −0.011) is the second,
+smaller term (FM-2). Sharpest next hypothesis, if the campaign
+ever reopens: sn-sigma05 + rank 16 (the two best single changes
+were never combined) and a sigma dose scan 0.25/0.75 around the
+winner — both were queued as iters 13–14/17 and are the obvious
+first probes.

@@ -11,11 +11,19 @@ DEFAULT_RECIPE), via `toy_pgan.py` on pop-os (A6000). Raw JSON in
 (PG 0.12.0 / core 0.15.3) is superseded — kept at the bottom for the
 record.
 
-## 🏆 Current leader: memory-augmented anchored critic — paired_mse 0.2360
+## 🏆 Current leader: DIRECT game — spectral-norm local critic + sigma 0.5 — paired_mse 0.2332 (seed 20261204), 3-seed mean 0.2381
 
-(dead tie with the plain anchored critic at 0.2362 — the lead is
-nominal, inside run-to-run noise; both are named so the tie is never
-hidden.)
+**🎯 BAR MET (3-seed verified, 2026-12-04):** the direct-game entry
+`direct-local-sn-sigma05` scores paired_mse **0.2381** (mean of
+seeds 20261204/05/06: 0.2332 / 0.2389 / 0.2421) **≤ 0.2598** and
+pair_id **0.697** (0.676 / 0.739 / 0.677) **≥ 0.675** — no teacher
+state in the critic, no regression term in training. On the
+campaign seed it edges the previous leaders (memory-augmented
+anchored 0.2360, plain anchored 0.2362 — themselves a dead tie);
+its 3-seed mean is statistically level with them. The claim is
+parity *without the teacher anchor*, which is what the bar asked
+for. Previous leader (memory-augmented anchored, 0.2360) is now
+second; the tie note for the two anchored entries stands.
 
 ## Seeded entries (unified_v17, 3000 steps, batch 32 — all converged)
 
@@ -83,12 +91,12 @@ the thing to kill.)
 
 **Standing best direct-game configuration: `direct-local-sn-sigma05`
 (spectral-norm local critic, engine sigma 0.5) — paired_mse 0.2332,
-pair_id 0.676** (seed 20261204; 3-seed verification in flight).
-Verified also-rans: direct-local-sn 3-seed mean **0.2603 / 0.674**
-(bar missed by 0.0005 / 0.001); direct-local-dlr01 3-seed mean
-0.2832 / 0.672. Overall leader unchanged *pending verification*:
-memory-augmented anchored, 0.2360 — the iter-11 direct entry sits
-above it on the campaign seed only.
+pair_id 0.676** (seed 20261204); **3-seed verified: mean 0.2381 /
+0.697 — BAR MET.** Verified also-rans: direct-local-sn 3-seed mean
+**0.2603 / 0.674** (bar missed by 0.0005 / 0.001);
+direct-local-dlr01 3-seed mean 0.2832 / 0.672. Campaign stopped at
+the breakthrough per its stop conditions (iterations 13–30 not
+run).
 
 ## Superseded board — EMPF preset, PG 0.12.0 / core 0.15.3 (record only)
 
