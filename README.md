@@ -120,11 +120,18 @@ Inkling slider uses). It is **declared, not wired**:
 
 The installed Deloop trainer uses direct PyTorch distillation. The planned
 native ParticleGAN integration targets **Particle Sliders Core 0.16.0** and
-**ParticleGAN 0.16.0**, using the upstream Unified v17 formulation for fresh
+**ParticleGAN 0.16.2**, using the upstream Unified v17 formulation for fresh
 training with `ema_decay=None` and RAW weights. The native game is still
 unwired. The separate Inkling v0.2.0 release checkpoint (RAW064.pt) retains
 its original Core 0.14.4 runtime.
-[ParticleGAN 0.16.0 release](https://github.com/HyperGAN/ParticleGAN/releases/tag/v0.16.0)
+[ParticleGAN 0.16.2 release](https://github.com/HyperGAN/ParticleGAN/releases/tag/v0.16.2)
+
+> **Version ruling (Mikkel, direct, 2026-12-08):** the family upgrades to the
+> latest ParticleGAN everywhere. This supersedes the 2026-11-29 family
+> standardization hold at ParticleGAN 0.12.0 / core 0.15.3 (Martyn's ruling,
+> relayed by Mikkel then). Do not resurrect the 0.12 hold. Core 0.16.0 is the
+> current core release (its pyproject admits `particlegan>=0.16.0`); 0.16.2 is
+> the latest ParticleGAN release (PyPI + GitHub v0.16.2, 2026-12-04).
 
 ## Real-training run plan (not executed)
 
