@@ -118,27 +118,13 @@ Inkling slider uses). It is **declared, not wired**:
 
 ## Runtime
 
-The installed Deloop trainer uses direct PyTorch distillation. The planned
-native ParticleGAN integration targets **Particle Sliders Core
-(0.17.0-target — see the ruling note below)** and
-**ParticleGAN 0.17.0**, using the upstream Unified v17 formulation for fresh
-training with `ema_decay=None` and RAW weights. The native game is still
-unwired. The separate Inkling v0.2.0 release checkpoint (RAW064.pt) retains
-its original Core 0.14.4 runtime.
-[ParticleGAN 0.17.0 release](https://github.com/HyperGAN/ParticleGAN/releases/tag/v0.17.0)
-
-> **Version ruling (Mikkel, direct, 2026-12-08):** the family upgrades to the
-> latest ParticleGAN everywhere. This supersedes the 2026-11-29 family
-> standardization hold at ParticleGAN 0.12.0 / core 0.15.3 (Martyn's ruling,
-> relayed by Mikkel then). Do not resurrect the 0.12 hold. The latest
-> ParticleGAN release is **0.17.0** (PyPI, 2026-12-09; wheel sha256
-> `5d52129818c3ebca9a89b74721da794176b29aa06a7e7e54dfe605c969b8924d`). The
-> core repo has been bumped to the 0.16.2 ParticleGAN line (core PRs
-> HyperGAN/particle-sliders#652 on main / #653 on develop, merged); a core
-> bump to 0.17.0 follows, so this project cites core as **0.17.0-target**
-> until that core bump lands. (Intermediate state: PR #4 merged the 0.16.2
-> target on 2026-12-08; this change moves the target to 0.17.0, which
-> landed on PyPI hours later.)
+The Deloop trainer uses direct PyTorch distillation. Install
+`python -m pip install '.[particle]'` on Python 3.11+ for the native integration
+dependencies. This selects [Particle Sliders Core 0.18.0](https://github.com/HyperGAN/particle-sliders/tree/e61aea24da8bbc427b04c779f0d628afd45303ed/packages/particle-sliders-core)
+and [ParticleGAN 0.18.0](https://github.com/HyperGAN/ParticleGAN/releases/tag/v0.18.0).
+Fresh slider games use `unified_v20`, `ema_decay=None` and RAW weights.
+The Deloop wrapper still needs its native game binding. The separate Inkling
+v0.2.0 checkpoint (RAW064.pt) retains its original Core 0.14.4 runtime.
 
 ## Real-training run plan (not executed)
 

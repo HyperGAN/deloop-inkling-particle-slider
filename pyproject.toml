@@ -17,6 +17,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+particle = [
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@e61aea24da8bbc427b04c779f0d628afd45303ed#subdirectory=packages/particle-sliders-core",
+  "particlegan==0.18.0",
+]
 
 [project.scripts]
 deloop-harvest = "deloop_inkling.harvest:main"
