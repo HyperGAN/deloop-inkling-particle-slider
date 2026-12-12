@@ -120,7 +120,7 @@ Inkling slider uses). It is **declared, not wired**:
 
 The Deloop trainer uses direct PyTorch distillation. Install
 `python -m pip install '.[particle]'` on Python 3.11+ for the native integration
-dependencies. This selects [Particle Sliders Core 0.18.0](https://github.com/HyperGAN/particle-sliders/tree/e61aea24da8bbc427b04c779f0d628afd45303ed/packages/particle-sliders-core)
+dependencies. This selects [Particle Sliders Core 0.18.0](https://github.com/HyperGAN/particle-sliders/tree/9700a8efb031fb0f52380578ab9a4ec8e9c1393a/packages/particle-sliders-core)
 and [ParticleGAN 0.18.0](https://github.com/HyperGAN/ParticleGAN/releases/tag/v0.18.0).
 Fresh slider games use `unified_v20`, `ema_decay=None` and RAW weights.
 The Deloop wrapper still needs its native game binding. The separate Inkling
