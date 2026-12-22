@@ -1,4 +1,4 @@
-"""Deloop Inkling Mini. Run the distilled one-pass PLoRA or compare loop settings."""
+"""Deloop Inkling Mini. Run the full PLoRA adapter or original Inkling."""
 
 import argparse
 from pathlib import Path
@@ -23,7 +23,7 @@ def parse(argv=None):
         "--passes",
         type=int,
         choices=(1, 2, 3),
-        help="1 is distilled (default), 2 uses the slider on pass two, 3 is plain Inkling",
+        help="1 uses full PLoRA (default), 2 uses full PLoRA on pass two, 3 runs original Inkling",
     )
     modes.add_argument(
         "--strengths",
@@ -81,6 +81,7 @@ def main():
             "Adaptive, used native fallback", r["rerun"], "decoder blocks", r["blocks"]
         )
     else:
+        print("Full PLoRA" if state is not None else "Original")
         print("Pass strengths", *args.strengths)
         context = (
             plora.configured(model, state, args.strengths)

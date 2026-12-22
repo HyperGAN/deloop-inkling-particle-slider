@@ -1,23 +1,43 @@
-"""Recount or replay the three columns in the model card's pass comparison."""
+"""Compare original Inkling with two settings of the same distilled PLoRA checkpoint."""
 
 import argparse
 import csv
 import json
+import sys
 from pathlib import Path
 
 import evaluate_mini as ev
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "evaluation/passes"
-COLUMNS = ("original", "plora", "distilled")
-NAMES = ("Original", "PLoRA", "Distilled")
-DEPTHS = (1, 2, 3)
+# The archive predates the ablation. Its result IDs are stable across releases.
 SOURCE = {
     "original": ("native-one", "native-two", "native-three"),
-    "plora": ("q-o-1", "q-o-2", "q-o-3"),
-    "distilled": ("distilled", "two", "three-half"),
+    "attention-only": ("q-o-1", "q-o-2", "q-o-3"),
+    "full-plora": ("distilled", "two", "three-half"),
 }
+DISPLAY = {
+    "original": "Original",
+    "attention-only": "Attention-only PLoRA",
+    "full-plora": "Full PLoRA",
+}
+COLUMNS = tuple(SOURCE)
+DEPTHS = (1, 2, 3)
 check = ev.ev.check
+
+
+def model_name(value):
+    # Preserve old command lines without silently running an ablation.
+    aliases = {"plora": "attention-only", "distilled": "full-plora"}
+    if value in aliases:
+        selected = aliases[value]
+        print(
+            f"Legacy --model {value} runs {DISPLAY[selected]}. "
+            f"Use --model {selected} to reproduce it.",
+            file=sys.stderr,
+        )
+        return selected
+    return value
 
 
 def label(system, depth):
@@ -25,18 +45,18 @@ def label(system, depth):
 
 
 def schedule(system, depth):
-    key = label(system, depth)
-    if system == "plora":
-        key = label("distilled", depth)
-    return ev.SCHEDULES[key]
+    # Both adapter settings use the same strengths within a row.
+    if system == "attention-only":
+        system = "full-plora"
+    return ev.SCHEDULES[label(system, depth)]
 
 
 def feedback_changes(records, gold):
     """Count changes in correctness when the feedback components are enabled."""
     result = {}
     for depth in DEPTHS:
-        attention = label("plora", depth)
-        full = label("distilled", depth)
+        attention = label("attention-only", depth)
+        full = label("full-plora", depth)
         fixed = lost = 0
         for row, key in zip(records, gold, strict=True):
             was_correct = row[attention] == key
@@ -51,6 +71,11 @@ def table(panel, parquet):
     """Replay every archived choice against the pinned benchmark's answer keys."""
     existing, previous, cases = ev.panel(panel, parquet)
     summary = ev.ev.read(DATA / "scores.json")
+    check(
+        summary["columns"] == {k: list(v) for k, v in SOURCE.items()}
+        and summary["column_labels"] == DISPLAY,
+        "Unexpected mapping of adapter settings to saved predictions",
+    )
     scores = summary["panels"][panel]
     with (DATA / f"{panel}.csv").open(newline="") as f:
         records = list(csv.DictReader(f))
@@ -90,14 +115,15 @@ def table(panel, parquet):
 
 def show(panel, scores):
     print("ARC-Challenge" if panel == "pooled" else "ARC-Easy")
-    print("Passes", "".join(f"{name:>19}" for name in NAMES))
+    print("Passes", "".join(f"{DISPLAY[key]:>22}" for key in COLUMNS))
     for depth in DEPTHS:
         cells = []
         for system in COLUMNS:
             r = scores[label(system, depth)]
             value = f"{r['correct']}/{r['n']} {r['correct'] / r['n']:.1%}"
-            cells.append(f"{value:>19}")
+            cells.append(f"{value:>22}")
         print(f"{depth:6d}", "".join(cells))
+    print("One distilled checkpoint. Attention-only PLoRA disables learned feedback.")
 
 
 def context(ink, plora, attn, model, state, system, depth):
@@ -105,7 +131,7 @@ def context(ink, plora, attn, model, state, system, depth):
     if system == "original":
         return ink.configured(model, passes=depth, strength=0)
     check(values == list(attn.STRENGTHS[depth]), "Different adapter strengths")
-    if system == "plora":
+    if system == "attention-only":
         return attn.configured(model, state, values)
     return plora.configured(model, state, values)
 
@@ -131,7 +157,7 @@ def replay(args, cases, records, scores):
     changes = sum(r["choice"] != c[key] for r, c in zip(data, records[:n], strict=True))
     hashed = ev.ev.logit_hash(data)
     print(
-        f"{args.panel} {args.model} {args.passes} pass(es)  {correct}/{n}  {correct / n:.1%}"
+        f"{args.panel}  {DISPLAY[args.model]}  {args.passes} pass(es)  {correct}/{n}  {correct / n:.1%}"
     )
     print("Changed answers", changes)
     full = n == len(cases)
@@ -143,6 +169,8 @@ def replay(args, cases, records, scores):
                 {
                     "panel": args.panel,
                     "model": args.model,
+                    "model_label": DISPLAY[args.model],
+                    "strengths": schedule(args.model, args.passes),
                     "passes": args.passes,
                     "items": data,
                 },
@@ -175,8 +203,10 @@ def main():
     )
     mode.add_argument(
         "--model",
+        type=model_name,
         choices=COLUMNS,
-        help="plora enables the attention branches only, distilled enables the complete adapter",
+        help="original runs Inkling alone. attention-only disables the learned "
+        "feedback components of the same adapter used by full-plora.",
     )
     p.add_argument("--passes", type=int, choices=DEPTHS)
     p.add_argument("--limit", type=int)

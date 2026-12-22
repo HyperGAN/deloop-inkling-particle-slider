@@ -2,29 +2,31 @@
 
 [Model and quick start](../README.md) · [Run the comparison](../mini/README.md#reproduce-any-table-cell) · [Recorded choices](../mini/evaluation/passes/)
 
-**The biggest gain came from getting the first pass right.** Plain Inkling answered 247 of the 942 ARC-Challenge questions correctly in one pass. The attention branches added 338 correct answers on balance. Turning on the rest of the same adapter added another 187. That brought the one-pass student to 772, still 122 answers short of the original three-pass teacher.
+**What does learned feedback contribute to the same PLoRA checkpoint?** On ARC-Challenge, the full one-pass adapter got 772 of 942 right. Turning off its learned feedback after training dropped that to 585. Original Inkling got 247 correct with one pass and 894 with three.
 
 ## Correct answers
 
-| ARC-Challenge · 942 | Original | PLoRA | Distilled |
+| ARC-Challenge · 942 | Original | Attention-only PLoRA | Full PLoRA |
 | --- | ---: | ---: | ---: |
 | 1 pass | 247 / 942 | 585 / 942 | **772 / 942** |
 | 2 passes | 558 / 942 | 759 / 942 | **860 / 942** |
 | 3 passes | **894 / 942** | 891 / 942 | 886 / 942 |
 
-| ARC-Easy · 256 | Original | PLoRA | Distilled |
+| ARC-Easy · 256 | Original | Attention-only PLoRA | Full PLoRA |
 | --- | ---: | ---: | ---: |
 | 1 pass | 77 / 256 | 176 / 256 | **222 / 256** |
 | 2 passes | 176 / 256 | 222 / 256 | **239 / 256** |
 | 3 passes | 247 / 256 | **251 / 256** | 250 / 256 |
 
-**Original** is the frozen model at the specified depth. **PLoRA** keeps the trained query and output branches only. **Distilled** uses the full trained adapter. The two adapter columns use matched strengths within each row. The one-pass setting is 0.5, two passes use 0 then 0.75, and three passes use 0.5 throughout. Moving down a column changes both depth and the strength schedule.
+We trained one adapter by distillation. **Original** runs the frozen base alone. **Attention-only PLoRA** keeps all 24 query and output branches but disables the adapter’s two feedback predictors and twelve learned feedback controls at inference. **Full PLoRA** runs the same checkpoint with learned feedback enabled.
 
-These are measurements of a single checkpoint. Training attention branches alone could give different results.
+Both adapter settings use the same strengths within a row. One pass uses 0.5, two passes use 0 then 0.75, and three passes use 0.5 throughout. Moving down a column changes both depth and the strength schedule.
+
+**This is a component removal test (an ablation).** The branches learned together. We did not train or tune a separate attention-only adapter, so these numbers cannot rank independently trained architectures.
 
 ## What did learned feedback add?
 
-Compare the PLoRA and Distilled columns question by question. **Fixed** counts wrong answers that became right. **Lost** counts correct answers that became wrong. Changing from one incorrect option to another affects neither count.
+Read these changes from Attention-only PLoRA to Full PLoRA on the same questions. **Fixed** counts wrong answers that became right. **Lost** counts correct answers that became wrong. Changing from one incorrect option to another affects neither count.
 
 | Questions | Passes | Fixed | Lost | Net correct | Percentage points |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -39,6 +41,12 @@ With one pass the full adapter predicts missing feedback and controls how strong
 
 [Challenge answers](../mini/evaluation/passes/pooled.csv) · [Easy answers](../mini/evaluation/passes/easy.csv) · [Counts, schedules and score hashes](../mini/evaluation/passes/scores.json)
 
+## Did exporting the adapter change the score?
+
+The [download](https://huggingface.co/ntc-ai/deloop-inkling-mini) contains the same 272 tensors as the training checkpoint. The original checkpoint, split files and single-file export produced identical one-pass scores for all 3,768 answer options on ARC-Challenge. All three scored **772/942**.
+
+As a separate check, we bypassed learned feedback inside the full runner. On three additional prompts at each of the three depths, all 1,800,522 next-token scores matched the [attention-only runner](../mini/attention_only.py) bit for bit.
+
 ## How long did scoring take?
 
 We scored 64 evenly spaced ARC-Challenge questions, one at a time, on a shared NVIDIA RTX A6000. All four configurations ran on every question. We warmed them up, rotated their order and synchronized the GPU around each measurement.
@@ -46,11 +54,11 @@ We scored 64 evenly spaced ARC-Challenge questions, one at a time, on a shared N
 | Configuration | Total | Median per question | 95th percentile |
 | --- | ---: | ---: | ---: |
 | Original, 1 pass | 37.91 s | 0.60 s | 0.64 s |
-| Distilled, 1 pass | 41.27 s | 0.64 s | 0.70 s |
-| Distilled, 2 passes | 58.53 s | 0.92 s | 0.98 s |
+| Full PLoRA, 1 pass | 41.27 s | 0.64 s | 0.70 s |
+| Full PLoRA, 2 passes | 58.53 s | 0.92 s | 0.98 s |
 | Original, 3 passes | 79.12 s | 1.24 s | 1.32 s |
 
-One distilled pass saved **47.8%** of the teacher’s total time. Two saved **26.0%**. The timing includes transferring the encoded prompt and returning the option scores. It excludes model loading, tokenization and writing a free-text response. We did not time the attention-only column in this comparison. [Individual timings](../mini/evaluation/mini/timing.json)
+One pass with Full PLoRA saved **47.8%** of the teacher’s total time. Two saved **26.0%**. The timing includes transferring the encoded prompt and returning the option scores. It excludes model loading, tokenization and writing a free-text response. We did not time the attention-only column in this comparison. [Individual timings](../mini/evaluation/mini/timing.json)
 
 ## When the model is unsure
 

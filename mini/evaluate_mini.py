@@ -30,7 +30,14 @@ SCHEDULES = {
     "three-strong": [0.75, 0.75, 0.75],
     "three-unit-last": [0, 0, 1],
 }
-MODES = (*SCHEDULES, "adaptive-20", "adaptive-30")
+# User-facing names for the full adapter. Preserve the original CSV and hash keys.
+FULL_MODES = {
+    "full-plora-1": "distilled",
+    "full-plora-2": "two",
+    "full-plora-3": "three-half",
+}
+MODE_NAMES = {v: k for k, v in FULL_MODES.items()}
+MODES = (*(MODE_NAMES.get(k, k) for k in SCHEDULES), "adaptive-20", "adaptive-30")
 
 
 def panel(name, parquet):
@@ -113,7 +120,7 @@ def audit(name, rows, table, cases):
             "Different score for " + system,
         )
         print(
-            f"{system:21s} {sum(hits):3d}/{len(hits)}  {sum(hits) / len(hits):.1%}",
+            f"{MODE_NAMES.get(system, system):21s} {sum(hits):3d}/{len(hits)}  {sum(hits) / len(hits):.1%}",
             f"  {sent} fallbacks" if sent else "",
         )
     if name == "pooled":
@@ -183,7 +190,9 @@ def replay(args, rows, table, cases):
     )
     digest = ev.logit_hash(outputs)
     mismatch = n == len(rows) and digest != table[args.mode]["logits_sha256"]
-    print(f"{args.panel}  {args.mode}  {score}/{n}  {score / n:.1%}")
+    print(
+        f"{args.panel}  {MODE_NAMES.get(args.mode, args.mode)}  {score}/{n}  {score / n:.1%}"
+    )
     print("Changed choices", different)
     if cfg is None:
         sent = sum(r["rerun"] for r in outputs)
@@ -199,6 +208,7 @@ def replay(args, rows, table, cases):
             json.dump(
                 {
                     "system": args.mode,
+                    "mode": MODE_NAMES.get(args.mode, args.mode),
                     "panel": args.panel,
                     "correct": score,
                     "logits_sha256": digest,
@@ -224,8 +234,9 @@ def main():
     )
     p.add_argument(
         "--mode",
+        type=lambda mode: MODE_NAMES.get(mode, mode),
         choices=MODES,
-        help="Default is distilled on Challenge and two on Easy",
+        help="Full PLoRA by default, with one pass on Challenge or two on Easy",
     )
     p.add_argument("--base", type=Path)
     p.add_argument("--device", default="cuda:0")
@@ -248,11 +259,12 @@ def main():
     if args.audit:
         audit(args.panel, rows, table, cases)
         return
-    args.mode = args.mode or ("two" if args.panel == "easy" else "distilled")
+    mode = args.mode or ("full-plora-2" if args.panel == "easy" else "full-plora-1")
+    args.mode = FULL_MODES.get(mode, mode)
     if args.mode not in table:
         p.error(
             "Available settings for this panel include "
-            + ", ".join(k for k in table if k in MODES)
+            + ", ".join(MODE_NAMES.get(k, k) for k in table)
         )
     if args.limit is not None and not 1 <= args.limit <= len(rows):
         p.error(f"Choose a limit between 1 and {len(rows)}")

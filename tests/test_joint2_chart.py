@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 import torch
@@ -137,28 +138,91 @@ def test_errors_preserve_native_depth_and_hooks(chart):
     clean(tower)
 
 
-def test_feedback_changes_use_paired_correctness(monkeypatch):
+@pytest.fixture
+def comparison(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT))
+
+    def check(value, message):
+        assert value, message
+
+    schedules = {
+        "native-one": [0],
+        "native-two": [0, 0],
+        "native-three": [0, 0, 0],
+        "distilled": [0.5],
+        "two": [0, 0.75],
+        "three-half": [0.5] * 3,
+    }
     monkeypatch.setitem(
-        sys.modules, "evaluate_mini", SimpleNamespace(ev=SimpleNamespace(check=None))
+        sys.modules,
+        "evaluate_mini",
+        SimpleNamespace(ev=SimpleNamespace(check=check), SCHEDULES=schedules),
     )
     monkeypatch.delitem(sys.modules, "compare_passes", raising=False)
     try:
-        tool = import_module("compare_passes")
-        # Question 4 is wrong in both columns, even though the choice changes.
-        rows = [{} for _ in range(4)]
-        for d, (a, b) in enumerate(
-            [("BBAD", "AAAB"), ("AAAD", "BBAB"), ("BABD", "ABBB")], 1
-        ):
-            for row, before, after in zip(rows, a, b, strict=True):
-                row[tool.label("plora", d)] = before
-                row[tool.label("distilled", d)] = after
-        assert tool.feedback_changes(rows, list("AAAA")) == {
-            "1": {"fixed": 2, "lost": 0, "net": 2},
-            "2": {"fixed": 0, "lost": 2, "net": -2},
-            "3": {"fixed": 1, "lost": 1, "net": 0},
-        }
-        with pytest.raises(ValueError):
-            tool.feedback_changes(rows, ["A"])
+        yield import_module("compare_passes")
     finally:
         sys.modules.pop("compare_passes", None)
+
+
+@pytest.mark.parametrize(
+    "requested, resolved",
+    [
+        ("original", "original"),
+        ("attention-only", "attention-only"),
+        ("full-plora", "full-plora"),
+        ("plora", "attention-only"),
+        ("distilled", "full-plora"),
+    ],
+)
+def test_cli_selects_the_named_intervention(
+    comparison, monkeypatch, capsys, requested, resolved
+):
+    tool = comparison
+    schedules = {1: (0.5,), 2: (0, 0.75), 3: (0.5, 0.5, 0.5)}
+    monkeypatch.setattr(tool, "table", lambda *_: ([], [], {}))
+    run = Mock()
+    monkeypatch.setattr(tool, "replay", run)
+    for depth, values in schedules.items():
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["compare_passes.py", "--model", requested, "--passes", str(depth)],
+        )
+        tool.main()
+        args = run.call_args.args[0]
+        assert args.model == resolved and args.passes == depth
+        notice = capsys.readouterr().err
+        if requested != resolved:
+            assert tool.DISPLAY[resolved] in notice and f"--model {resolved}" in notice
+        else:
+            assert notice == ""
+        original, full, attention = Mock(), Mock(), Mock(STRENGTHS=schedules)
+        model, weights = object(), object()
+        tool.context(original, full, attention, model, weights, args.model, depth)
+        if resolved == "original":
+            original.configured.assert_called_once_with(model, passes=depth, strength=0)
+        elif resolved == "attention-only":
+            attention.configured.assert_called_once_with(model, weights, list(values))
+        else:
+            full.configured.assert_called_once_with(model, weights, list(values))
+        assert sum(m.configured.call_count for m in (original, full, attention)) == 1
+
+
+def test_feedback_changes_use_paired_correctness(comparison):
+    tool = comparison
+    # Question 4 is wrong in both columns, even though the choice changes.
+    rows = [{} for _ in range(4)]
+    for d, (a, b) in enumerate(
+        [("BBAD", "AAAB"), ("AAAD", "BBAB"), ("BABD", "ABBB")], 1
+    ):
+        for row, before, after in zip(rows, a, b, strict=True):
+            row[tool.label("attention-only", d)] = before
+            row[tool.label("full-plora", d)] = after
+    assert tool.feedback_changes(rows, list("AAAA")) == {
+        "1": {"fixed": 2, "lost": 0, "net": 2},
+        "2": {"fixed": 0, "lost": 2, "net": -2},
+        "3": {"fixed": 1, "lost": 1, "net": 0},
+    }
+    with pytest.raises(ValueError):
+        tool.feedback_changes(rows, ["A"])

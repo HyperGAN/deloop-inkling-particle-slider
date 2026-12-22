@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MINI = ROOT / "mini"
 PASSES = MINI / "evaluation/passes"
 SCORES = json.loads((PASSES / "scores.json").read_text())
-COLUMNS = ("original", "plora", "distilled")
+COLUMNS = ("original", "attention-only", "full-plora")
+LABELS = ["Original", "Attention-only PLoRA", "Full PLoRA"]
 
 
 def table(path, heading):
@@ -29,7 +30,7 @@ def test_main_tables_match_frozen_scores(panel, name, size):
     heading = f"{name} · {size}"
     overview = table(ROOT / "README.md", heading)
     results = table(ROOT / "docs/results.md", heading)
-    assert overview[0] == results[0] == [heading, "Original", "PLoRA", "Distilled"]
+    assert overview[0] == results[0] == [heading, *LABELS]
     assert len(overview) == len(results) == 5
     scores = SCORES["panels"][panel]
     for i, label in enumerate(("1 pass", "2 passes", "3 passes")):
@@ -48,6 +49,19 @@ def test_main_tables_match_frozen_scores(panel, name, size):
         assert results[i + 2] == counts
 
 
+def test_labels_point_to_the_correct_frozen_answers():
+    assert SCORES["column_labels"] == dict(zip(COLUMNS, LABELS, strict=True))
+    assert SCORES["columns"] == {
+        "original": ["native-one", "native-two", "native-three"],
+        "attention-only": ["q-o-1", "q-o-2", "q-o-3"],
+        "full-plora": ["distilled", "two", "three-half"],
+    }
+    legend = table(MINI / "evaluation/README.md", "README column")[2:]
+    for (label, *ids), mode, name in zip(legend, COLUMNS, LABELS, strict=True):
+        assert label == name
+        assert [k.strip("`") for k in ids] == SCORES["columns"][mode]
+
+
 def test_gain_and_loss_counts_match_the_report():
     changes = table(ROOT / "docs/results.md", "Questions")[2:]
     assert len(changes) == 6
@@ -59,8 +73,8 @@ def test_gain_and_loss_counts_match_the_report():
         delta = int(fixed) - int(lost)
         i = int(depth) - 1
         scores = SCORES["panels"][panel]
-        full = scores[SCORES["columns"]["distilled"][i]]
-        attention = scores[SCORES["columns"]["plora"][i]]
+        full = scores[SCORES["columns"]["full-plora"][i]]
+        attention = scores[SCORES["columns"]["attention-only"][i]]
         assert delta == summary["net"] == full["correct"] - attention["correct"]
         assert net.replace("−", "-") == f"{delta:+d}"
         assert points.replace("−", "-") == f"{100 * delta / full['n']:+.2f}"

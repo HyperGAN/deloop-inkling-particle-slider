@@ -22,6 +22,8 @@ This gives 24, 36 or 48 decoder layer evaluations. The adapter has its own cost,
 
 **Particle LoRA (PLoRA)** is a low-rank adapter whose correction depends on the token being processed. **Distillation** is how we trained it. The original model running three passes is the teacher. The same frozen model running once with the adapter is the student.
 
+All 24 attention branches, both feedback predictors and the twelve learned feedback controls trained together. **Full PLoRA** uses the complete checkpoint. **Attention-only PLoRA** is a diagnostic setting that disables the learned feedback components at inference. The same base model, prompts, strengths and attention weights are used in both settings.
+
 ### Attention
 
 Each of the twelve repeating layers gets two small branches. One adjusts the query that helps determine what to attend to. The other adjusts the output written back by attention. That makes **24 branches**, all in layers 6–17.
@@ -51,7 +53,7 @@ When the first pass runs at zero strength, both predictors stay off. Later passe
 | 2 | `0, 0.75` | Read real feedback from an unmodified first pass |
 | 3 | `0.5, 0.5, 0.5` | Predict on pass one, then use real feedback on passes two and three |
 
-At zero strength the attention corrections are skipped. On repeat passes zero strength preserves Inkling’s original feedback. See the [exact gate formula](https://huggingface.co/ntc-ai/deloop-inkling-mini/blob/d5433af789400080d9f94b9f6e69828eaf1e6372/PLORA.md).
+At zero strength the attention corrections are skipped. On repeat passes zero strength preserves Inkling’s original feedback. See the [exact gate formula](https://huggingface.co/ntc-ai/deloop-inkling-mini/blob/a37ca1eb96de1507c30e77ee5cc56578279790a8/PLORA.md).
 
 ## What did ParticleGAN train?
 

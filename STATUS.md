@@ -2,7 +2,11 @@
 
 [Main comparison](README.md) · [Public model](https://huggingface.co/ntc-ai/deloop-inkling-mini) · [Evidence](docs/results.md)
 
-The GitHub checkout includes the code, manifests and evaluation files for the [pinned model release](https://huggingface.co/ntc-ai/deloop-inkling-mini/tree/d5433af789400080d9f94b9f6e69828eaf1e6372). Hugging Face hosts the weights. The [adapter manifest](mini/plora.json) records the base revision, checkpoint identity, file size, tensor count and checksums.
+The GitHub checkout includes the code, manifests and evaluation files for the [pinned model release](https://huggingface.co/ntc-ai/deloop-inkling-mini/tree/a37ca1eb96de1507c30e77ee5cc56578279790a8). Hugging Face hosts the weights. The [adapter manifest](mini/plora.json) records the base revision, checkpoint identity, file size, tensor count and checksums.
+
+## One checkpoint, two PLoRA settings
+
+We corrected the labels in the tables, comparison commands and score manifest. The two columns now read **Attention-only PLoRA** and **Full PLoRA**. Both use one jointly trained checkpoint. The attention-only setting turns off learned feedback after training. All weights, strengths, saved choices and option scores are unchanged. [Read the export checks](docs/results.md#did-exporting-the-adapter-change-the-score).
 
 ## What was verified
 
@@ -12,6 +16,8 @@ The GitHub checkout includes the code, manifests and evaluation files for the [p
 | Zero-strength behavior | All 600,174 next-token scores matched the unmodified model on one prompt across three depths. |
 | Fast expert dispatch | The optimized path reproduced 84 option scores from the reference implementation. |
 | Coverage across settings | Three prompts in each of the 18 cells gave 216 exact option scores. |
+| Export accuracy | All 272 tensors matched the training checkpoint. Its one-pass results and both exports agreed on every one of the 3,768 ARC-Challenge option scores. |
+| Feedback bypass | Disabling learned feedback in the full runner reproduced all 1,800,522 attention-only logits on three prompts at three depths. |
 | Public download | Replaying one-pass attention-only PLoRA reproduced all 942 choices and 3,768 option scores. |
 | Example questions | The one-pass student answered the thermometer and condensation questions correctly on a shared RTX A6000. |
 
