@@ -1,94 +1,42 @@
-# Status — verification record
+# Release and verification
 
-Everything below was actually run, on this machine (CPU only), on
-2026-12-01. Nothing here is a claim about a real model: the toy is a
-tiny random Llama and pseudo-prompt token ids.
+[Main comparison](README.md) · [Public model](https://huggingface.co/ntc-ai/deloop-inkling-mini) · [Evidence](docs/results.md)
 
-## Environment
+The GitHub checkout includes the code, manifests and evaluation files for the [pinned model release](https://huggingface.co/ntc-ai/deloop-inkling-mini/tree/d5433af789400080d9f94b9f6e69828eaf1e6372). Hugging Face hosts the weights. The [adapter manifest](mini/plora.json) records the base revision, checkpoint identity, file size, tensor count and checksums.
 
-- Python 3.12.3, torch 2.15.0+cpu, transformers 5.25.0, pytest 9.2.0,
-  safetensors 0.8.0
-- No GPU used. No training run anywhere. Framework used for nothing.
+## What was verified
 
-## Test suite
+| Check | Evidence |
+| --- | --- |
+| Both accuracy tables | All 18 cells were recomputed from the saved choices and AI2 answer keys. |
+| Zero-strength behavior | All 600,174 next-token scores matched the unmodified model on one prompt across three depths. |
+| Fast expert dispatch | The optimized path reproduced 84 option scores from the reference implementation. |
+| Coverage across settings | Three prompts in each of the 18 cells gave 216 exact option scores. |
+| Public download | Replaying one-pass attention-only PLoRA reproduced all 942 choices and 3,768 option scores. |
+| Example questions | The one-pass student answered the thermometer and condensation questions correctly on a shared RTX A6000. |
 
-```
-$ python -m pytest tests/ -q
-.........                                                                [100%]
-9 passed in 44.72s
-```
+The comparison used a single training seed. We evaluated letter choices on science questions. The evidence does not establish performance on long conversations, cached generation or images.
 
-Coverage: T=1 looped == stock bit-exact; depth switching 1 -> 3 -> 1;
-band validation; slider zero start at strength 1; bit-exact bypass at
-strength 0 with a non-zero projection; strength range validation;
-harvest shapes and `delta == h(T=3) - h(T=1)` identity; training moves
-only the slider (base frozen, zero-init up-projection trains away from
-zero); checkpoint save/load round-trip reproducing trained logits
-bit-exactly; end-to-end sweep pulling the student toward the teacher.
+## Reproduce the checks
 
-## Toy end-to-end run
+Run these commands from the repository root. The score audit requires access to the original ARC files on its first run. For local copies, pass `--parquet` as described in the [runner guide](mini/README.md).
 
-```
-$ python experiments/toy-deloop/run_toy.py --out runs/toy
+```bash
+(cd mini && sha256sum -c SHA256SUMS)
+python -m pip install -r mini/requirements-audit.txt
+python mini/compare_passes.py --audit
+python mini/compare_passes.py --audit --panel easy
 ```
 
-Harvest (16 calibration batches of 24 tokens, band = layers [2, 6) of 8):
+The standard development tests use synthetic models and the saved evidence. Install them in a fresh environment.
 
-```json
-{
-  "shape": [16, 24, 64],
-  "delta_norm_mean": 0.7765,
-  "student_norm_mean": 0.4056,
-  "relative_delta": 1.9142,
-  "delta_cosine_to_student": 0.5168
-}
+```bash
+python -m pip install -e '.[dev]'
+OMP_NUM_THREADS=1 python -m pytest -q
 ```
 
-(At toy scale with random weights the loop delta is *larger* than the
-T=1 hidden norm — expected for an untrained stack, and exactly the kind
-of reading the harvest report exists to surface before training.)
+Tests requiring the research packages are skipped here. The [research setup](experiments/inkling-v3/README.md#run-the-synthetic-training-tests) runs the full suite with ParticleGAN, the pinned Inkling host and Particle Sliders Core. The tests do not require downloading the Inkling weights.
 
-Training, 24 steps over the calibration batches (first -> last):
+## What remains separate
 
-```
-step 1:  kl 0.00691, hidden_mse 0.00949
-step 24: kl 0.00224, hidden_mse 0.00309
-```
-
-Held-out strength sweep (8 held-out batches):
-
-| mode | KL to T=3 | band-exit MSE | band-exit cosine | argmax agreement |
-|---|---|---|---|---|
-| T=3 teacher | 0 | 0 | 1 | 1 |
-| T=1 (slider off) | 0.0080 | 0.0090 | 0.7225 | 0.2500 |
-| T=1 + slider @ 0.25 | 0.0064 | 0.0080 | 0.7664 | 0.2708 |
-| T=1 + slider @ 0.5 | 0.0057 | 0.0073 | 0.7738 | 0.3229 |
-| T=1 + slider @ 0.75 | 0.0057 | 0.0069 | 0.7640 | 0.3333 |
-| T=1 + slider @ 1 | 0.0060 | 0.0069 | 0.7472 | 0.3229 |
-
-Artifacts written by the run: `runs/toy/deloop-slider.pt`,
-`runs/toy/results.json`, `runs/toy/results.md` (git-ignored; regenerate
-with the command above).
-
-## Bugs found and fixed during the build
-
-1. **Slider state_dict swallowed the base model.** Storing the attached
-   band as a plain attribute made `nn.Module` register it as a
-   submodule, so a "slider checkpoint" contained the band's base-model
-   weights and failed to load into a fresh slider. Fixed by holding the
-   band reference via `object.__setattr__`; covered by the round-trip
-   test.
-2. **First e2e configuration underweighted the hidden loss**, so
-   band-exit cosine did not improve even as MSE and KL fell. The e2e
-   test's training config now weights the band-exit term explicitly
-   (`hidden_weight=3.0`, 40 steps); the shipped toy config keeps the
-   balanced default and still shows the pull on every metric.
-
-## Not done (by design)
-
-- No real weights wired or trained. Inkling-2-Mini is a declared target
-  (`configs/inkling-2-mini.json`); the run plan is in the README and the
-  go is Mikkel's.
-- The production ParticleGAN game binding is planned. The toy path trains
-  the same slider geometry by direct distillation. See the README for the
-  current target runtime.
+The [original toy harness](experiments/toy-deloop/run_toy.py) trains a single exit projection on a tiny random model. The published Inkling result uses the model's native loop and [distributed attention and feedback branches](docs/method.md). Training also needs the original activation caches and run records. They are outside the public package.
