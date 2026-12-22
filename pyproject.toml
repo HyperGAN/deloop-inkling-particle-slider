@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "deloop-inkling-particle-slider"
 version = "0.1.0"
-description = "Deloop: pull a recurrent-depth (looped) model's T=3 behaviour back to a single T=1 pass with a particle slider"
+description = "Distill recurrent depth in Inkling with a particle-routed adapter"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -16,15 +16,37 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "numpy>=1.26"]
+joint2 = [
+  "particlegan==0.19.0",
+  "pyarrow==26.0.1",
+  "numpy==2.5.5",
+  "torch==2.16.0",
+  "transformers==5.27.1",
+  "triton==3.9.0",
+  "safetensors==0.8.0",
+  "accelerate==1.16.0",
+  "cryptography==51.0.1",
+  "particle-sliders-core[joint2] @ git+https://github.com/HyperGAN/particle-sliders.git@97ce31edef25a4f62a53ad5494fbf7e6a103d6c9#subdirectory=packages/particle-sliders-core",
+]
 
 [project.scripts]
+deloop-inkling = "deloop_inkling.empf_cli:main"
+deloop-inkling-empf = "deloop_inkling.empf_cli:historical"
+deloop-inkling-adamw = "deloop_inkling.native_inkling:main"
 deloop-harvest = "deloop_inkling.harvest:main"
 deloop-train = "deloop_inkling.train:main"
 deloop-eval = "deloop_inkling.eval:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["deloop_inkling", "deloop_inkling.empf"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"deloop_inkling.empf" = "experiments/inkling-v3"
+
+[tool.setuptools.package-data]
+"deloop_inkling.empf" = ["prompts.json", "arc-challenge-24.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -8,3 +8,11 @@ runs/
 !docs/**/*.pt
 build/
 dist/
+*.safetensors
+*.parquet
+*.py[cod]
+.cache/
+.ruff_cache/
+.coverage
+.venv-*/
+unbound-v3/

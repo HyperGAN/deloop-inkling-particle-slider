@@ -131,9 +131,50 @@ def save_checkpoint(slider: DeloopSlider, path, run_metadata: dict | None = None
     return path
 
 
-def load_checkpoint(path, band=None):
-    """Rebuild a slider from a checkpoint; attach to ``band`` if given."""
-    packet = torch.load(path, map_location="cpu", weights_only=False)
+def load_checkpoint(path, band=None, *, tower=None):
+    """Reload an exit slider or bind a native q/o checkpoint to its frozen text tower."""
+    packet = torch.load(path, map_location="cpu", weights_only=True)
+    run = packet.get("run", {})
+    if "targets" in run and "weights_sha256" in run:
+        from deloop_inkling.attention import Slider, attention_targets
+        from .native_inkling import BAND, MASTER
+
+        if tower is None or band is not None:
+            raise ValueError("pass the verified Inkling text tower with tower= for q/o checkpoints")
+        if run["weights_sha256"] != MASTER or len(tower.layers) != 24:
+            raise ValueError("the checkpoint requires the 24-layer Unbound v3 text tower")
+        formulation = run.get("formulation")
+        if isinstance(formulation, dict) and formulation.get("formulation") == "inkling-joint2-independent-controllers-v1":
+            from .controller_joint2 import load_controller_packet
+
+            return load_controller_packet(packet, tower)
+        if isinstance(formulation, dict) and formulation.get("formulation") == "inkling-joint2-r16-history11-exit17-v1":
+            from .history_joint2 import load_history_packet
+
+            return load_history_packet(packet, tower)
+        if isinstance(formulation, dict) and formulation.get("formulation") == "inkling-joint2-r16-memory128-v1":
+            from .wide_joint2 import load_wide_packet
+
+            return load_wide_packet(packet, tower)
+        if isinstance(formulation, dict) and formulation.get("formulation") == "particle-joint2-r16-v1":
+            from .joint2_slider import load_joint2_packet
+
+            return load_joint2_packet(packet, tower)
+        if run["targets"] == attention_targets(tower):
+            layers = None
+        elif run["targets"] == attention_targets(tower, BAND):
+            layers = BAND
+        else:
+            raise ValueError("unexpected Inkling q/o targets")
+        slider = Slider(tower, layers)
+        try:
+            slider.load_state_dict(packet["slider"])
+        except BaseException:
+            slider.close()
+            raise
+        return slider.eval(), run
+    if tower is not None:
+        raise ValueError("pass band= for an exit-only checkpoint")
     slider = DeloopSlider.from_metadata(packet["metadata"])
     slider.load_state_dict(packet["slider"])
     slider.eval()

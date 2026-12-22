@@ -16,7 +16,7 @@ Two house invariants are load-bearing and covered by tests:
   against the plain stock model.
 
 The CPU tests and toy pipeline use this plain-PyTorch binding. The README
-records the target runtime for the planned native ParticleGAN game.
+describes the released ParticleGAN adapter, which uses the native Inkling loop.
 """
 from __future__ import annotations
 

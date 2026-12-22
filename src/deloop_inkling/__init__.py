@@ -1,11 +1,8 @@
-"""Deloop: pull looped (recurrent-depth) model behaviour back to one pass.
+"""Training and research utilities for distilling recurrent depth in Inkling.
 
-The package has four pieces:
-
-- ``looped``  -- a generic recurrent-depth wrapper for HF decoder stacks.
-- ``slider``  -- the particle slider that learns the loop's delta.
-- ``harvest`` -- capture T=1 vs T=3 hidden states at the loop-band exit.
-- ``train`` / ``eval`` -- distillation of the T=3 teacher into T=1 + slider.
+The native experiments use the Joint2 controllers and the frozen Inkling host.
+The generic wrapper and exit slider remain available for the toy example.
+For the released PLoRA inference code, see the standalone mini/ directory.
 """
 
 from .looped import LoopedBand, find_band, set_passes, wrap_decoder
