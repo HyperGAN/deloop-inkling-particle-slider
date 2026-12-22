@@ -1,0 +1,392 @@
+{
+  "control-0.5": {
+    "learned": {
+      "n": 247,
+      "correct": 202,
+      "percentage": 81.78137651821862,
+      "teacher_agreement": 204,
+      "teacher_only": 38,
+      "student_only": 4,
+      "wrong_confidence": 0.8815954869420223,
+      "vs_learned": {
+        "n": 247,
+        "gained": 0,
+        "lost": 0,
+        "net": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p": 1.0
+      }
+    },
+    "history": {
+      "n": 247,
+      "correct": 212,
+      "percentage": 85.82995951417004,
+      "teacher_agreement": 218,
+      "teacher_only": 26,
+      "student_only": 2,
+      "wrong_confidence": 0.8986983004026309,
+      "vs_learned": {
+        "n": 247,
+        "gained": 12,
+        "lost": 2,
+        "net": 10,
+        "pp": 4.048582995951417,
+        "lo": 1.214574898785425,
+        "hi": 7.287449392712551,
+        "p": 0.012939453125
+      }
+    },
+    "all": {
+      "n": 247,
+      "correct": 213,
+      "percentage": 86.23481781376518,
+      "teacher_agreement": 216,
+      "teacher_only": 27,
+      "student_only": 4,
+      "wrong_confidence": 0.8954673667994204,
+      "vs_learned": {
+        "n": 247,
+        "gained": 14,
+        "lost": 3,
+        "net": 11,
+        "pp": 4.4534412955465585,
+        "lo": 1.214574898785425,
+        "hi": 7.6923076923076925,
+        "p": 0.012725830078125
+      }
+    },
+    "both": {
+      "n": 247,
+      "correct": 221,
+      "percentage": 89.47368421052632,
+      "teacher_agreement": 230,
+      "teacher_only": 16,
+      "student_only": 1,
+      "wrong_confidence": 0.8803652044497378,
+      "vs_learned": {
+        "n": 247,
+        "gained": 24,
+        "lost": 5,
+        "net": 19,
+        "pp": 7.6923076923076925,
+        "lo": 3.6437246963562755,
+        "hi": 11.740890688259109,
+        "p": 0.0005461126565933228
+      }
+    }
+  },
+  "control-1": {
+    "learned": {
+      "n": 247,
+      "correct": 188,
+      "percentage": 76.11336032388664,
+      "teacher_agreement": 194,
+      "teacher_only": 50,
+      "student_only": 2,
+      "wrong_confidence": 0.9314690551502551,
+      "vs_learned": {
+        "n": 247,
+        "gained": 0,
+        "lost": 0,
+        "net": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p": 1.0
+      }
+    },
+    "history": {
+      "n": 247,
+      "correct": 210,
+      "percentage": 85.02024291497976,
+      "teacher_agreement": 216,
+      "teacher_only": 28,
+      "student_only": 2,
+      "wrong_confidence": 0.9784604692302761,
+      "vs_learned": {
+        "n": 247,
+        "gained": 29,
+        "lost": 7,
+        "net": 22,
+        "pp": 8.906882591093117,
+        "lo": 4.4534412955465585,
+        "hi": 13.765182186234817,
+        "p": 0.00031255115754902363
+      }
+    },
+    "all": {
+      "n": 247,
+      "correct": 221,
+      "percentage": 89.47368421052632,
+      "teacher_agreement": 226,
+      "teacher_only": 18,
+      "student_only": 3,
+      "wrong_confidence": 0.946383407476601,
+      "vs_learned": {
+        "n": 247,
+        "gained": 35,
+        "lost": 2,
+        "net": 33,
+        "pp": 13.360323886639677,
+        "lo": 8.906882591093117,
+        "hi": 17.813765182186234,
+        "p": 1.0244548320770264e-08
+      }
+    },
+    "both": {
+      "n": 247,
+      "correct": 232,
+      "percentage": 93.92712550607287,
+      "teacher_agreement": 239,
+      "teacher_only": 6,
+      "student_only": 2,
+      "wrong_confidence": 0.9935005607910113,
+      "vs_learned": {
+        "n": 247,
+        "gained": 45,
+        "lost": 1,
+        "net": 44,
+        "pp": 17.813765182186234,
+        "lo": 12.955465587044534,
+        "hi": 22.672064777327936,
+        "p": 1.3358203432289883e-12
+      }
+    }
+  },
+  "longer-0.5": {
+    "learned": {
+      "n": 247,
+      "correct": 197,
+      "percentage": 79.75708502024291,
+      "teacher_agreement": 200,
+      "teacher_only": 43,
+      "student_only": 4,
+      "wrong_confidence": 0.9073261342856128,
+      "vs_learned": {
+        "n": 247,
+        "gained": 0,
+        "lost": 0,
+        "net": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p": 1.0
+      }
+    },
+    "history": {
+      "n": 247,
+      "correct": 209,
+      "percentage": 84.61538461538461,
+      "teacher_agreement": 214,
+      "teacher_only": 30,
+      "student_only": 3,
+      "wrong_confidence": 0.9033416187412769,
+      "vs_learned": {
+        "n": 247,
+        "gained": 16,
+        "lost": 4,
+        "net": 12,
+        "pp": 4.8582995951417,
+        "lo": 1.6194331983805668,
+        "hi": 8.502024291497976,
+        "p": 0.01181793212890625
+      }
+    },
+    "all": {
+      "n": 247,
+      "correct": 211,
+      "percentage": 85.4251012145749,
+      "teacher_agreement": 215,
+      "teacher_only": 28,
+      "student_only": 3,
+      "wrong_confidence": 0.9302729094529918,
+      "vs_learned": {
+        "n": 247,
+        "gained": 16,
+        "lost": 2,
+        "net": 14,
+        "pp": 5.668016194331984,
+        "lo": 2.42914979757085,
+        "hi": 8.906882591093117,
+        "p": 0.001312255859375
+      }
+    },
+    "both": {
+      "n": 247,
+      "correct": 226,
+      "percentage": 91.49797570850203,
+      "teacher_agreement": 234,
+      "teacher_only": 11,
+      "student_only": 1,
+      "wrong_confidence": 0.9289044365961493,
+      "vs_learned": {
+        "n": 247,
+        "gained": 33,
+        "lost": 4,
+        "net": 29,
+        "pp": 11.740890688259109,
+        "lo": 7.287449392712551,
+        "hi": 16.194331983805668,
+        "p": 1.0843941709026694e-06
+      }
+    }
+  },
+  "longer-1": {
+    "learned": {
+      "n": 247,
+      "correct": 185,
+      "percentage": 74.89878542510121,
+      "teacher_agreement": 189,
+      "teacher_only": 54,
+      "student_only": 3,
+      "wrong_confidence": 0.9517769030151312,
+      "vs_learned": {
+        "n": 247,
+        "gained": 0,
+        "lost": 0,
+        "net": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p": 1.0
+      }
+    },
+    "history": {
+      "n": 247,
+      "correct": 218,
+      "percentage": 88.25910931174089,
+      "teacher_agreement": 225,
+      "teacher_only": 20,
+      "student_only": 2,
+      "wrong_confidence": 0.9798560118960764,
+      "vs_learned": {
+        "n": 247,
+        "gained": 36,
+        "lost": 3,
+        "net": 33,
+        "pp": 13.360323886639677,
+        "lo": 8.906882591093117,
+        "hi": 18.218623481781375,
+        "p": 3.608874976634979e-08
+      }
+    },
+    "all": {
+      "n": 247,
+      "correct": 221,
+      "percentage": 89.47368421052632,
+      "teacher_agreement": 224,
+      "teacher_only": 18,
+      "student_only": 3,
+      "wrong_confidence": 0.9868573927775363,
+      "vs_learned": {
+        "n": 247,
+        "gained": 37,
+        "lost": 1,
+        "net": 36,
+        "pp": 14.574898785425102,
+        "lo": 10.121457489878543,
+        "hi": 19.02834008097166,
+        "p": 2.837623469531536e-10
+      }
+    },
+    "both": {
+      "n": 247,
+      "correct": 233,
+      "percentage": 94.33198380566802,
+      "teacher_agreement": 240,
+      "teacher_only": 5,
+      "student_only": 2,
+      "wrong_confidence": 0.9833021432941373,
+      "vs_learned": {
+        "n": 247,
+        "gained": 50,
+        "lost": 2,
+        "net": 48,
+        "pp": 19.4331983805668,
+        "lo": 14.17004048582996,
+        "hi": 24.696356275303643,
+        "p": 6.123990203832363e-13
+      }
+    }
+  },
+  "longer-0.4375": {
+    "learned": {
+      "n": 247,
+      "correct": 198,
+      "percentage": 80.16194331983806,
+      "teacher_agreement": 201,
+      "teacher_only": 42,
+      "student_only": 4,
+      "wrong_confidence": 0.8419995961724765,
+      "vs_learned": {
+        "n": 247,
+        "gained": 0,
+        "lost": 0,
+        "net": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p": 1.0
+      }
+    },
+    "history": {
+      "n": 247,
+      "correct": 207,
+      "percentage": 83.80566801619433,
+      "teacher_agreement": 212,
+      "teacher_only": 32,
+      "student_only": 3,
+      "wrong_confidence": 0.8513079333094522,
+      "vs_learned": {
+        "n": 247,
+        "gained": 12,
+        "lost": 3,
+        "net": 9,
+        "pp": 3.6437246963562755,
+        "lo": 0.8097165991902834,
+        "hi": 6.882591093117409,
+        "p": 0.03515625
+      }
+    },
+    "all": {
+      "n": 247,
+      "correct": 208,
+      "percentage": 84.21052631578948,
+      "teacher_agreement": 212,
+      "teacher_only": 31,
+      "student_only": 3,
+      "wrong_confidence": 0.8759279014803543,
+      "vs_learned": {
+        "n": 247,
+        "gained": 14,
+        "lost": 4,
+        "net": 10,
+        "pp": 4.048582995951417,
+        "lo": 0.8097165991902834,
+        "hi": 7.287449392712551,
+        "p": 0.0308837890625
+      }
+    },
+    "both": {
+      "n": 247,
+      "correct": 218,
+      "percentage": 88.25910931174089,
+      "teacher_agreement": 224,
+      "teacher_only": 20,
+      "student_only": 2,
+      "wrong_confidence": 0.8630369679007738,
+      "vs_learned": {
+        "n": 247,
+        "gained": 24,
+        "lost": 4,
+        "net": 20,
+        "pp": 8.097165991902834,
+        "lo": 4.048582995951417,
+        "hi": 12.145748987854251,
+        "p": 0.00017999112606048584
+      }
+    }
+  }
+}

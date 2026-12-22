@@ -1,0 +1,118 @@
+{
+  "base": "nokeepai/Inkling-2-Mini-Unbound",
+  "revision": "14d5c3e1ced6140d2f150feb74e4c60f65be7bf5",
+  "base_sha256": {
+    "chat_template.jinja": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+    "config.json": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+    "generation_config.json": "a08737c07a65a8fdf69f7cf086576210e5aad4b241437090b26d7b0c4f7905f7",
+    "model-00001-of-00001.safetensors": "88e78b0126722a99dcecf26dd7b6cf242860d415f4f74b651e57b18d6abf3b88",
+    "special_tokens_map.json": "c16f44b3594563d82743ddb0417a2be1bfe3e2000dfad2da4b8f32554593e1a0",
+    "tokenizer.json": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+    "tokenizer_config.json": "bf09342d285139fd37ce10c70878af1d52cb390e9901e10248654293a80ee636"
+  },
+  "adapters": {
+    "1792": {
+      "filename": "joint2-1792.safetensors",
+      "sha256": "b6b2a269b2b10d4ee1a81a627d3c70d71243f796b043cb354ba5ecfc3746c69c",
+      "raw_sha256": "039d3caf40cfd12fcbd7c2e55b95a5acaf6366a95254a199bb65bb00cce4789e",
+      "steps": 1792,
+      "train_questions": 1792,
+      "visits": 2,
+      "selected_strength": 0.4375,
+      "default_strength": 0.5,
+      "position_policy": "data1792-rotated-first-two-visits-v1",
+      "basis_sha256": "7db22f6ad394494f8eb19d9c396f5b458527e70e6218d9d0cefe8293dd3c2f9a"
+    },
+    "896": {
+      "filename": "joint2-896.safetensors",
+      "sha256": "60bf979cc18999c354132771401da9f8c80e6e1e5adb9675fb43c3e35011aab3",
+      "raw_sha256": "115aa043a9793a6f5ca2b0bbe6d22e9d2504416796f39b9c28efe4a63bec7969",
+      "steps": 896,
+      "train_questions": 896,
+      "visits": 2,
+      "selected_strength": 0.5625,
+      "default_strength": 0.5,
+      "position_policy": "data896-rotated-first-two-visits-v1",
+      "basis_sha256": "7db22f6ad394494f8eb19d9c396f5b458527e70e6218d9d0cefe8293dd3c2f9a"
+    }
+  },
+  "arc_revision": "210d026faf9955653af8916fad021475a3f00453",
+  "arc_sha256": {
+    "test": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+    "validation": "395a5c88d1580d69855fbaee9450270578df1ad5af6259771cd0a42c20e99f05"
+  },
+  "training": {
+    "seed": 18,
+    "teacher_passes": 3,
+    "student_passes": 1,
+    "schedule_steps": 6000,
+    "effective_lrs": {
+      "generator": 0.0049932,
+      "critic": 0.01098,
+      "bank": 0.0411
+    },
+    "sigma_shared_noise": 0.15,
+    "ema_decay": null,
+    "recipe": "unified_v21",
+    "transport_weight": 1.5,
+    "hypergan_source": "7eb783bbb8ee7c4ef83732328edc923f4fac8015",
+    "inkling_source": "7d43491da7822a6ba2479bc3e2a7a4f8d81a381e",
+    "formulation": {
+      "formulation": "particle-joint2-r16-v1",
+      "generator": "shared-net",
+      "rank": 16,
+      "alpha": 8,
+      "net_width": 384,
+      "shared_net": true,
+      "particles": 256,
+      "particle_dim": 4,
+      "router_width": 16,
+      "routing": "dense-softmax",
+      "shared_cloud": true,
+      "zero_init_up": true,
+      "critic": "joint2",
+      "critic_width": 128,
+      "hidden_layers": 2,
+      "per_position": true,
+      "pooling": "mean",
+      "antisymmetric": true,
+      "spectral_norm": "fixed-stateless",
+      "condition": "target-neutral",
+      "coordinates": "absolute",
+      "score_bound": 0,
+      "preset": "unified_v21",
+      "sigma": 0.15,
+      "response_scale": 1.0,
+      "weights": "RAW",
+      "ema_decay": null,
+      "objective": "adversarial",
+      "training_pool": "original-backbone-states"
+    },
+    "anima_source": "0e56976ed66e6c04fda3f55bf06a1f44c5def194",
+    "core": "0.19.0",
+    "core_source": "97ce31edef25a4f62a53ad5494fbf7e6a103d6c9",
+    "particlegan": "0.19.0",
+    "pg_commit": "da0ae7bd4eb186fb7d7a91a0857103f9884c8ae8",
+    "batch_size": 2,
+    "band": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "attention": [
+      "q_proj",
+      "o_proj"
+    ],
+    "memory_basis_width": 128,
+    "message_gains": 12
+  }
+}

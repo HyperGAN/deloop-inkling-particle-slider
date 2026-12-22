@@ -1,0 +1,245 @@
+{
+  "previous_revision": "bf69eeb1b00853626de6f1a5007be7c09c5ca25a",
+  "adapter_sha256": "d80314164a06c85f2d1c562ef00bbd92d1ce077c0f365c8fe2fc93fa8d946ccd",
+  "study_sha256": "3eafe5afbe744a142bc6608cf36f8c7b4b10787b0b2790aa4dbc3462e63a84b6",
+  "controls": {
+    "zero_strength_logits": 600174,
+    "reference_option_logits": 84,
+    "cleanup": true
+  },
+  "columns": {
+    "original": [
+      "native-one",
+      "native-two",
+      "native-three"
+    ],
+    "plora": [
+      "q-o-1",
+      "q-o-2",
+      "q-o-3"
+    ],
+    "distilled": [
+      "distilled",
+      "two",
+      "three-half"
+    ]
+  },
+  "method": "Same 942 Challenge and 256 Easy IDs, order and answer scoring as parent. Reuse every available measurement. Compare native Inkling with Q/O-only PLoRA and the complete distilled PLoRA at matched strengths for each depth. Only Q/O residuals in the ablation. No memory prediction or gate reweighting. No optimization, tuning, adaptive fallbacks or answer keys at inference.",
+  "additional_measurements": {
+    "pooled": {
+      "q-o-1": 1,
+      "q-o-2": 2,
+      "q-o-3": 3
+    },
+    "easy": {
+      "q-o-1": 1,
+      "q-o-2": 2,
+      "q-o-3": 3,
+      "three-half": 3
+    }
+  },
+  "panels": {
+    "pooled": {
+      "native-one": {
+        "n": 942,
+        "correct": 247,
+        "logits_sha256": "96454b9eff11293d5ef5d7c786e352a8f5007da40ef664c5f6f3aed96898016e",
+        "strengths": [
+          0
+        ]
+      },
+      "q-o-1": {
+        "n": 942,
+        "correct": 585,
+        "logits_sha256": "e51e0d7249be3031ea7986b623a58fa89f7278dc67b7e241eef9ab365d6598f7",
+        "strengths": [
+          0.5
+        ]
+      },
+      "distilled": {
+        "n": 942,
+        "correct": 772,
+        "logits_sha256": "476d15741141b0631d74c1a6d13be96313959477df9fcf2f6e45bf64e994a489",
+        "strengths": [
+          0.5
+        ]
+      },
+      "native-two": {
+        "n": 942,
+        "correct": 558,
+        "logits_sha256": "3adddd6e7be558773d2feda7ff2d5a39db735a123dbf646fac091b2ba919a36f",
+        "strengths": [
+          0,
+          0
+        ]
+      },
+      "q-o-2": {
+        "n": 942,
+        "correct": 759,
+        "logits_sha256": "e1434aff79c07f954c84accfb4c0d30f67d8100c8644ef0da0916704f1069581",
+        "strengths": [
+          0,
+          0.75
+        ]
+      },
+      "two": {
+        "n": 942,
+        "correct": 860,
+        "logits_sha256": "7c53a0ba69129428549119614235bfe25259dd50562c29053d1b0ea5a4bb740b",
+        "strengths": [
+          0,
+          0.75
+        ]
+      },
+      "native-three": {
+        "n": 942,
+        "correct": 894,
+        "logits_sha256": "a1747733bbaf5e5d693566c88509a44c7cb62f1da4063d8dcdb5468a5855ddc0",
+        "strengths": [
+          0,
+          0,
+          0
+        ]
+      },
+      "q-o-3": {
+        "n": 942,
+        "correct": 891,
+        "logits_sha256": "0483e7ee1bf60166b715a90df49bec8293fcf6683085825b385f0751da484ee5",
+        "strengths": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "three-half": {
+        "n": 942,
+        "correct": 886,
+        "logits_sha256": "abc32e421377c0febe0bfe0f3d64e81aa8d559732f6688a3812fb7428ba0b4d5",
+        "strengths": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "easy": {
+      "native-one": {
+        "n": 256,
+        "correct": 77,
+        "logits_sha256": "b0ed65bbfa0a060ed0457ca1d6760213434176ce55b83a68f91de3ec8692a75d",
+        "strengths": [
+          0
+        ]
+      },
+      "q-o-1": {
+        "n": 256,
+        "correct": 176,
+        "logits_sha256": "8914560709f5812e417d651ba329125229afdaa36c67a810c39ad18e8134cc8e",
+        "strengths": [
+          0.5
+        ]
+      },
+      "distilled": {
+        "n": 256,
+        "correct": 222,
+        "logits_sha256": "60f17de7b39b782a4354defa23e25608408e350d90136868a6ee0e087ca592b3",
+        "strengths": [
+          0.5
+        ]
+      },
+      "native-two": {
+        "n": 256,
+        "correct": 176,
+        "logits_sha256": "726a526a22650c6670cdcbebf88674dbf49b5a181dec74842186945bcf332817",
+        "strengths": [
+          0,
+          0
+        ]
+      },
+      "q-o-2": {
+        "n": 256,
+        "correct": 222,
+        "logits_sha256": "8133f9184eaccfbf346a6a565093c3e0cfcd10635b9292fbdce33e0c9dc2d323",
+        "strengths": [
+          0,
+          0.75
+        ]
+      },
+      "two": {
+        "n": 256,
+        "correct": 239,
+        "logits_sha256": "8e03289ed9f8de2524c3016fa8ea6f27cdc5c11c38879bcd31276d602a83c6cc",
+        "strengths": [
+          0,
+          0.75
+        ]
+      },
+      "native-three": {
+        "n": 256,
+        "correct": 247,
+        "logits_sha256": "835bc0414cb2645cbab48acb633f1bd2187480e065ee63724ec888cdc23dedd0",
+        "strengths": [
+          0,
+          0,
+          0
+        ]
+      },
+      "q-o-3": {
+        "n": 256,
+        "correct": 251,
+        "logits_sha256": "86512f0105be158d69d32fabff9667bbe350c226dfd3a194769de119f3ee8cd1",
+        "strengths": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "three-half": {
+        "n": 256,
+        "correct": 250,
+        "logits_sha256": "183a9378b4118108d559eed3b18eb4dac460da6eb6879436a9b641f7e522279b",
+        "strengths": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    }
+  },
+  "feedback_changes": {
+    "pooled": {
+      "1": {
+        "fixed": 209,
+        "lost": 22,
+        "net": 187
+      },
+      "2": {
+        "fixed": 122,
+        "lost": 21,
+        "net": 101
+      },
+      "3": {
+        "fixed": 11,
+        "lost": 16,
+        "net": -5
+      }
+    },
+    "easy": {
+      "1": {
+        "fixed": 50,
+        "lost": 4,
+        "net": 46
+      },
+      "2": {
+        "fixed": 23,
+        "lost": 6,
+        "net": 17
+      },
+      "3": {
+        "fixed": 3,
+        "lost": 4,
+        "net": -1
+      }
+    }
+  }
+}

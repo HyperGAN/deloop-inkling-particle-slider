@@ -1,0 +1,11 @@
+# Python 3.12, Linux x86-64, CUDA. PyArrow is only used by the ARC evaluator.
+torch==2.16.0
+transformers==5.27.1
+triton==3.9.0
+safetensors==0.8.0
+accelerate==1.16.0
+huggingface_hub==2.8.0
+tokenizers==0.23.3
+Jinja2==3.1.6
+numpy==2.5.5
+pyarrow==26.0.1

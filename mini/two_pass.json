@@ -1,0 +1,144 @@
+{
+  "parent": "5462512ca4b806c41fde29adf59e3c1a71e13269",
+  "base": "nokeepai/Inkling-2-Mini-Unbound",
+  "revision": "14d5c3e1ced6140d2f150feb74e4c60f65be7bf5",
+  "master_sha256": "88e78b0126722a99dcecf26dd7b6cf242860d415f4f74b651e57b18d6abf3b88",
+  "adapter": "separate-896",
+  "raw_sha256": "90a82959f446f03806a981f920f457fa1e3e5f2507dd9598ba4a622b3674982f",
+  "files": {
+    "late": {
+      "filename": "separate-896-late.safetensors",
+      "sha256": "a6ef6213f7832a2b6efec26b9356677be328d656d846142b89d9c1e8c70091d2",
+      "bytes": 9612912,
+      "tensors": 250,
+      "elements": 2396540
+    },
+    "heads": {
+      "filename": "separate-896-heads.safetensors",
+      "sha256": "f4e8b683457f72bcbdc1d4fa3ba61dcc8cd2779362a35a0f4c1bae47597ec849",
+      "bytes": 2680312,
+      "tensors": 22,
+      "elements": 669448
+    }
+  },
+  "default_strengths": {
+    "separate-896": [
+      0,
+      0.75
+    ],
+    "896": [
+      0,
+      0.75
+    ],
+    "1792": [
+      0.25,
+      1
+    ]
+  },
+  "training": {
+    "targets": [
+      "layers.6.self_attn.q_proj.linear",
+      "layers.6.self_attn.o_proj.linear",
+      "layers.7.self_attn.q_proj.linear",
+      "layers.7.self_attn.o_proj.linear",
+      "layers.8.self_attn.q_proj.linear",
+      "layers.8.self_attn.o_proj.linear",
+      "layers.9.self_attn.q_proj.linear",
+      "layers.9.self_attn.o_proj.linear",
+      "layers.10.self_attn.q_proj.linear",
+      "layers.10.self_attn.o_proj.linear",
+      "layers.11.self_attn.q_proj.linear",
+      "layers.11.self_attn.o_proj.linear",
+      "layers.12.self_attn.q_proj.linear",
+      "layers.12.self_attn.o_proj.linear",
+      "layers.13.self_attn.q_proj.linear",
+      "layers.13.self_attn.o_proj.linear",
+      "layers.14.self_attn.q_proj.linear",
+      "layers.14.self_attn.o_proj.linear",
+      "layers.15.self_attn.q_proj.linear",
+      "layers.15.self_attn.o_proj.linear",
+      "layers.16.self_attn.q_proj.linear",
+      "layers.16.self_attn.o_proj.linear",
+      "layers.17.self_attn.q_proj.linear",
+      "layers.17.self_attn.o_proj.linear",
+      "loop_memory.layer17_and_layer11.absolute_directions128.independent_rank16.separate"
+    ],
+    "steps": 896,
+    "seed": 18,
+    "teacher_passes": 3,
+    "student_passes": 1,
+    "pg_version": "0.19.0",
+    "core_version": "0.19.0",
+    "recipe": "unified_v21",
+    "ema_decay": null,
+    "effective_rates": [
+      [
+        0.0049932,
+        0.0411
+      ],
+      [
+        0.01098
+      ]
+    ],
+    "parameters": 2476164,
+    "formulation": {
+      "formulation": "inkling-joint2-independent-controllers-v1",
+      "generator": "shared-net",
+      "rank": 16,
+      "alpha": 8,
+      "net_width": 384,
+      "shared_net": true,
+      "particles": 256,
+      "particle_dim": 4,
+      "router_width": 16,
+      "routing": "dense-softmax",
+      "shared_cloud": true,
+      "zero_init_up": true,
+      "critic": "joint2",
+      "critic_width": 128,
+      "hidden_layers": 2,
+      "per_position": true,
+      "pooling": "mean",
+      "antisymmetric": true,
+      "spectral_norm": "fixed-stateless",
+      "condition": "target-neutral",
+      "coordinates": "absolute",
+      "score_bound": 0,
+      "preset": "unified_v21",
+      "sigma": 0.15,
+      "response_scale": 1.0,
+      "weights": "RAW",
+      "ema_decay": null,
+      "objective": "adversarial",
+      "training_pool": "original-backbone-states",
+      "incoming_memory_layers": [
+        17,
+        11
+      ],
+      "scale_per_projection": 0.5,
+      "memory_rank": 16,
+      "memory_directions_per_input": 128,
+      "variant": "separate",
+      "memory_projections": "independent down, router and up",
+      "blocks_per_controller": 0,
+      "context_width": 0,
+      "causal_heads": 0,
+      "context_ffn": 0
+    },
+    "basis_sha256": "407450aaaaba63ee1e871db0aa03bff75b19b1e2b0d4b51193c66b8b6a0dbf3a",
+    "anima_source": "0e56976ed66e6c04fda3f55bf06a1f44c5def194",
+    "core_source": "97ce31edef25a4f62a53ad5494fbf7e6a103d6c9",
+    "hypergan_source": "7eb783bbb8ee7c4ef83732328edc923f4fac8015",
+    "inkling_source": "7d43491da7822a6ba2479bc3e2a7a4f8d81a381e",
+    "position_policy": "data896-rotated-first-two-visits-v1"
+  },
+  "training_examples": 896,
+  "schedule_steps": 6000,
+  "response_sites": 56,
+  "layer_range_inclusive": [
+    6,
+    17
+  ],
+  "strength_lock_sha256": "79a3e561d930274685b61a815927a1a3a774410cd8e2037de7fbef95ceaabd9f",
+  "two_pass_training_updates": 0
+}

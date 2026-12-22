@@ -1,0 +1,3170 @@
+{
+  "hardware": "NVIDIA RTX A6000",
+  "unit": "seconds",
+  "challenge_fixed": {
+    "plan_sha256": "25b90d282e3de0d9848ee07327d301184a305f6d0b269f45e7b35b451e6fa291",
+    "gpu": "NVIDIA RTX A6000",
+    "exact_option_scores": 1024,
+    "times": {
+      "native-one": {
+        "total": 37.912372602149844,
+        "median": 0.5982604729942977,
+        "p95": 0.6392178197856992
+      },
+      "distilled": {
+        "total": 41.27031053742394,
+        "median": 0.6436735403258353,
+        "p95": 0.6997724156593903
+      },
+      "two": {
+        "total": 58.52819009870291,
+        "median": 0.9246243273373693,
+        "p95": 0.9810853082686662
+      },
+      "native-three": {
+        "total": 79.11862374888733,
+        "median": 1.2400324596092105,
+        "p95": 1.319317063805647
+      }
+    },
+    "samples": [
+      {
+        "id": "Mercury_417143",
+        "seconds": {
+          "native-one": 0.612047933973372,
+          "distilled": 0.6023963582701981,
+          "native-three": 1.2210186030715704,
+          "two": 0.9380054571665823
+        }
+      },
+      {
+        "id": "Mercury_7069020",
+        "seconds": {
+          "distilled": 0.6247313041239977,
+          "two": 0.8405434591695666,
+          "native-one": 0.6000975570641458,
+          "native-three": 1.1568411849439144
+        }
+      },
+      {
+        "id": "Mercury_417465",
+        "seconds": {
+          "two": 0.9569379366002977,
+          "native-three": 1.3507272046990693,
+          "distilled": 0.6478246250189841,
+          "native-one": 0.6016900143586099
+        }
+      },
+      {
+        "id": "MCAS_1998_4_23",
+        "seconds": {
+          "native-three": 1.286521797068417,
+          "native-one": 0.6076791328378022,
+          "two": 0.938206396996975,
+          "distilled": 0.614542935974896
+        }
+      },
+      {
+        "id": "Mercury_7085225",
+        "seconds": {
+          "native-one": 0.5451766531914473,
+          "distilled": 0.6018846351653337,
+          "native-three": 1.1592417266219854,
+          "two": 0.8798034572973847
+        }
+      },
+      {
+        "id": "Mercury_7131530",
+        "seconds": {
+          "distilled": 0.6825514221563935,
+          "two": 0.9876995338127017,
+          "native-one": 0.640211557969451,
+          "native-three": 1.3735768641345203
+        }
+      },
+      {
+        "id": "Mercury_416671",
+        "seconds": {
+          "two": 0.9201347301714122,
+          "native-three": 1.2534255892969668,
+          "distilled": 0.6463778279721737,
+          "native-one": 0.5822607111185789
+        }
+      },
+      {
+        "id": "MSA_2015_8_30",
+        "seconds": {
+          "native-three": 1.28468052810058,
+          "native-one": 0.6238997611217201,
+          "two": 0.9223726107738912,
+          "distilled": 0.6709785060957074
+        }
+      },
+      {
+        "id": "Mercury_7057890",
+        "seconds": {
+          "native-one": 0.5738945710472763,
+          "distilled": 0.6030375109985471,
+          "native-three": 1.173568714875728,
+          "two": 0.8660382018424571
+        }
+      },
+      {
+        "id": "NYSEDREGENTS_2015_4_25",
+        "seconds": {
+          "distilled": 0.6069383695721626,
+          "two": 0.9013663600198925,
+          "native-one": 0.5565138077363372,
+          "native-three": 1.1873218012042344
+        }
+      },
+      {
+        "id": "Mercury_416645",
+        "seconds": {
+          "two": 0.9754009549506009,
+          "native-three": 1.3075092784129083,
+          "distilled": 0.7011599913239479,
+          "native-one": 0.6144989361055195
+        }
+      },
+      {
+        "id": "MEAP_2005_8_39",
+        "seconds": {
+          "native-three": 1.2070611757226288,
+          "native-one": 0.5900534680113196,
+          "two": 0.9176935693249106,
+          "distilled": 0.6209297571331263
+        }
+      },
+      {
+        "id": "MDSA_2007_8_30",
+        "seconds": {
+          "native-one": 0.58989696810022,
+          "distilled": 0.640796042047441,
+          "native-three": 1.293723002076149,
+          "two": 0.9300116873346269
+        }
+      },
+      {
+        "id": "Mercury_SC_LBS10664",
+        "seconds": {
+          "distilled": 0.6212004069238901,
+          "two": 0.8706349031999707,
+          "native-one": 0.5601587952114642,
+          "native-three": 1.172094538807869
+        }
+      },
+      {
+        "id": "ACTAAP_2007_7_3",
+        "seconds": {
+          "two": 0.9033563202247024,
+          "native-three": 1.2514268686063588,
+          "distilled": 0.6683720340952277,
+          "native-one": 0.6065004770644009
+        }
+      },
+      {
+        "id": "Mercury_SC_405880",
+        "seconds": {
+          "native-three": 1.2063010525889695,
+          "native-one": 0.588032219093293,
+          "two": 0.8543349653482437,
+          "distilled": 0.6508143097162247
+        }
+      },
+      {
+        "id": "Mercury_7230090",
+        "seconds": {
+          "native-one": 0.5594514207914472,
+          "distilled": 0.624226501211524,
+          "native-three": 1.2277564951218665,
+          "two": 0.9381839279085398
+        }
+      },
+      {
+        "id": "Mercury_7263183",
+        "seconds": {
+          "distilled": 0.6320322090759873,
+          "two": 0.8699927004054189,
+          "native-one": 0.5701147122308612,
+          "native-three": 1.2111086561344564
+        }
+      },
+      {
+        "id": "Mercury_401523",
+        "seconds": {
+          "two": 0.9793838039040565,
+          "native-three": 1.292779506649822,
+          "distilled": 0.6659186016768217,
+          "native-one": 0.5846453323028982
+        }
+      },
+      {
+        "id": "MEA_2010_8_18",
+        "seconds": {
+          "native-three": 1.2190005825832486,
+          "native-one": 0.6009204811416566,
+          "two": 0.9381399569101632,
+          "distilled": 0.6429667216725647
+        }
+      },
+      {
+        "id": "NYSEDREGENTS_2013_4_17",
+        "seconds": {
+          "native-one": 0.5118839042261243,
+          "distilled": 0.5918039972893894,
+          "native-three": 1.0882350062020123,
+          "two": 0.8150003259070218
+        }
+      },
+      {
+        "id": "Mercury_7116183",
+        "seconds": {
+          "distilled": 0.6405168999917805,
+          "two": 0.8854237338528037,
+          "native-one": 0.5845651617273688,
+          "native-three": 1.186427867040038
+        }
+      },
+      {
+        "id": "Mercury_SC_414001",
+        "seconds": {
+          "two": 0.9216420669108629,
+          "native-three": 1.2718342756852508,
+          "distilled": 0.6377585069276392,
+          "native-one": 0.5885203615762293
+        }
+      },
+      {
+        "id": "NCEOGA_2013_5_11",
+        "seconds": {
+          "native-three": 1.1179504380561411,
+          "native-one": 0.528436663094908,
+          "two": 0.8508599582128227,
+          "distilled": 0.6159263830631971
+        }
+      },
+      {
+        "id": "Mercury_7027405",
+        "seconds": {
+          "native-one": 0.5925325700081885,
+          "distilled": 0.657424280885607,
+          "native-three": 1.1983582437969744,
+          "two": 0.9256728678010404
+        }
+      },
+      {
+        "id": "Mercury_7131845",
+        "seconds": {
+          "distilled": 0.6577113633975387,
+          "two": 0.9282843000255525,
+          "native-one": 0.608442216180265,
+          "native-three": 1.2763553177937865
+        }
+      },
+      {
+        "id": "NCEOGA_2013_5_19",
+        "seconds": {
+          "two": 0.9383343779481947,
+          "native-three": 1.2397920028306544,
+          "distilled": 0.6601351238787174,
+          "native-one": 0.6079563237726688
+        }
+      },
+      {
+        "id": "Mercury_SC_401783",
+        "seconds": {
+          "native-three": 1.1289709312841296,
+          "native-one": 0.5998100847937167,
+          "two": 0.8561133639886975,
+          "distilled": 0.6036105831153691
+        }
+      },
+      {
+        "id": "Mercury_SC_416168",
+        "seconds": {
+          "native-one": 0.5266790152527392,
+          "distilled": 0.5828776238486171,
+          "native-three": 1.0683570811524987,
+          "two": 0.8285782509483397
+        }
+      },
+      {
+        "id": "MCAS_1999_8_16",
+        "seconds": {
+          "distilled": 0.6818176480010152,
+          "two": 0.9476624629460275,
+          "native-one": 0.6079785050824285,
+          "native-three": 1.3105755019932985
+        }
+      },
+      {
+        "id": "Mercury_7247678",
+        "seconds": {
+          "two": 1.0176733685657382,
+          "native-three": 1.2941615632735193,
+          "distilled": 0.6392523646354675,
+          "native-one": 0.6063652471639216
+        }
+      },
+      {
+        "id": "Mercury_7203473",
+        "seconds": {
+          "native-three": 1.2922728843986988,
+          "native-one": 0.6141017936170101,
+          "two": 0.9387695612385869,
+          "distilled": 0.6871727732941508
+        }
+      },
+      {
+        "id": "Mercury_406800",
+        "seconds": {
+          "native-one": 0.6171690281480551,
+          "distilled": 0.6707704551517963,
+          "native-three": 1.2751837731339037,
+          "two": 0.9290359630249441
+        }
+      },
+      {
+        "id": "Mercury_401312",
+        "seconds": {
+          "distilled": 0.6654239487834275,
+          "two": 0.8233496071770787,
+          "native-one": 0.577245528344065,
+          "native-three": 1.1884337360970676
+        }
+      },
+      {
+        "id": "Mercury_409317",
+        "seconds": {
+          "two": 0.9578946116380394,
+          "native-three": 1.2936605606228113,
+          "distilled": 0.6765807531774044,
+          "native-one": 0.5983110079541802
+        }
+      },
+      {
+        "id": "Mercury_412681",
+        "seconds": {
+          "native-three": 1.3204199890606105,
+          "native-one": 0.6246378538198769,
+          "two": 0.9569151969626546,
+          "distilled": 0.6611435487866402
+        }
+      },
+      {
+        "id": "Mercury_SC_400012",
+        "seconds": {
+          "native-one": 0.6241979119367898,
+          "distilled": 0.6690076258964837,
+          "native-three": 1.2921843440271914,
+          "two": 0.9428310091607273
+        }
+      },
+      {
+        "id": "Mercury_7030870",
+        "seconds": {
+          "distilled": 0.616899476852268,
+          "two": 0.8437910149805248,
+          "native-one": 0.555944574996829,
+          "native-three": 1.122506579849869
+        }
+      },
+      {
+        "id": "Mercury_7130655",
+        "seconds": {
+          "two": 0.9678053590469062,
+          "native-three": 1.3130671540275216,
+          "distilled": 0.7023467170074582,
+          "native-one": 0.6466972301714122
+        }
+      },
+      {
+        "id": "MCAS_2001_5_2",
+        "seconds": {
+          "native-three": 1.2665935805998743,
+          "native-one": 0.604794479906559,
+          "two": 0.9385084579698741,
+          "distilled": 0.6558853439055383
+        }
+      },
+      {
+        "id": "Mercury_SC_416108",
+        "seconds": {
+          "native-one": 0.5630983891896904,
+          "distilled": 0.6348553043790162,
+          "native-three": 1.1674479856155813,
+          "two": 0.8799518779851496
+        }
+      },
+      {
+        "id": "Mercury_7024798",
+        "seconds": {
+          "distilled": 0.6049433001317084,
+          "two": 0.8592684483155608,
+          "native-one": 0.5457025947980583,
+          "native-three": 1.1940763839520514
+        }
+      },
+      {
+        "id": "Mercury_7221620",
+        "seconds": {
+          "two": 0.92184505937621,
+          "native-three": 1.2579052401706576,
+          "distilled": 0.6409417428076267,
+          "native-one": 0.5935235149227083
+        }
+      },
+      {
+        "id": "AIMS_2009_8_14",
+        "seconds": {
+          "native-three": 1.3011057768017054,
+          "native-one": 0.6247978652827442,
+          "two": 0.9472471298649907,
+          "distilled": 0.6901695188134909
+        }
+      },
+      {
+        "id": "MCAS_2015_5_19",
+        "seconds": {
+          "native-one": 0.5876710768789053,
+          "distilled": 0.6716716787777841,
+          "native-three": 1.28481092909351,
+          "two": 0.9813855737447739
+        }
+      },
+      {
+        "id": "Mercury_SC_408568",
+        "seconds": {
+          "distilled": 0.6919094868935645,
+          "two": 0.929682875983417,
+          "native-one": 0.6032084519974887,
+          "native-three": 1.2716759159229696
+        }
+      },
+      {
+        "id": "Mercury_SC_413549",
+        "seconds": {
+          "two": 0.9314644350670278,
+          "native-three": 1.2402729163877666,
+          "distilled": 0.6542951660230756,
+          "native-one": 0.5965746003203094
+        }
+      },
+      {
+        "id": "Mercury_7082023",
+        "seconds": {
+          "native-three": 1.0875853928737342,
+          "native-one": 0.510782437864691,
+          "two": 0.8047871482558548,
+          "distilled": 0.5848079230636358
+        }
+      },
+      {
+        "id": "Mercury_SC_400401",
+        "seconds": {
+          "native-one": 0.5750180757604539,
+          "distilled": 0.6224239440634847,
+          "native-three": 1.0807289900258183,
+          "two": 0.8811970241367817
+        }
+      },
+      {
+        "id": "Mercury_7008855",
+        "seconds": {
+          "distilled": 0.6146963662467897,
+          "two": 0.8687467137351632,
+          "native-one": 0.5590057387016714,
+          "native-three": 1.2048962553963065
+        }
+      },
+      {
+        "id": "Mercury_7164623",
+        "seconds": {
+          "two": 0.9480318441055715,
+          "native-three": 1.262162250932306,
+          "distilled": 0.6302251811139286,
+          "native-one": 0.6047324179671705
+        }
+      },
+      {
+        "id": "Mercury_7011323",
+        "seconds": {
+          "native-three": 1.1794863138347864,
+          "native-one": 0.5637107822112739,
+          "two": 0.8541840142570436,
+          "distilled": 0.6303188810124993
+        }
+      },
+      {
+        "id": "Mercury_410334",
+        "seconds": {
+          "native-one": 0.6254494781605899,
+          "distilled": 0.6718197711743414,
+          "native-three": 1.3050522860139608,
+          "two": 0.9446290382184088
+        }
+      },
+      {
+        "id": "TIMSS_2003_8_pg16",
+        "seconds": {
+          "distilled": 0.6757606994360685,
+          "two": 0.9352290933020413,
+          "native-one": 0.6335866367444396,
+          "native-three": 1.2664988208562136
+        }
+      },
+      {
+        "id": "VASoL_2008_3_25",
+        "seconds": {
+          "two": 0.8917526239529252,
+          "native-three": 1.1849782508797944,
+          "distilled": 0.644380358979106,
+          "native-one": 0.5687032961286604
+        }
+      },
+      {
+        "id": "Mercury_405464",
+        "seconds": {
+          "native-three": 1.2848590393550694,
+          "native-one": 0.6453315140679479,
+          "two": 0.9692245358601213,
+          "distilled": 0.6530676507391036
+        }
+      },
+      {
+        "id": "Mercury_SC_400134",
+        "seconds": {
+          "native-one": 0.5982099380344152,
+          "distilled": 0.6061614961363375,
+          "native-three": 1.2296502436511219,
+          "two": 0.858919617254287
+        }
+      },
+      {
+        "id": "Mercury_400687",
+        "seconds": {
+          "distilled": 0.6127240569330752,
+          "two": 0.9235757868736982,
+          "native-one": 0.6026442591100931,
+          "native-three": 1.2267756699584424
+        }
+      },
+      {
+        "id": "Mercury_7032428",
+        "seconds": {
+          "two": 1.0506480257026851,
+          "native-three": 1.462113839108497,
+          "distilled": 0.735781576950103,
+          "native-one": 0.6635243012569845
+        }
+      },
+      {
+        "id": "Mercury_7068513",
+        "seconds": {
+          "native-three": 1.2369505087845027,
+          "native-one": 0.5967925698496401,
+          "two": 0.9053959711454809,
+          "distilled": 0.6138120517134666
+        }
+      },
+      {
+        "id": "LEAP_2005_8_10404",
+        "seconds": {
+          "native-one": 0.6247895839624107,
+          "distilled": 0.6529880897141993,
+          "native-three": 1.2562562017701566,
+          "two": 0.9293382847681642
+        }
+      },
+      {
+        "id": "Mercury_7123393",
+        "seconds": {
+          "distilled": 0.7019441351294518,
+          "two": 0.9488180479966104,
+          "native-one": 0.5991380917839706,
+          "native-three": 1.2890485487878323
+        }
+      },
+      {
+        "id": "MCAS_2002_8_17",
+        "seconds": {
+          "two": 0.9197219088673592,
+          "native-three": 1.2347291577607393,
+          "distilled": 0.6273053269833326,
+          "native-one": 0.5913497041910887
+        }
+      },
+      {
+        "id": "Mercury_406777",
+        "seconds": {
+          "native-three": 1.2285308293066919,
+          "native-one": 0.6010133107192814,
+          "two": 0.900758228264749,
+          "distilled": 0.6595613420940936
+        }
+      }
+    ],
+    "policy": "Pre-encoded prompts, synchronize CUDA before and after, include input transfer, hooks, last-token A-D scores and return. Exclude loading, tokenization, answer keys, file IO and generation. Sum matched times. No training, selection or timing outlier removal.",
+    "order": [
+      [
+        "native-one",
+        "distilled",
+        "native-three",
+        "two"
+      ],
+      [
+        "distilled",
+        "two",
+        "native-one",
+        "native-three"
+      ],
+      [
+        "two",
+        "native-three",
+        "distilled",
+        "native-one"
+      ],
+      [
+        "native-three",
+        "native-one",
+        "two",
+        "distilled"
+      ]
+    ],
+    "strengths": {
+      "native-one": [
+        0
+      ],
+      "distilled": [
+        0.5
+      ],
+      "two": [
+        0,
+        0.75
+      ],
+      "native-three": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "challenge": {
+    "adaptive-20": {
+      "n": 64,
+      "routed": 9,
+      "seconds": {
+        "fixed": {
+          "mean": 0.8821092594735092,
+          "median": 0.8843954580370337,
+          "p95": 0.9516199212521315,
+          "total": 56.454992606304586
+        },
+        "route": {
+          "mean": 0.9840704360758536,
+          "median": 0.8856218426954001,
+          "p95": 1.6772499778773635,
+          "total": 62.980507908854634
+        },
+        "native": {
+          "mean": 1.1811932269920362,
+          "median": 1.1721573893446475,
+          "p95": 1.29061271015089,
+          "total": 75.59636652749032
+        }
+      },
+      "time_saved": 0.16688445752280934,
+      "time_saved_interval": [
+        0.10752000284547235,
+        0.2192115866341907
+      ],
+      "route_vs_fixed": 0.11558792236598947,
+      "time_saved_by_branch": {
+        "kept": 0.25878046585819114,
+        "escalated": -0.3843012144744513
+      }
+    },
+    "adaptive-30": {
+      "matched_prompts": 64,
+      "matched_routes": 15,
+      "adaptive_seconds": 65.99541320465505,
+      "native_seconds": 74.13039429299533,
+      "time_saved": 0.1097388077579532,
+      "matched_route_p95": 1.6339531866135075,
+      "matched_native_p95": 1.2481031455332414
+    },
+    "samples": [
+      {
+        "id": "Mercury_417143",
+        "adaptive-20": {
+          "fixed": 0.9349285289645195,
+          "route": 1.6765118017792702,
+          "native": 1.1758435531519353,
+          "fallback": true
+        },
+        "adaptive-30": {
+          "route": 1.5834350786171854,
+          "native": 1.1437712348997593,
+          "fallback": true
+        }
+      },
+      {
+        "id": "Mercury_7069020",
+        "adaptive-20": {
+          "native": 1.1374833551235497,
+          "fixed": 0.8442075732164085,
+          "route": 0.8223070660606027,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.0144347860477865,
+          "route": 0.797178465873003,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_417465",
+        "adaptive-20": {
+          "route": 1.6821334948763251,
+          "native": 1.1718919649720192,
+          "fixed": 0.9245705143548548,
+          "fallback": true
+        },
+        "adaptive-30": {
+          "route": 1.540565893985331,
+          "native": 1.0966804763302207,
+          "fallback": true
+        }
+      },
+      {
+        "id": "MCAS_1998_4_23",
+        "adaptive-20": {
+          "fixed": 0.9523201803676784,
+          "native": 1.1827155011706054,
+          "route": 0.9422539677470922,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.2017002990469337,
+          "route": 0.9155154130421579,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7085225",
+        "adaptive-20": {
+          "route": 0.8669477240182459,
+          "fixed": 0.8608769588172436,
+          "native": 1.1555830710567534,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8536288957111537,
+          "native": 1.1542502897791564,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7131530",
+        "adaptive-20": {
+          "native": 1.2812129072844982,
+          "route": 0.9748247847892344,
+          "fixed": 0.9439046140760183,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.2409096439369023,
+          "route": 0.8754662941209972,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_416671",
+        "adaptive-20": {
+          "fixed": 0.9080168148502707,
+          "route": 0.8979203337803483,
+          "native": 1.168665501754731,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 1.5896709100343287,
+          "native": 1.1856170576065779,
+          "fallback": true
+        }
+      },
+      {
+        "id": "MSA_2015_8_30",
+        "adaptive-20": {
+          "native": 1.158600239083171,
+          "fixed": 0.8740893555805087,
+          "route": 0.8819624441675842,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.237464192789048,
+          "route": 0.9129188237711787,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7057890",
+        "adaptive-20": {
+          "route": 0.8455785452388227,
+          "native": 1.1354634477756917,
+          "fixed": 0.8489116462878883,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8007789291441441,
+          "native": 1.1653692936524749,
+          "fallback": false
+        }
+      },
+      {
+        "id": "NYSEDREGENTS_2015_4_25",
+        "adaptive-20": {
+          "fixed": 0.8648185678757727,
+          "native": 1.1180888949893415,
+          "route": 0.8852542452514172,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.1493518739007413,
+          "route": 0.8305034120567143,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_416645",
+        "adaptive-20": {
+          "route": 0.9726988701149821,
+          "fixed": 0.9476517862640321,
+          "native": 1.2725906451232731,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 1.7331568649969995,
+          "native": 1.24354333197698,
+          "fallback": true
+        }
+      },
+      {
+        "id": "MEAP_2005_8_39",
+        "adaptive-20": {
+          "native": 1.1931605660356581,
+          "route": 0.8748016310855746,
+          "fixed": 0.9047540319152176,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.1750433752313256,
+          "route": 0.831349175889045,
+          "fallback": false
+        }
+      },
+      {
+        "id": "MDSA_2007_8_30",
+        "adaptive-20": {
+          "fixed": 0.8736404753290117,
+          "route": 1.5860941987484694,
+          "native": 1.2126404829323292,
+          "fallback": true
+        },
+        "adaptive-30": {
+          "route": 1.5776960109360516,
+          "native": 1.108715864829719,
+          "fallback": true
+        }
+      },
+      {
+        "id": "Mercury_SC_LBS10664",
+        "adaptive-20": {
+          "native": 1.0981799382716417,
+          "fixed": 0.8264006320387125,
+          "route": 0.8482703389599919,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.0125685897655785,
+          "route": 1.4466794561594725,
+          "fallback": true
+        }
+      },
+      {
+        "id": "ACTAAP_2007_7_3",
+        "adaptive-20": {
+          "route": 0.8950477438047528,
+          "native": 1.2730076960287988,
+          "fixed": 0.8661989690735936,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8886736971326172,
+          "native": 1.171064592897892,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_SC_405880",
+        "adaptive-20": {
+          "fixed": 0.871287593152374,
+          "native": 1.165220511611551,
+          "route": 0.9100028239190578,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.186128559987992,
+          "route": 0.8539904183708131,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7230090",
+        "adaptive-20": {
+          "route": 1.6773802442476153,
+          "fixed": 0.8764677261933684,
+          "native": 1.1799711482599378,
+          "fallback": true
+        },
+        "adaptive-30": {
+          "route": 1.6254478730261326,
+          "native": 1.155463662929833,
+          "fallback": true
+        }
+      },
+      {
+        "id": "Mercury_7263183",
+        "adaptive-20": {
+          "native": 1.160359292756766,
+          "route": 0.8605143059976399,
+          "fixed": 0.842875000089407,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.144648798275739,
+          "route": 0.8496922636404634,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_401523",
+        "adaptive-20": {
+          "fixed": 0.8689367631450295,
+          "route": 0.8518304261378944,
+          "native": 1.1827783398330212,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.9083975302055478,
+          "native": 1.1918483283370733,
+          "fallback": false
+        }
+      },
+      {
+        "id": "MEA_2010_8_18",
+        "adaptive-20": {
+          "native": 1.1678811879828572,
+          "fixed": 0.8985903398133814,
+          "route": 0.886143546551466,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.1486488208174706,
+          "route": 0.8384532080963254,
+          "fallback": false
+        }
+      },
+      {
+        "id": "NYSEDREGENTS_2013_4_17",
+        "adaptive-20": {
+          "route": 0.7640481889247894,
+          "native": 1.1165475980378687,
+          "fixed": 0.8212846759706736,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.7719786171801388,
+          "native": 1.0028844601474702,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7116183",
+        "adaptive-20": {
+          "fixed": 0.9150128411129117,
+          "native": 1.1807668707333505,
+          "route": 0.8937046597711742,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.1154083460569382,
+          "route": 0.8447613478638232,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_SC_414001",
+        "adaptive-20": {
+          "route": 0.9025207189843059,
+          "fixed": 0.8916537729091942,
+          "native": 1.2929531042464077,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8510132171213627,
+          "native": 1.1492750542238355,
+          "fallback": false
+        }
+      },
+      {
+        "id": "NCEOGA_2013_5_11",
+        "adaptive-20": {
+          "native": 1.1030086684040725,
+          "route": 0.8299292176961899,
+          "fixed": 0.8108838312327862,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.0748351071961224,
+          "route": 0.8092429060488939,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7027405",
+        "adaptive-20": {
+          "fixed": 0.9085287149064243,
+          "route": 0.9212274421006441,
+          "native": 1.2188531439751387,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8877724842168391,
+          "native": 1.0802947152405977,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7131845",
+        "adaptive-20": {
+          "native": 1.2975766588933766,
+          "fixed": 0.9140529097057879,
+          "route": 0.916394101921469,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.1518912110477686,
+          "route": 1.5634340271353722,
+          "fallback": true
+        }
+      },
+      {
+        "id": "NCEOGA_2013_5_19",
+        "adaptive-20": {
+          "route": 0.919893850106746,
+          "native": 1.2798504661768675,
+          "fixed": 0.9270178526639938,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8315075561404228,
+          "native": 1.1724141268059611,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_SC_401783",
+        "adaptive-20": {
+          "fixed": 0.8846907569095492,
+          "native": 1.1764754699543118,
+          "route": 0.873114466201514,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.0422810348682106,
+          "route": 0.8007878181524575,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_SC_416168",
+        "adaptive-20": {
+          "route": 0.7739547342061996,
+          "fixed": 0.757234709803015,
+          "native": 1.0391094870865345,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.7529826071113348,
+          "native": 1.0332418950274587,
+          "fallback": false
+        }
+      },
+      {
+        "id": "MCAS_1999_8_16",
+        "adaptive-20": {
+          "native": 1.277858356013894,
+          "route": 0.9734323942102492,
+          "fixed": 0.9607330462895334,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.208677981980145,
+          "route": 0.9013058370910585,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7247678",
+        "adaptive-20": {
+          "fixed": 0.9373061000369489,
+          "route": 0.8981768288649619,
+          "native": 1.2410639058798552,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8955625598318875,
+          "native": 1.1609416496939957,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7203473",
+        "adaptive-20": {
+          "native": 1.2169152949936688,
+          "fixed": 0.8489793138578534,
+          "route": 0.8859894401393831,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.209138442762196,
+          "route": 1.6712434981018305,
+          "fallback": true
+        }
+      },
+      {
+        "id": "Mercury_406800",
+        "adaptive-20": {
+          "route": 0.8470781738869846,
+          "native": 1.1687291809357703,
+          "fixed": 0.9067400111816823,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.9400800298899412,
+          "native": 1.2907073521055281,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_401312",
+        "adaptive-20": {
+          "fixed": 0.8693290138617158,
+          "native": 1.1046659331768751,
+          "route": 0.8451892528682947,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.1329697221517563,
+          "route": 0.819111387245357,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_409317",
+        "adaptive-20": {
+          "route": 0.901738824788481,
+          "fixed": 0.9100998323410749,
+          "native": 1.224031237885356,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8493175329640508,
+          "native": 1.3800761951133609,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_412681",
+        "adaptive-20": {
+          "native": 1.2377765136770904,
+          "route": 0.9289393527433276,
+          "fixed": 0.8896596641279757,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.2475318252108991,
+          "route": 0.899572822265327,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_SC_400012",
+        "adaptive-20": {
+          "fixed": 0.8985629403032362,
+          "route": 0.8908919589594007,
+          "native": 1.2051198580302298,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8581329695880413,
+          "native": 1.1525890841148794,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7030870",
+        "adaptive-20": {
+          "native": 1.0692711751908064,
+          "fixed": 0.8619149578735232,
+          "route": 0.8896668441593647,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 0.9962702291086316,
+          "route": 0.793987506069243,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7130655",
+        "adaptive-20": {
+          "route": 0.9472586838528514,
+          "native": 1.2918833456933498,
+          "fixed": 0.9642898230813444,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.842312159948051,
+          "native": 1.165791715029627,
+          "fallback": false
+        }
+      },
+      {
+        "id": "MCAS_2001_5_2",
+        "adaptive-20": {
+          "fixed": 0.8922519311308861,
+          "native": 1.2834124420769513,
+          "route": 0.9477553148753941,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.096043705008924,
+          "route": 0.8166408888064325,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_SC_416108",
+        "adaptive-20": {
+          "route": 1.5813290569931269,
+          "fixed": 0.860817370004952,
+          "native": 1.1776251061819494,
+          "fallback": true
+        },
+        "adaptive-30": {
+          "route": 1.505733794067055,
+          "native": 1.1039847400970757,
+          "fallback": true
+        }
+      },
+      {
+        "id": "Mercury_7024798",
+        "adaptive-20": {
+          "native": 1.10559375397861,
+          "route": 0.8156062439084053,
+          "fixed": 0.7975817658007145,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.0852547497488558,
+          "route": 1.5390321989543736,
+          "fallback": true
+        }
+      },
+      {
+        "id": "Mercury_7221620",
+        "adaptive-20": {
+          "fixed": 0.9366179350763559,
+          "route": 0.9048239807598293,
+          "native": 1.1953125009313226,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.9338206499814987,
+          "native": 1.2372257029637694,
+          "fallback": false
+        }
+      },
+      {
+        "id": "AIMS_2009_8_14",
+        "adaptive-20": {
+          "native": 1.169479194097221,
+          "fixed": 0.8697483050636947,
+          "route": 0.8571442761458457,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.2482039667665958,
+          "route": 0.9072633567266166,
+          "fallback": false
+        }
+      },
+      {
+        "id": "MCAS_2015_5_19",
+        "adaptive-20": {
+          "route": 1.662992942146957,
+          "native": 1.2030449309386313,
+          "fixed": 0.9060592958703637,
+          "fallback": true
+        },
+        "adaptive-30": {
+          "route": 1.6138281864114106,
+          "native": 1.1761265089735389,
+          "fallback": true
+        }
+      },
+      {
+        "id": "Mercury_SC_408568",
+        "adaptive-20": {
+          "fixed": 0.9021862661466002,
+          "native": 1.2774978931993246,
+          "route": 0.8838886930607259,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.2447552559897304,
+          "route": 0.9171426566317677,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_SC_413549",
+        "adaptive-20": {
+          "route": 0.844365110155195,
+          "fixed": 0.8885217970237136,
+          "native": 1.1724228137172759,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8621481829322875,
+          "native": 1.1113525037653744,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7082023",
+        "adaptive-20": {
+          "native": 1.0524528622627258,
+          "route": 0.8193069966509938,
+          "fixed": 0.7707572700455785,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.0755700985901058,
+          "route": 0.76177499582991,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_SC_400401",
+        "adaptive-20": {
+          "fixed": 0.7911073099821806,
+          "route": 0.7979124188423157,
+          "native": 1.137200251687318,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8182510337792337,
+          "native": 1.0605430421419442,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7008855",
+        "adaptive-20": {
+          "native": 1.1499639879912138,
+          "fixed": 0.8746100650168955,
+          "route": 1.5244905119761825,
+          "fallback": true
+        },
+        "adaptive-30": {
+          "native": 1.129945881664753,
+          "route": 1.4781357860192657,
+          "fallback": true
+        }
+      },
+      {
+        "id": "Mercury_7164623",
+        "adaptive-20": {
+          "route": 0.8941570809110999,
+          "native": 1.1850354229100049,
+          "fixed": 0.9242497403174639,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8219537860713899,
+          "native": 1.1534110670909286,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7011323",
+        "adaptive-20": {
+          "fixed": 0.8148759989999235,
+          "native": 1.1391859496943653,
+          "route": 0.8141393638215959,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.1226007081568241,
+          "route": 0.8462909129448235,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_410334",
+        "adaptive-20": {
+          "route": 1.7323890877887607,
+          "fixed": 0.9037806619890034,
+          "native": 1.1846217419952154,
+          "fallback": true
+        },
+        "adaptive-30": {
+          "route": 1.6354541243053973,
+          "native": 1.2165290168486536,
+          "fallback": true
+        }
+      },
+      {
+        "id": "TIMSS_2003_8_pg16",
+        "adaptive-20": {
+          "native": 1.1626466759480536,
+          "route": 0.8768018600530922,
+          "fixed": 0.9255558117292821,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.2026138720102608,
+          "route": 0.8335181027650833,
+          "fallback": false
+        }
+      },
+      {
+        "id": "VASoL_2008_3_25",
+        "adaptive-20": {
+          "fixed": 0.8841001591645181,
+          "route": 0.8552283947356045,
+          "native": 1.140515343286097,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8273416021838784,
+          "native": 1.0666413018479943,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_405464",
+        "adaptive-20": {
+          "native": 1.1534489658661187,
+          "fixed": 0.8677629670128226,
+          "route": 0.8615087252110243,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.2087932620197535,
+          "route": 0.9296500971540809,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_SC_400134",
+        "adaptive-20": {
+          "route": 0.8356418199837208,
+          "native": 1.1450200988911092,
+          "fixed": 0.8674084241501987,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.8939924137666821,
+          "native": 1.2072659670375288,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_400687",
+        "adaptive-20": {
+          "fixed": 0.9008320644497871,
+          "native": 1.1302500148303807,
+          "route": 0.8118016417138278,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.2143183588050306,
+          "route": 0.896772813051939,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7032428",
+        "adaptive-20": {
+          "route": 1.830838954076171,
+          "fixed": 0.9831843529827893,
+          "native": 1.3470750963315368,
+          "fallback": true
+        },
+        "adaptive-30": {
+          "route": 1.9097318439744413,
+          "native": 1.3688715999014676,
+          "fallback": true
+        }
+      },
+      {
+        "id": "Mercury_7068513",
+        "adaptive-20": {
+          "native": 1.1381774810142815,
+          "route": 0.8345511523075402,
+          "fixed": 0.8609884460456669,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.2195208561606705,
+          "route": 0.8941033640876412,
+          "fallback": false
+        }
+      },
+      {
+        "id": "LEAP_2005_8_10404",
+        "adaptive-20": {
+          "fixed": 0.8447628519497812,
+          "route": 0.8336932803504169,
+          "native": 1.1200769050046802,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.898572089150548,
+          "native": 1.1640565902926028,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_7123393",
+        "adaptive-20": {
+          "native": 1.187493221834302,
+          "fixed": 0.8871275959536433,
+          "route": 0.8461583526805043,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.2032735641114414,
+          "route": 0.8737816303037107,
+          "fallback": false
+        }
+      },
+      {
+        "id": "MCAS_2002_8_17",
+        "adaptive-20": {
+          "route": 0.8577090040780604,
+          "native": 1.1650784648954868,
+          "fixed": 0.8625899227336049,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "route": 0.9021825799718499,
+          "native": 1.126091490034014,
+          "fallback": false
+        }
+      },
+      {
+        "id": "Mercury_406777",
+        "adaptive-20": {
+          "fixed": 0.8260914580896497,
+          "native": 1.1399408937431872,
+          "route": 0.8146459739655256,
+          "fallback": false
+        },
+        "adaptive-30": {
+          "native": 1.1929572620429099,
+          "route": 0.8409906160086393,
+          "fallback": false
+        }
+      }
+    ]
+  },
+  "easy": {
+    "adaptive-20": {
+      "n": 256,
+      "routed": 41,
+      "seconds": {
+        "fixed": {
+          "mean": 0.8682337093723618,
+          "median": 0.8655876370612532,
+          "p95": 0.9650905177695677,
+          "total": 222.2678295993246
+        },
+        "route": {
+          "mean": 0.9876544669805298,
+          "median": 0.8768294379115105,
+          "p95": 1.6526997981127352,
+          "total": 252.83954354701564
+        },
+        "native": {
+          "mean": 1.1633684970911418,
+          "median": 1.163276981562376,
+          "p95": 1.2883398935664445,
+          "total": 297.8223352553323
+        }
+      },
+      "time_saved": 0.1510390134767814,
+      "time_saved_interval": [
+        0.12134808212226304,
+        0.1794237840212815
+      ],
+      "route_vs_fixed": 0.13754448407041941,
+      "time_saved_by_branch": {
+        "kept": 0.2540843527794501,
+        "escalated": -0.38308014938366597
+      }
+    },
+    "samples_in_csv_order": [
+      {
+        "fixed": 0.777233175933361,
+        "route": 0.794765058439225,
+        "native": 1.103601342998445,
+        "fallback": false
+      },
+      {
+        "native": 1.126874579116702,
+        "fixed": 0.8578813378699124,
+        "route": 0.8559502139687538,
+        "fallback": false
+      },
+      {
+        "route": 0.8425139132887125,
+        "native": 1.1249853647314012,
+        "fixed": 0.7987334080971777,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8407309902831912,
+        "native": 1.0727097620256245,
+        "route": 0.8173921648412943,
+        "fallback": false
+      },
+      {
+        "route": 0.8089244673028588,
+        "fixed": 0.8221370647661388,
+        "native": 1.1386064570397139,
+        "fallback": false
+      },
+      {
+        "native": 1.1479987860657275,
+        "route": 0.8584740059450269,
+        "fixed": 0.8394616739824414,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8453038176521659,
+        "route": 0.8148709726519883,
+        "native": 1.1640855106525123,
+        "fallback": false
+      },
+      {
+        "native": 1.1983327050693333,
+        "fixed": 0.8844600948505104,
+        "route": 0.8331092740409076,
+        "fallback": false
+      },
+      {
+        "route": 0.7853868980892003,
+        "native": 1.116259204223752,
+        "fixed": 0.8555358978919685,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8326252880506217,
+        "native": 1.0349270030856133,
+        "route": 0.7524602399207652,
+        "fallback": false
+      },
+      {
+        "route": 0.7790019568055868,
+        "fixed": 0.7606884748674929,
+        "native": 1.0462053655646741,
+        "fallback": false
+      },
+      {
+        "native": 1.0518487077206373,
+        "route": 1.4980134149082005,
+        "fixed": 0.780069449916482,
+        "fallback": true
+      },
+      {
+        "fixed": 0.7824310311116278,
+        "route": 0.8578419480472803,
+        "native": 1.065736873075366,
+        "fallback": false
+      },
+      {
+        "native": 1.0459354519844055,
+        "fixed": 0.768432314042002,
+        "route": 1.487357669044286,
+        "fallback": true
+      },
+      {
+        "route": 0.9779060198925436,
+        "native": 1.2446083114482462,
+        "fixed": 0.8989964402280748,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8239410677924752,
+        "native": 1.0010918430052698,
+        "route": 0.7744424003176391,
+        "fallback": false
+      },
+      {
+        "route": 0.8305783714167774,
+        "fixed": 0.7894557002000511,
+        "native": 1.0284744407981634,
+        "fallback": false
+      },
+      {
+        "native": 1.1685259658843279,
+        "route": 1.6051282533444464,
+        "fixed": 0.8463129200972617,
+        "fallback": true
+      },
+      {
+        "fixed": 0.892414276022464,
+        "route": 0.8385364734567702,
+        "native": 1.1120230108499527,
+        "fallback": false
+      },
+      {
+        "native": 1.055051738396287,
+        "fixed": 0.7482704180292785,
+        "route": 0.7559260949492455,
+        "fallback": false
+      },
+      {
+        "route": 0.7634003600105643,
+        "native": 1.0733790202066302,
+        "fixed": 0.8599994541145861,
+        "fallback": false
+      },
+      {
+        "fixed": 0.810581027995795,
+        "native": 1.0917290817014873,
+        "route": 0.7746597416698933,
+        "fallback": false
+      },
+      {
+        "route": 0.8179484107531607,
+        "fixed": 0.7881759540177882,
+        "native": 1.1126086479052901,
+        "fallback": false
+      },
+      {
+        "native": 1.0964327021501958,
+        "route": 0.794979830738157,
+        "fixed": 0.8201537691056728,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8935629110783339,
+        "route": 0.8958835387602448,
+        "native": 1.1805685590952635,
+        "fallback": false
+      },
+      {
+        "native": 1.0767811541445553,
+        "fixed": 0.7732500741258264,
+        "route": 0.7836413560435176,
+        "fallback": false
+      },
+      {
+        "route": 0.7679366772063076,
+        "native": 1.0426514712162316,
+        "fixed": 0.8121938491240144,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9125501620583236,
+        "native": 1.2997553599998355,
+        "route": 0.9455508589744568,
+        "fallback": false
+      },
+      {
+        "route": 0.9185466170310974,
+        "fixed": 0.904997665900737,
+        "native": 1.156510733999312,
+        "fallback": false
+      },
+      {
+        "native": 1.1705547929741442,
+        "route": 0.8065157169476151,
+        "fixed": 0.8892008853144944,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9313742597587407,
+        "route": 0.9468462360091507,
+        "native": 1.289831645321101,
+        "fallback": false
+      },
+      {
+        "native": 1.0856941067613661,
+        "fixed": 0.8536668438464403,
+        "route": 0.7879499811679125,
+        "fallback": false
+      },
+      {
+        "route": 0.8182986350730062,
+        "native": 1.0619698050431907,
+        "fixed": 0.8123349696397781,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8410139428451657,
+        "native": 1.1104558808729053,
+        "route": 0.8417158829979599,
+        "fallback": false
+      },
+      {
+        "route": 0.8047583238221705,
+        "fixed": 0.815378119237721,
+        "native": 1.063043899834156,
+        "fallback": false
+      },
+      {
+        "native": 1.0476312539540231,
+        "route": 0.7682681418955326,
+        "fixed": 0.7565455329604447,
+        "fallback": false
+      },
+      {
+        "fixed": 0.7872434020973742,
+        "route": 0.8253593957051635,
+        "native": 1.1385808973573148,
+        "fallback": false
+      },
+      {
+        "native": 1.076072124298662,
+        "fixed": 0.7831139490008354,
+        "route": 0.8080068849958479,
+        "fallback": false
+      },
+      {
+        "route": 1.6042819218710065,
+        "native": 1.1716052549891174,
+        "fixed": 0.8727472773753107,
+        "fallback": true
+      },
+      {
+        "fixed": 0.8833902110345662,
+        "native": 1.1731139048933983,
+        "route": 0.8608969757333398,
+        "fallback": false
+      },
+      {
+        "route": 1.63533801632002,
+        "fixed": 0.8613450322300196,
+        "native": 1.2137368000112474,
+        "fallback": true
+      },
+      {
+        "native": 1.2246465790085495,
+        "route": 0.9027168359607458,
+        "fixed": 0.8702517948113382,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8767450759187341,
+        "route": 0.8829742460511625,
+        "native": 1.1608503889292479,
+        "fallback": false
+      },
+      {
+        "native": 1.2045302730984986,
+        "fixed": 0.887117768637836,
+        "route": 0.8679666561074555,
+        "fallback": false
+      },
+      {
+        "route": 0.9970839032903314,
+        "native": 1.3386166831478477,
+        "fixed": 0.9934398657642305,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8883610148914158,
+        "native": 1.1854484910145402,
+        "route": 0.8529461459256709,
+        "fallback": false
+      },
+      {
+        "route": 0.9146018070168793,
+        "fixed": 0.9140828209929168,
+        "native": 1.2240832620300353,
+        "fallback": false
+      },
+      {
+        "native": 1.1791283809579909,
+        "route": 0.8446899098344147,
+        "fixed": 0.8262233659625053,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8646639538928866,
+        "route": 0.8789146542549133,
+        "native": 1.1147200241684914,
+        "fallback": false
+      },
+      {
+        "native": 1.1673859120346606,
+        "fixed": 0.873384814709425,
+        "route": 0.8767022457905114,
+        "fallback": false
+      },
+      {
+        "route": 0.8613024419173598,
+        "native": 1.084956836886704,
+        "fixed": 0.8619336090050638,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8608431648463011,
+        "native": 1.0736450338736176,
+        "route": 1.545094281900674,
+        "fallback": true
+      },
+      {
+        "route": 0.8630911442451179,
+        "fixed": 0.8593782060779631,
+        "native": 1.1774178589694202,
+        "fallback": false
+      },
+      {
+        "native": 1.204361260868609,
+        "route": 0.9720736858434975,
+        "fixed": 0.9234316991642118,
+        "fallback": false
+      },
+      {
+        "fixed": 0.80722791608423,
+        "route": 0.7882662047632039,
+        "native": 1.111040067858994,
+        "fallback": false
+      },
+      {
+        "native": 1.1579796029254794,
+        "fixed": 0.8675473812036216,
+        "route": 0.8187343711033463,
+        "fallback": false
+      },
+      {
+        "route": 0.9760045548900962,
+        "native": 1.29760876391083,
+        "fixed": 1.0051654949784279,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9009852148592472,
+        "native": 1.207921396009624,
+        "route": 0.8860792759805918,
+        "fallback": false
+      },
+      {
+        "route": 0.8749088938347995,
+        "fixed": 0.8574455119669437,
+        "native": 1.0895835049450397,
+        "fallback": false
+      },
+      {
+        "native": 1.2044020709581673,
+        "route": 0.8758490551263094,
+        "fixed": 0.9098231070674956,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9183464339002967,
+        "route": 0.9171476098708808,
+        "native": 1.1611447031609714,
+        "fallback": false
+      },
+      {
+        "native": 1.2198544070124626,
+        "fixed": 0.8622960727661848,
+        "route": 0.9108295990154147,
+        "fallback": false
+      },
+      {
+        "route": 0.7925673900172114,
+        "native": 1.1070130169391632,
+        "fixed": 0.8263797876425087,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8351270193234086,
+        "native": 1.1258379551582038,
+        "route": 0.8298946828581393,
+        "fallback": false
+      },
+      {
+        "route": 1.5790229118429124,
+        "fixed": 0.8122283890843391,
+        "native": 1.1217986051924527,
+        "fallback": true
+      },
+      {
+        "native": 1.1555851930752397,
+        "route": 0.8652139012701809,
+        "fixed": 0.8469636202789843,
+        "fallback": false
+      },
+      {
+        "fixed": 0.7697833809070289,
+        "route": 0.8017094261012971,
+        "native": 1.0180553277023137,
+        "fallback": false
+      },
+      {
+        "native": 1.105375295970589,
+        "fixed": 0.8108557811938226,
+        "route": 0.8086746740154922,
+        "fallback": false
+      },
+      {
+        "route": 0.9663390931673348,
+        "native": 1.2088931081816554,
+        "fixed": 0.9032941437326372,
+        "fallback": false
+      },
+      {
+        "fixed": 0.881062741857022,
+        "native": 1.1461634328588843,
+        "route": 0.8496712339110672,
+        "fallback": false
+      },
+      {
+        "route": 0.8704671477898955,
+        "fixed": 0.867245526984334,
+        "native": 1.175005457829684,
+        "fallback": false
+      },
+      {
+        "native": 1.1353032048791647,
+        "route": 1.6039230171591043,
+        "fixed": 0.9053735597990453,
+        "fallback": true
+      },
+      {
+        "fixed": 0.8494823910295963,
+        "route": 0.8736771792173386,
+        "native": 1.1432671663351357,
+        "fallback": false
+      },
+      {
+        "native": 1.0624139113351703,
+        "fixed": 0.7992234649136662,
+        "route": 0.8159667262807488,
+        "fallback": false
+      },
+      {
+        "route": 0.9103470630943775,
+        "native": 1.2281092326156795,
+        "fixed": 0.8488137829117477,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8932132059708238,
+        "native": 1.2401118748821318,
+        "route": 0.9050646158866584,
+        "fallback": false
+      },
+      {
+        "route": 0.8769566300325096,
+        "fixed": 0.9032403430901468,
+        "native": 1.2085373741574585,
+        "fallback": false
+      },
+      {
+        "native": 1.077561143785715,
+        "route": 0.8105319580063224,
+        "fixed": 0.7935122111812234,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8556846999563277,
+        "route": 1.6229443079791963,
+        "native": 1.2167002982459962,
+        "fallback": true
+      },
+      {
+        "native": 1.058896997012198,
+        "fixed": 0.833544229157269,
+        "route": 0.798539524897933,
+        "fallback": false
+      },
+      {
+        "route": 0.913847987074405,
+        "native": 1.2631249162368476,
+        "fixed": 0.9273222777992487,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8272499390877783,
+        "native": 1.1383716952987015,
+        "route": 0.8501919698901474,
+        "fallback": false
+      },
+      {
+        "route": 0.886994217056781,
+        "fixed": 0.8991493182256818,
+        "native": 1.1444140751846135,
+        "fallback": false
+      },
+      {
+        "native": 1.1223618532530963,
+        "route": 0.9100191742181778,
+        "fixed": 0.8912015589885414,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8658682578243315,
+        "route": 0.856673323083669,
+        "native": 1.163670345209539,
+        "fallback": false
+      },
+      {
+        "native": 1.1480367952026427,
+        "fixed": 0.8676963141188025,
+        "route": 0.7651264751330018,
+        "fallback": false
+      },
+      {
+        "route": 0.8257187358103693,
+        "native": 1.106279630213976,
+        "fixed": 0.8428122578188777,
+        "fallback": false
+      },
+      {
+        "fixed": 0.7502385908737779,
+        "native": 0.9974880791269243,
+        "route": 0.7424385170452297,
+        "fallback": false
+      },
+      {
+        "route": 1.6515891938470304,
+        "fixed": 0.904859481845051,
+        "native": 1.2382759219035506,
+        "fallback": true
+      },
+      {
+        "native": 1.147991384845227,
+        "route": 0.8695500893518329,
+        "fixed": 0.8616500636562705,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8447180632501841,
+        "route": 0.8153779609128833,
+        "native": 1.1103355227969587,
+        "fallback": false
+      },
+      {
+        "native": 1.0717833838425577,
+        "fixed": 0.7766008698381484,
+        "route": 1.4348594299517572,
+        "fallback": true
+      },
+      {
+        "route": 0.840572398621589,
+        "native": 1.111773333977908,
+        "fixed": 0.8317809370346367,
+        "fallback": false
+      },
+      {
+        "fixed": 0.825271223206073,
+        "native": 1.1512950421310961,
+        "route": 0.8292757659219205,
+        "fallback": false
+      },
+      {
+        "route": 0.9124850747175515,
+        "fixed": 0.9707306870259345,
+        "native": 1.2976717837154865,
+        "fallback": false
+      },
+      {
+        "native": 1.2496014460921288,
+        "route": 0.934728539083153,
+        "fixed": 0.9043855480849743,
+        "fallback": false
+      },
+      {
+        "fixed": 0.892881743144244,
+        "route": 0.9116859878413379,
+        "native": 1.2575664720498025,
+        "fallback": false
+      },
+      {
+        "native": 1.1722648460417986,
+        "fixed": 0.8688574940897524,
+        "route": 0.8718763878569007,
+        "fallback": false
+      },
+      {
+        "route": 0.8262562109157443,
+        "native": 1.0695144850760698,
+        "fixed": 0.8369320789352059,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8880411433055997,
+        "native": 1.1832177862524986,
+        "route": 0.898345397785306,
+        "fallback": false
+      },
+      {
+        "route": 0.9000989319756627,
+        "fixed": 0.9378909249790013,
+        "native": 1.2131975051015615,
+        "fallback": false
+      },
+      {
+        "native": 1.0562188252806664,
+        "route": 0.7943656970746815,
+        "fixed": 0.783051323145628,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8295713178813457,
+        "route": 1.529565503820777,
+        "native": 1.1279938486404717,
+        "fallback": true
+      },
+      {
+        "native": 1.2498732879757881,
+        "fixed": 0.9369246270507574,
+        "route": 0.9643101440742612,
+        "fallback": false
+      },
+      {
+        "route": 0.8576464098878205,
+        "native": 1.1750658880919218,
+        "fixed": 0.8845263333059847,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9199853870086372,
+        "native": 1.284247072879225,
+        "route": 0.9654457033611834,
+        "fallback": false
+      },
+      {
+        "route": 0.8095791330561042,
+        "fixed": 0.8182149040512741,
+        "native": 1.0935556427575648,
+        "fallback": false
+      },
+      {
+        "native": 1.290670305956155,
+        "route": 0.8917861538939178,
+        "fixed": 0.9198025353252888,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8852724297903478,
+        "route": 1.6161941303871572,
+        "native": 1.199370161164552,
+        "fallback": true
+      },
+      {
+        "native": 1.2718014200218022,
+        "fixed": 0.9006651667878032,
+        "route": 0.9434793419204652,
+        "fallback": false
+      },
+      {
+        "route": 0.8810546039603651,
+        "native": 1.1948138917796314,
+        "fixed": 0.8794281310401857,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8807073719799519,
+        "native": 1.164386561140418,
+        "route": 0.8587847203016281,
+        "fallback": false
+      },
+      {
+        "route": 0.9394379477016628,
+        "fixed": 0.917441186029464,
+        "native": 1.2640825058333576,
+        "fallback": false
+      },
+      {
+        "native": 1.05865584500134,
+        "route": 0.8375145229510963,
+        "fixed": 0.8107015020214021,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8171807061880827,
+        "route": 0.8385506230406463,
+        "native": 1.0929781687445939,
+        "fallback": false
+      },
+      {
+        "native": 1.2308987998403609,
+        "fixed": 0.9581694630905986,
+        "route": 1.7309157513082027,
+        "fallback": true
+      },
+      {
+        "route": 1.732494213618338,
+        "native": 1.2471554758958519,
+        "fixed": 0.963297005277127,
+        "fallback": true
+      },
+      {
+        "fixed": 0.8457175921648741,
+        "native": 1.177587459795177,
+        "route": 0.8479811297729611,
+        "fallback": false
+      },
+      {
+        "route": 0.8684787112288177,
+        "fixed": 0.8881581230089068,
+        "native": 1.1655055000446737,
+        "fallback": false
+      },
+      {
+        "native": 1.2198491399176419,
+        "route": 0.9408610798418522,
+        "fixed": 0.9351879931055009,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9733459479175508,
+        "route": 1.6697878749109805,
+        "native": 1.2031195610761642,
+        "fallback": true
+      },
+      {
+        "native": 1.1892487262375653,
+        "fixed": 0.8454791000112891,
+        "route": 1.6156133362092078,
+        "fallback": true
+      },
+      {
+        "route": 0.854039341211319,
+        "native": 1.2199155697599053,
+        "fixed": 0.906406024005264,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8470262330956757,
+        "native": 1.151324241887778,
+        "route": 1.5595441018231213,
+        "fallback": true
+      },
+      {
+        "route": 1.6284606629051268,
+        "fixed": 0.8547688568942249,
+        "native": 1.1068512541241944,
+        "fallback": true
+      },
+      {
+        "native": 1.0209336131811142,
+        "route": 0.77910046139732,
+        "fixed": 0.8003114857710898,
+        "fallback": false
+      },
+      {
+        "fixed": 0.798434869851917,
+        "route": 0.8211275292560458,
+        "native": 1.097744848113507,
+        "fallback": false
+      },
+      {
+        "native": 1.1098879594355822,
+        "fixed": 0.8803765689954162,
+        "route": 0.8737381636165082,
+        "fallback": false
+      },
+      {
+        "route": 0.8529861620627344,
+        "native": 1.1466787541285157,
+        "fixed": 0.8294809772633016,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8658211790025234,
+        "native": 1.1506991269998252,
+        "route": 1.5560719626955688,
+        "fallback": true
+      },
+      {
+        "route": 0.8838232671841979,
+        "fixed": 0.8910552081651986,
+        "native": 1.256385721731931,
+        "fallback": false
+      },
+      {
+        "native": 1.251172968186438,
+        "route": 0.9292685030959547,
+        "fixed": 0.9216246209107339,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8853706908412278,
+        "route": 0.8876023790799081,
+        "native": 1.1782143851742148,
+        "fallback": false
+      },
+      {
+        "native": 1.2185450089164078,
+        "fixed": 0.920755332801491,
+        "route": 0.9042955166660249,
+        "fallback": false
+      },
+      {
+        "route": 0.882582497317344,
+        "native": 1.1746380650438368,
+        "fixed": 0.9301096610724926,
+        "fallback": false
+      },
+      {
+        "fixed": 1.007199898827821,
+        "native": 1.2627183850854635,
+        "route": 0.9204664509743452,
+        "fallback": false
+      },
+      {
+        "route": 0.8791095293127,
+        "fixed": 0.8358162599615753,
+        "native": 1.0567466588690877,
+        "fallback": false
+      },
+      {
+        "native": 1.1537561020813882,
+        "route": 0.8782095410861075,
+        "fixed": 0.8713975143618882,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8356120181269944,
+        "route": 0.8357694391161203,
+        "native": 1.1609179018996656,
+        "fallback": false
+      },
+      {
+        "native": 1.162883617915213,
+        "fixed": 0.8601310616359115,
+        "route": 0.8481456120498478,
+        "fallback": false
+      },
+      {
+        "route": 0.8565160809084773,
+        "native": 1.1366582908667624,
+        "fixed": 0.8539123586378992,
+        "fallback": false
+      },
+      {
+        "fixed": 0.839109577704221,
+        "native": 1.1366510512307286,
+        "route": 0.8562362189404666,
+        "fallback": false
+      },
+      {
+        "route": 0.8225564598105848,
+        "fixed": 0.8083460833877325,
+        "native": 1.051652817055583,
+        "fallback": false
+      },
+      {
+        "native": 1.1776166800409555,
+        "route": 0.8928323620930314,
+        "fixed": 0.8793083503842354,
+        "fallback": false
+      },
+      {
+        "fixed": 0.7766423998400569,
+        "route": 0.8141156798228621,
+        "native": 1.1296705529093742,
+        "fallback": false
+      },
+      {
+        "native": 1.1140055628493428,
+        "fixed": 0.7906467160210013,
+        "route": 1.5288304178975523,
+        "fallback": true
+      },
+      {
+        "route": 0.831718185916543,
+        "native": 1.1132111162878573,
+        "fixed": 0.8591646538116038,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9386605811305344,
+        "native": 1.2450185283087194,
+        "route": 1.7494256440550089,
+        "fallback": true
+      },
+      {
+        "route": 1.6560316109098494,
+        "fixed": 0.8972026580013335,
+        "native": 1.1616046368144453,
+        "fallback": true
+      },
+      {
+        "native": 1.232415292877704,
+        "route": 0.9510104237124324,
+        "fixed": 0.8704810170456767,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8389283758588135,
+        "route": 0.9029659163206816,
+        "native": 1.1545491791330278,
+        "fallback": false
+      },
+      {
+        "native": 1.121412065345794,
+        "fixed": 0.8835001550614834,
+        "route": 0.854840446729213,
+        "fallback": false
+      },
+      {
+        "route": 0.9130800701677799,
+        "native": 1.2230737460777164,
+        "fixed": 0.8717059278860688,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8960434291511774,
+        "native": 1.2369302613660693,
+        "route": 1.7860076171346009,
+        "fallback": true
+      },
+      {
+        "route": 0.898909233044833,
+        "fixed": 0.8725304342806339,
+        "native": 1.1472236178815365,
+        "fallback": false
+      },
+      {
+        "native": 1.221114610787481,
+        "route": 0.9052255339920521,
+        "fixed": 0.9064119048416615,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9362892219796777,
+        "route": 0.7936776606366038,
+        "native": 1.1441891030408442,
+        "fallback": false
+      },
+      {
+        "native": 1.0989302690140903,
+        "fixed": 0.796510033775121,
+        "route": 0.814465994015336,
+        "fallback": false
+      },
+      {
+        "route": 0.9308932269923389,
+        "native": 1.283916779793799,
+        "fixed": 0.9733322882093489,
+        "fallback": false
+      },
+      {
+        "fixed": 1.0070474678650498,
+        "native": 1.3221464361995459,
+        "route": 0.9592279121279716,
+        "fallback": false
+      },
+      {
+        "route": 0.8240769626572728,
+        "fixed": 0.8622259986586869,
+        "native": 1.1345243430696428,
+        "fallback": false
+      },
+      {
+        "native": 1.1474185390397906,
+        "route": 0.8671976588666439,
+        "fixed": 0.8279827246442437,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9805175177752972,
+        "route": 1.7214063620194793,
+        "native": 1.282791051082313,
+        "fallback": true
+      },
+      {
+        "native": 1.1034076660871506,
+        "fixed": 0.855127879884094,
+        "route": 0.8351852246560156,
+        "fallback": false
+      },
+      {
+        "route": 1.7734827129170299,
+        "native": 1.3372403918765485,
+        "fixed": 0.9944202429614961,
+        "fallback": true
+      },
+      {
+        "fixed": 0.8567041829228401,
+        "native": 1.1844539758749306,
+        "route": 0.8481941833160818,
+        "fallback": false
+      },
+      {
+        "route": 0.8783705621026456,
+        "fixed": 0.8684149198234081,
+        "native": 1.1434055571444333,
+        "fallback": false
+      },
+      {
+        "native": 1.2125701592303813,
+        "route": 1.607494249008596,
+        "fixed": 0.8739124261774123,
+        "fallback": true
+      },
+      {
+        "fixed": 0.902652814052999,
+        "route": 0.8577344408258796,
+        "native": 1.2037505069747567,
+        "fallback": false
+      },
+      {
+        "native": 1.2659184508956969,
+        "fixed": 0.930012749042362,
+        "route": 1.8782530799508095,
+        "fallback": true
+      },
+      {
+        "route": 0.9114210661500692,
+        "native": 1.1944559491239488,
+        "fixed": 0.9075689041055739,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9241988519206643,
+        "native": 1.1695714541710913,
+        "route": 0.8944664048030972,
+        "fallback": false
+      },
+      {
+        "route": 0.889336793217808,
+        "fixed": 0.8768697492778301,
+        "native": 1.1736418171785772,
+        "fallback": false
+      },
+      {
+        "native": 1.158057977911085,
+        "route": 0.9000589516945183,
+        "fixed": 0.8707700492814183,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8944842661730945,
+        "route": 0.8919028150849044,
+        "native": 1.173771918285638,
+        "fallback": false
+      },
+      {
+        "native": 1.1682308320887387,
+        "fixed": 0.902567052282393,
+        "route": 0.8921910170465708,
+        "fallback": false
+      },
+      {
+        "route": 1.003566989209503,
+        "native": 1.315788293723017,
+        "fixed": 1.007352499756962,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9354776637628675,
+        "native": 1.184483015909791,
+        "route": 0.8377101258374751,
+        "fallback": false
+      },
+      {
+        "route": 0.8249809299595654,
+        "fixed": 0.8368550990708172,
+        "native": 1.082298330962658,
+        "fallback": false
+      },
+      {
+        "native": 1.0796465179882944,
+        "route": 0.9261484667658806,
+        "fixed": 0.8536700587719679,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9365779850631952,
+        "route": 0.9680585940368474,
+        "native": 1.328279348090291,
+        "fallback": false
+      },
+      {
+        "native": 1.2844861941412091,
+        "fixed": 0.92903744103387,
+        "route": 0.8827824792824686,
+        "fallback": false
+      },
+      {
+        "route": 0.8901364598423243,
+        "native": 1.150489805266261,
+        "fixed": 0.9025192218832672,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8324201419018209,
+        "native": 1.1500008311122656,
+        "route": 0.8777607982046902,
+        "fallback": false
+      },
+      {
+        "route": 0.81679349206388,
+        "fixed": 0.8216955130919814,
+        "native": 1.1029330110177398,
+        "fallback": false
+      },
+      {
+        "native": 1.2341522881761193,
+        "route": 0.8908367357216775,
+        "fixed": 0.8767246985808015,
+        "fallback": false
+      },
+      {
+        "fixed": 1.010611987207085,
+        "route": 0.979407949373126,
+        "native": 1.2721696230582893,
+        "fallback": false
+      },
+      {
+        "native": 1.2109325961209834,
+        "fixed": 0.8724262826144695,
+        "route": 0.8757003899663687,
+        "fallback": false
+      },
+      {
+        "route": 0.8908347561955452,
+        "native": 1.1900347732007504,
+        "fixed": 0.881074174772948,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8458816739730537,
+        "native": 1.1725797881372273,
+        "route": 0.8455020701512694,
+        "fallback": false
+      },
+      {
+        "route": 0.7943788073025644,
+        "fixed": 0.8116845800541341,
+        "native": 1.055176375899464,
+        "fallback": false
+      },
+      {
+        "native": 1.0950897969305515,
+        "route": 0.8254523337818682,
+        "fixed": 0.8213819311931729,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8208780060522258,
+        "route": 1.567686759866774,
+        "native": 1.117014817893505,
+        "fallback": true
+      },
+      {
+        "native": 1.1312705758027732,
+        "fixed": 0.883622185792774,
+        "route": 0.8728187559172511,
+        "fallback": false
+      },
+      {
+        "route": 0.9295914466492832,
+        "native": 1.2290215059183538,
+        "fixed": 0.8885852657258511,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8521122648380697,
+        "native": 1.1686017950996757,
+        "route": 0.8331746682524681,
+        "fallback": false
+      },
+      {
+        "route": 0.9051470337435603,
+        "fixed": 0.8260713289491832,
+        "native": 1.111368300858885,
+        "fallback": false
+      },
+      {
+        "native": 1.096660679206252,
+        "route": 0.9053471963852644,
+        "fixed": 0.8775476063601673,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9058921998366714,
+        "route": 0.940583627205342,
+        "native": 1.231543977279216,
+        "fallback": false
+      },
+      {
+        "native": 1.2684201910160482,
+        "fixed": 0.9033542890101671,
+        "route": 0.8707471587695181,
+        "fallback": false
+      },
+      {
+        "route": 0.8541639125905931,
+        "native": 1.1341324290260673,
+        "fixed": 0.8017319180071354,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8733835513703525,
+        "native": 1.1015899609774351,
+        "route": 0.8574766791425645,
+        "fallback": false
+      },
+      {
+        "route": 0.8879933818243444,
+        "fixed": 0.865354095119983,
+        "native": 1.1982979811728,
+        "fallback": false
+      },
+      {
+        "native": 1.1646630526520312,
+        "route": 0.8470860328525305,
+        "fixed": 0.8658294780179858,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8805854809470475,
+        "route": 1.5737372296862304,
+        "native": 1.1462251702323556,
+        "fallback": true
+      },
+      {
+        "native": 1.2214117711409926,
+        "fixed": 0.9510967950336635,
+        "route": 0.8762826137244701,
+        "fallback": false
+      },
+      {
+        "route": 0.9248660369776189,
+        "native": 1.2697311230003834,
+        "fixed": 0.937263960018754,
+        "fallback": false
+      },
+      {
+        "fixed": 0.864772240165621,
+        "native": 1.2175871701911092,
+        "route": 0.9007367179729044,
+        "fallback": false
+      },
+      {
+        "route": 0.8312858417630196,
+        "fixed": 0.8341837269254029,
+        "native": 1.1693804720416665,
+        "fallback": false
+      },
+      {
+        "native": 1.1245041210204363,
+        "route": 0.8328909859992564,
+        "fixed": 0.8424856839701533,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8938314700499177,
+        "route": 0.8496221750974655,
+        "native": 1.2034374540671706,
+        "fallback": false
+      },
+      {
+        "native": 1.2564744432456791,
+        "fixed": 0.882512757088989,
+        "route": 0.8847499950788915,
+        "fallback": false
+      },
+      {
+        "route": 0.8280402049422264,
+        "native": 1.136560759972781,
+        "fixed": 0.8533800151199102,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9704710552468896,
+        "native": 1.2621530299074948,
+        "route": 1.706577439326793,
+        "fallback": true
+      },
+      {
+        "route": 0.8783381129615009,
+        "fixed": 0.839051725808531,
+        "native": 1.1423813179135323,
+        "fallback": false
+      },
+      {
+        "native": 1.1644243109039962,
+        "route": 0.8529133009724319,
+        "fixed": 0.8323591221123934,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8209350360557437,
+        "route": 0.825014169793576,
+        "native": 1.0470560397952795,
+        "fallback": false
+      },
+      {
+        "native": 1.1993208900094032,
+        "fixed": 0.900024110917002,
+        "route": 1.7253382047638297,
+        "fallback": true
+      },
+      {
+        "route": 0.8129681600257754,
+        "native": 1.1940557067282498,
+        "fixed": 0.8478440088219941,
+        "fallback": false
+      },
+      {
+        "fixed": 0.7718182713724673,
+        "native": 1.049820901826024,
+        "route": 0.8195455349050462,
+        "fallback": false
+      },
+      {
+        "route": 0.8564003510400653,
+        "fixed": 0.8619551663286984,
+        "native": 1.1875589629635215,
+        "fallback": false
+      },
+      {
+        "native": 1.1051762797869742,
+        "route": 1.5499462415464222,
+        "fixed": 0.8253538841381669,
+        "fallback": true
+      },
+      {
+        "fixed": 0.8922136160545051,
+        "route": 0.8676579152233899,
+        "native": 1.1755762821994722,
+        "fallback": false
+      },
+      {
+        "native": 1.0913432659581304,
+        "fixed": 0.8572642980143428,
+        "route": 1.4961421471089125,
+        "fallback": true
+      },
+      {
+        "route": 0.8725110739469528,
+        "native": 1.1051654303446412,
+        "fixed": 0.8622809899970889,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8937520389445126,
+        "native": 1.153618870768696,
+        "route": 1.5672063049860299,
+        "fallback": true
+      },
+      {
+        "route": 0.8227784130722284,
+        "fixed": 0.8527871407568455,
+        "native": 1.1261131628416479,
+        "fallback": false
+      },
+      {
+        "native": 1.0194446500390768,
+        "route": 0.8318120371550322,
+        "fixed": 0.796945258975029,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9118996988981962,
+        "route": 0.9137701261788607,
+        "native": 1.29002427123487,
+        "fallback": false
+      },
+      {
+        "native": 1.31066562095657,
+        "fixed": 0.9207533532753587,
+        "route": 1.750711765140295,
+        "fallback": true
+      },
+      {
+        "route": 1.6029056208208203,
+        "native": 1.1779251219704747,
+        "fixed": 0.8732818397693336,
+        "fallback": true
+      },
+      {
+        "fixed": 0.8076072768308222,
+        "native": 1.1088692299090326,
+        "route": 0.8309347289614379,
+        "fallback": false
+      },
+      {
+        "route": 0.8448852449655533,
+        "fixed": 0.8773096930235624,
+        "native": 1.1958179497160017,
+        "fallback": false
+      },
+      {
+        "native": 1.3751321458257735,
+        "route": 1.0226031662896276,
+        "fixed": 1.0208492116071284,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8895250256173313,
+        "route": 0.8975781807675958,
+        "native": 1.1883768090046942,
+        "fallback": false
+      },
+      {
+        "native": 1.193594221957028,
+        "fixed": 0.8498089960776269,
+        "route": 0.8653071140870452,
+        "fallback": false
+      },
+      {
+        "route": 0.8475950979627669,
+        "native": 1.0947356931865215,
+        "fixed": 0.8593083037994802,
+        "fallback": false
+      },
+      {
+        "fixed": 0.7983147297054529,
+        "native": 1.0885034720413387,
+        "route": 0.8065241370350122,
+        "fallback": false
+      },
+      {
+        "route": 0.9337956109084189,
+        "fixed": 0.9201218490488827,
+        "native": 1.2285099606961012,
+        "fallback": false
+      },
+      {
+        "native": 1.1716190301813185,
+        "route": 0.8518213829956949,
+        "fixed": 0.9395411480218172,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8305810960009694,
+        "route": 1.5469017270952463,
+        "native": 1.0688085588626564,
+        "fallback": true
+      },
+      {
+        "native": 1.1448379987850785,
+        "fixed": 0.8309246702119708,
+        "route": 0.8595298063009977,
+        "fallback": false
+      },
+      {
+        "route": 1.670683801639825,
+        "native": 1.197093651164323,
+        "fixed": 0.8416576380841434,
+        "fallback": true
+      },
+      {
+        "fixed": 0.9317547837272286,
+        "native": 1.222960735205561,
+        "route": 0.901756145991385,
+        "fallback": false
+      },
+      {
+        "route": 1.6346292840316892,
+        "fixed": 0.837031589820981,
+        "native": 1.1919941790401936,
+        "fallback": true
+      },
+      {
+        "native": 1.1267335088923573,
+        "route": 0.8718820977956057,
+        "fixed": 0.858740019146353,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9105280078947544,
+        "route": 0.9613286186940968,
+        "native": 1.287842642981559,
+        "fallback": false
+      },
+      {
+        "native": 1.2437395169399679,
+        "fixed": 0.9021860086359084,
+        "route": 0.9422857221215963,
+        "fallback": false
+      },
+      {
+        "route": 0.9258275250904262,
+        "native": 1.1853191843256354,
+        "fixed": 0.8649413008242846,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8604803238995373,
+        "native": 1.200357767753303,
+        "route": 0.9285067967139184,
+        "fallback": false
+      },
+      {
+        "route": 0.8477646387182176,
+        "fixed": 0.829159454908222,
+        "native": 1.1619228599593043,
+        "fallback": false
+      },
+      {
+        "native": 1.2001010687090456,
+        "route": 0.9013329301960766,
+        "fixed": 0.9037389820441604,
+        "fallback": false
+      },
+      {
+        "fixed": 0.8100911821238697,
+        "route": 0.8478463352657855,
+        "native": 1.1096588191576302,
+        "fallback": false
+      },
+      {
+        "native": 1.1720368671230972,
+        "fixed": 0.8389785019680858,
+        "route": 1.6168378298170865,
+        "fallback": true
+      },
+      {
+        "route": 0.8780855587683618,
+        "native": 1.208712114021182,
+        "fixed": 0.9589441670104861,
+        "fallback": false
+      },
+      {
+        "fixed": 0.9383237068541348,
+        "native": 1.2417214317247272,
+        "route": 0.9725921922363341,
+        "fallback": false
+      }
+    ]
+  }
+}

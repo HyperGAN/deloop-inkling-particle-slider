@@ -1,0 +1,182 @@
+{
+  "pooled": {
+    "native-one": {
+      "n": 942,
+      "correct": 247,
+      "fallbacks": 0,
+      "logits_sha256": "96454b9eff11293d5ef5d7c786e352a8f5007da40ef664c5f6f3aed96898016e"
+    },
+    "distilled": {
+      "n": 942,
+      "correct": 772,
+      "fallbacks": 0,
+      "logits_sha256": "476d15741141b0631d74c1a6d13be96313959477df9fcf2f6e45bf64e994a489"
+    },
+    "native-two": {
+      "n": 942,
+      "correct": 558,
+      "fallbacks": 0,
+      "logits_sha256": "3adddd6e7be558773d2feda7ff2d5a39db735a123dbf646fac091b2ba919a36f"
+    },
+    "two": {
+      "n": 942,
+      "correct": 860,
+      "fallbacks": 0,
+      "logits_sha256": "7c53a0ba69129428549119614235bfe25259dd50562c29053d1b0ea5a4bb740b"
+    },
+    "adaptive-20": {
+      "n": 942,
+      "correct": 884,
+      "fallbacks": 179,
+      "logits_sha256": "fd5bb8d69decda5dee188fa79a20da6983cd1dfd42643f3456ac1746152287fa"
+    },
+    "adaptive-30": {
+      "n": 942,
+      "correct": 888,
+      "fallbacks": 263,
+      "logits_sha256": "ae15cd5588339cb124fcfd74834b808c78c057133a45ffeffb86dcf2fd6fe12b"
+    },
+    "native-three": {
+      "n": 942,
+      "correct": 894,
+      "fallbacks": 0,
+      "logits_sha256": "a1747733bbaf5e5d693566c88509a44c7cb62f1da4063d8dcdb5468a5855ddc0"
+    },
+    "three-half": {
+      "n": 942,
+      "correct": 886,
+      "fallbacks": 0,
+      "logits_sha256": "abc32e421377c0febe0bfe0f3d64e81aa8d559732f6688a3812fb7428ba0b4d5"
+    }
+  },
+  "validation": {
+    "native-one": {
+      "n": 247,
+      "correct": 63,
+      "fallbacks": 0,
+      "logits_sha256": "af49064137f647feb785c5d11e39999015cfa8d352167d5ffcf9b145d2a12de3"
+    },
+    "distilled": {
+      "n": 247,
+      "correct": 201,
+      "fallbacks": 0,
+      "logits_sha256": "dc9246efb14447cb4251c0166dcb1022ba9756e68cd6f1d15f60e1873fce1d83"
+    },
+    "native-two": {
+      "n": 247,
+      "correct": 152,
+      "fallbacks": 0,
+      "logits_sha256": "d8fa12a2739625144eb37e0e518f5f4820a6aefb0c63163230cf8c44303b4324"
+    },
+    "two": {
+      "n": 247,
+      "correct": 229,
+      "fallbacks": 0,
+      "logits_sha256": "88da042c3bc0e71257b4b60f9e041e2618464273f50b1f15deeafe6a88d3d287"
+    },
+    "adaptive-20": {
+      "n": 247,
+      "correct": 233,
+      "fallbacks": 49,
+      "logits_sha256": "bf189548e4c0ec74cb7aabb36f61b4e2d69e2cff61e7a5231a06ec36fa709857"
+    },
+    "adaptive-30": {
+      "n": 247,
+      "correct": 235,
+      "fallbacks": 74,
+      "logits_sha256": "466581ea21607d822acf7f6d3d2113b79e75f722518db663a4b570561107216f"
+    },
+    "native-three": {
+      "n": 247,
+      "correct": 236,
+      "fallbacks": 0,
+      "logits_sha256": "5f09e815b310654579b8b639188f57b44bf2b84eb46ba02388a94a920dee6c69"
+    },
+    "three-half": {
+      "n": 247,
+      "correct": 228,
+      "fallbacks": 0,
+      "logits_sha256": "cd4fb63d90fd070fd0ac6365e4eb10ed627da9af84adec2d7cf59b60278106c5"
+    },
+    "three-continue": {
+      "n": 247,
+      "correct": 233,
+      "fallbacks": 0,
+      "logits_sha256": "b2c23d6182c733c8f51c0691995f818cde2f32402d7888a82d4d6107663083e6"
+    },
+    "three-repeat": {
+      "n": 247,
+      "correct": 230,
+      "fallbacks": 0,
+      "logits_sha256": "1059ee0aa04affabf583a8e90b6e86521e16293a287ff2d82dc3f8fd4043f306"
+    },
+    "three-last": {
+      "n": 247,
+      "correct": 235,
+      "fallbacks": 0,
+      "logits_sha256": "fabd01f62d1ec4b9d90c8bbb1e979b1a12b9c63aa5949a283d4ba87018d9f449"
+    },
+    "three-light": {
+      "n": 247,
+      "correct": 236,
+      "fallbacks": 0,
+      "logits_sha256": "0f07a6c8cad9bcb524e0eba28512107531175d4249bd6478792b5f7cee7cf4a6"
+    },
+    "three-quarter": {
+      "n": 247,
+      "correct": 234,
+      "fallbacks": 0,
+      "logits_sha256": "9bb9352ce6e6923934b787a5ae9fafc9933adb4171ee847ce9d620049e40d15e"
+    },
+    "three-strong": {
+      "n": 247,
+      "correct": 223,
+      "fallbacks": 0,
+      "logits_sha256": "63388930463a6eb74b5af3ff1015bc85e48f31cf3be4c0acc849628a1174722e"
+    },
+    "three-unit-last": {
+      "n": 247,
+      "correct": 229,
+      "fallbacks": 0,
+      "logits_sha256": "016b2a4c0e9ce4dbb4979a537f7cd4dce9055f7573832034da2a8d8d574ee068"
+    }
+  },
+  "easy": {
+    "native-one": {
+      "n": 256,
+      "correct": 77,
+      "fallbacks": 0,
+      "logits_sha256": "b0ed65bbfa0a060ed0457ca1d6760213434176ce55b83a68f91de3ec8692a75d"
+    },
+    "distilled": {
+      "n": 256,
+      "correct": 222,
+      "fallbacks": 0,
+      "logits_sha256": "60f17de7b39b782a4354defa23e25608408e350d90136868a6ee0e087ca592b3"
+    },
+    "native-two": {
+      "n": 256,
+      "correct": 176,
+      "fallbacks": 0,
+      "logits_sha256": "726a526a22650c6670cdcbebf88674dbf49b5a181dec74842186945bcf332817"
+    },
+    "two": {
+      "n": 256,
+      "correct": 239,
+      "fallbacks": 0,
+      "logits_sha256": "8e03289ed9f8de2524c3016fa8ea6f27cdc5c11c38879bcd31276d602a83c6cc"
+    },
+    "adaptive-20": {
+      "n": 256,
+      "correct": 245,
+      "fallbacks": 41,
+      "logits_sha256": "df830f2ade5b744c8f09b7724367a2e2d8408b4aa7c20e05fa5ad7ee767cec36"
+    },
+    "native-three": {
+      "n": 256,
+      "correct": 247,
+      "fallbacks": 0,
+      "logits_sha256": "835bc0414cb2645cbab48acb633f1bd2187480e065ee63724ec888cdc23dedd0"
+    }
+  }
+}

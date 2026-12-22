@@ -1,0 +1,2 @@
+# The release manifest hashes exact bytes, including line endings.
+mini/** text eol=lf

@@ -1,0 +1,77 @@
+{
+  "name": "deloop-inkling-mini",
+  "model_id": "ntc-ai/deloop-inkling-mini",
+  "type": "Particle LoRA adapter",
+  "file": "deloop-inkling-mini.safetensors",
+  "bytes": 12293232,
+  "sha256": "d80314164a06c85f2d1c562ef00bbd92d1ce077c0f365c8fe2fc93fa8d946ccd",
+  "tensors": 272,
+  "dtype": "float32",
+  "learned_parameters": 2476164,
+  "fixed_elements": 589824,
+  "fixed_tensor_names": [
+    "projections.loop_exit_memory.directions",
+    "projections.loop_exit_memory.history_basis"
+  ],
+  "base": "nokeepai/Inkling-2-Mini-Unbound",
+  "base_revision": "14d5c3e1ced6140d2f150feb74e4c60f65be7bf5",
+  "base_sha256": "88e78b0126722a99dcecf26dd7b6cf242860d415f4f74b651e57b18d6abf3b88",
+  "parent_revision": "c8a67260e9e8dc2052ef4afc956d41550b65d5cd",
+  "raw_sha256": "90a82959f446f03806a981f920f457fa1e3e5f2507dd9598ba4a622b3674982f",
+  "equivalent_split_files": {
+    "late": {
+      "filename": "separate-896-late.safetensors",
+      "sha256": "a6ef6213f7832a2b6efec26b9356677be328d656d846142b89d9c1e8c70091d2",
+      "bytes": 9612912,
+      "tensors": 250,
+      "elements": 2396540
+    },
+    "heads": {
+      "filename": "separate-896-heads.safetensors",
+      "sha256": "f4e8b683457f72bcbdc1d4fa3ba61dcc8cd2779362a35a0f4c1bae47597ec849",
+      "bytes": 2680312,
+      "tensors": 22,
+      "elements": 669448
+    }
+  },
+  "trained_passes": 1,
+  "teacher_passes": 3,
+  "default": [
+    0.5
+  ],
+  "two_pass": [
+    0,
+    0.75
+  ],
+  "attention_layers": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "attention_projections": [
+    "q_proj",
+    "o_proj"
+  ],
+  "rank": 16,
+  "alpha": 8,
+  "bank": [
+    256,
+    4
+  ],
+  "mixer_width": 384,
+  "memory_signals": [
+    11,
+    17
+  ],
+  "distillation": "ParticleGAN 0.19.0, Joint2 Unified v21, 896 updates, raw weights",
+  "training_details": "two_pass.json"
+}
