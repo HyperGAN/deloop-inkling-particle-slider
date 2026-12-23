@@ -1,7 +1,7 @@
 """Ablate the two memory predictors and learned gate gains, leaving only Q/O.
 
 Use the original model's own messages on every repeat. This diagnostic reuses
-the distilled checkpoint and does not require any new training.
+the PLoRA checkpoint and does not require any new training.
 """
 
 from contextlib import ExitStack, contextmanager
@@ -11,6 +11,8 @@ import inkling_deloop as ink
 import plora
 import torch
 
+# Only compare_feedback.py uses this archived second-pass-only schedule.
+# The primary benchmark passes 0.5 at every depth in compare_passes.py.
 STRENGTHS = {1: (0.5,), 2: (0.0, 0.75), 3: (0.5, 0.5, 0.5)}
 
 

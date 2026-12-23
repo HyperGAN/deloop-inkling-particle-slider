@@ -19,7 +19,7 @@
       "q-o-3"
     ],
     "full-plora": [
-      "distilled",
+      "plora-one",
       "two",
       "three-half"
     ]
@@ -29,8 +29,8 @@
     "attention-only": "Attention-only PLoRA",
     "full-plora": "Full PLoRA"
   },
-  "comparison": "One distilled PLoRA checkpoint. The attention-only setting disables the two predictors and twelve learned feedback controls at inference. No separate training or strength search for this ablation.",
-  "method": "Same 942 Challenge and 256 Easy IDs, order and answer scoring as parent. Reuse every available measurement. Compare native Inkling with Q/O-only PLoRA and the complete distilled PLoRA at matched strengths for each depth. Only Q/O residuals in the ablation. No memory prediction or gate reweighting. No optimization, tuning, adaptive fallbacks or answer keys at inference.",
+  "comparison": "One PLoRA checkpoint. The attention-only setting disables the two predictors and twelve learned feedback controls at inference. No separate training or strength search for this ablation.",
+  "method": "Same 942 Challenge and 256 Easy IDs, order and answer scoring as parent. Reuse every available measurement. Compare native Inkling with Q/O-only PLoRA and the complete PLoRA at matched strengths for each depth. Only Q/O residuals in the ablation. No memory prediction or gate reweighting. No optimization, tuning, adaptive fallbacks or answer keys at inference.",
   "additional_measurements": {
     "pooled": {
       "q-o-1": 1,
@@ -62,7 +62,7 @@
           0.5
         ]
       },
-      "distilled": {
+      "plora-one": {
         "n": 942,
         "correct": 772,
         "logits_sha256": "476d15741141b0631d74c1a6d13be96313959477df9fcf2f6e45bf64e994a489",
@@ -145,7 +145,7 @@
           0.5
         ]
       },
-      "distilled": {
+      "plora-one": {
         "n": 256,
         "correct": 222,
         "logits_sha256": "60f17de7b39b782a4354defa23e25608408e350d90136868a6ee0e087ca592b3",

@@ -6,7 +6,7 @@
       "fallbacks": 0,
       "logits_sha256": "96454b9eff11293d5ef5d7c786e352a8f5007da40ef664c5f6f3aed96898016e"
     },
-    "distilled": {
+    "plora-one": {
       "n": 942,
       "correct": 772,
       "fallbacks": 0,
@@ -56,7 +56,7 @@
       "fallbacks": 0,
       "logits_sha256": "af49064137f647feb785c5d11e39999015cfa8d352167d5ffcf9b145d2a12de3"
     },
-    "distilled": {
+    "plora-one": {
       "n": 247,
       "correct": 201,
       "fallbacks": 0,
@@ -148,7 +148,7 @@
       "fallbacks": 0,
       "logits_sha256": "b0ed65bbfa0a060ed0457ca1d6760213434176ce55b83a68f91de3ec8692a75d"
     },
-    "distilled": {
+    "plora-one": {
       "n": 256,
       "correct": 222,
       "fallbacks": 0,

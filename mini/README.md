@@ -1,80 +1,95 @@
 # Run deloop-inkling-mini
 
-[Main comparison](../README.md) · [Results](../docs/results.md) · [How the adapter works](../docs/method.md)
+[Main comparison](../README.md) · [Results](../docs/results.md) · [How it works](../docs/method.md) · [Fit a new LoRA](../experiments/inkling-v3/standard_lora/README.md)
 
-Run the commands below from the **root of the GitHub checkout**. The [setup commands](../README.md#try-full-plora) install the GPU runtime and download one adapter. The scripts and recorded answers here match the [pinned Hugging Face release](https://huggingface.co/ntc-ai/deloop-inkling-mini/tree/a37ca1eb96de1507c30e77ee5cc56578279790a8). The weights stay on Hugging Face.
+Run these commands from the **root of the GitHub checkout** after [setup](../README.md#try-both-adapters). The [pinned Hugging Face release](https://huggingface.co/ntc-ai/deloop-inkling-mini/tree/d19e2152e5a942b18d7852948385e4629b8169bc) hosts the weights. Each run uses one model configuration. Do not stack the two adapters.
+
+## Verify both downloads
+
+Run `python mini/verify_lora.py` with the two adapters on disk. It checks the weights against their manifests, confirms all 24 new down-projections differ from their sources and checks the 24 retained up-projections byte for byte. It needs no GPU or base weights.
+
+## Choose a pass count
+
+Distilled runs just the standard PEFT LoRA. Attention-only PLoRA uses the particle weights with learned feedback disabled. Each cell shows arguments for `python mini/deloop.py` that reproduce the settings in the primary tables. A pass repeats layers 6 through 17. Inkling’s first six and last six layers always run once.
+
+| Pass count | Original | PLoRA | Distilled | Attention-only PLoRA |
+| --- | --- | --- | --- | --- |
+| 1 | `--original --passes 1` | `--plora --passes 1` | `--lora --passes 1` | `--attention-only --passes 1` |
+| 2 | `--original --passes 2` | `--plora --passes 2` | `--lora --passes 2` | `--attention-only --passes 2` |
+| 3 | `--original --passes 3` | `--plora --passes 3` | `--lora --passes 3` | `--attention-only --passes 3` |
+
+For compatibility, `deloop.py` alone runs one-pass PLoRA. With **no model flag**, `--passes 2` selects the earlier scheduled PLoRA run at 0 then 0.75. `--passes 3` selects original Inkling. Use the explicit model flags above for the fixed comparison.
 
 ## Ask a question
 
 ```bash
-python mini/deloop.py \
+python mini/deloop.py --lora --passes 1 \
   --question "What process turns water vapor into liquid water?" \
   --options "Evaporation" "Condensation" "Sublimation" "Melting"
 ```
 
-Inkling scores the four next letters A through D. For a short free-text example, use `python mini/deloop.py --prompt "What is photosynthesis?"`. This mode uses greedy decoding. Text can repeat or be wrong. The original base is unfiltered and may produce unsafe content.
+Inkling picks the highest-scoring next letter A through D. For a short greedy completion, try `python mini/deloop.py --lora --prompt "What is photosynthesis?"`. The comparison measures four-choice answers. Free text can repeat or be incorrect. The base is unfiltered and may produce unsafe content.
 
-To reuse a local copy of the pinned base, add `--base /path/to/unbound-v3`. The [loader](inkling_deloop.py) verifies the seven base files listed in [joint2.json](joint2.json). Use `--device cuda:1` to select another visible GPU.
-
-## Choose a pass count
-
-Each row gives the arguments for `python mini/deloop.py`. The demo runs Full PLoRA at one and two passes. At three passes it defaults to the original teacher.
-
-| Setting | Arguments | What happens |
-| --- | --- | --- |
-| Original, 1 pass | `--strengths 0` | No feedback or adapter |
-| Full PLoRA, 1 pass | None | Predict feedback at strength 0.5 |
-| Original, 2 passes | `--strengths 0 0` | Use the first pass’s real feedback |
-| Full PLoRA, 2 passes | `--passes 2` | Apply the adapter on pass two at 0.75 |
-| Original, 3 passes | `--passes 3` | Use Inkling’s default loop |
-| Full PLoRA, 3 passes | `--strengths 0.5 0.5 0.5` | Apply the adapter on all three passes |
-
-For four-choice questions, `--adaptive 20` tries the two-pass student first. If the top two answer scores are close, the runner calls the original three-pass model. This can cost more time on individual questions. [Adaptive results](../docs/results.md#when-the-model-is-unsure) appear separately from the fixed-pass tables.
+To reuse a local copy, add `--base /path/to/unbound-v3`. The [loader](inkling_deloop.py) verifies seven files from [joint2.json](joint2.json). Use `--device cuda:1` to select another visible GPU. `--lora PATH` can point to a separate copy of the published `standard-lora` folder.
 
 ## Reproduce any table cell
 
-Both PLoRA settings load the same file. The attention-only setting switches off the learned feedback components after training. These commands run each column on the same three questions.
+The four commands below run the first three ARC-Challenge questions at one pass. Change `--passes` to 2 or 3, or add `--panel easy`. Remove `--limit 3` for the entire set.
 
 ```bash
 python mini/compare_passes.py --model original --passes 1 --limit 3
-python mini/compare_passes.py --model attention-only --passes 1 --limit 3
 python mini/compare_passes.py --model full-plora --passes 1 --limit 3
+python mini/compare_passes.py --model distilled-lora --passes 1 --limit 3
+python mini/compare_passes.py --model attention-only --passes 1 --limit 3
 ```
 
-Older scripts still work. The legacy selector `--model plora` runs Attention-only PLoRA and `--model distilled` runs Full PLoRA. The runner prints a notice for either alias. Use the explicit names above in new scripts.
-
-Change `--passes` to 2 or 3, or add `--panel easy`. Remove `--limit 3` to run the full set. A complete run with `--strict` checks every choice and the hash of all four option scores for every question. Hardware or library differences can affect exact equality.
+A full replay with `--strict` checks every answer and a hash of all four option scores per question. Hardware or library differences can affect exact equality. Use `--panel validation` at one pass for the validation check. If you have a pinned ARC file, add `--parquet /path/to/test.parquet`. For a quick check with no weights, [audit the saved answers](../README.md#check-both-tables-without-a-gpu).
 
 ```bash
-python mini/compare_passes.py --model attention-only --passes 1 --strict
+python mini/compare_passes.py --model distilled-lora --passes 1 --strict
+python mini/compare_passes.py --model full-plora --passes 2 --late-only
+python mini/compare_passes.py --model distilled-lora --passes 2 --late-only
 ```
 
-If you already have the pinned ARC file, add `--parquet /path/to/test.parquet`. To check the saved choices without running Inkling, use the [CPU-only audit](../README.md#check-both-tables-without-a-gpu).
+The last two commands test the separate schedule. Both adapters are off on pass one. Pass two uses PLoRA at 0.75 or LoRA at 1.5. The latter requires changing PEFT scales between passes. The primary LoRA comparison always leaves PEFT at its default scale.
 
-## Use the adapter in Python
+To review the disagreements locally, run `python mini/compare_passes.py --audit --differences changes.csv`. Each row shows a question, the answer key, all four predictions and the methods that got it right. For just the IDs, see [questions only one method answered correctly](evaluation/comparison/unique.csv).
 
-Start Python in the `mini` directory. One context manages the hooks on one model. Exiting the block removes the hooks and restores the original pass count.
+Use `compare_feedback.py` for the [earlier schedule](../docs/feedback.md) and `compare_passes.py` for the current four-way comparison. [Adaptive fallback](../docs/results.md#when-the-model-is-unsure) is also separate. With `deloop.py --adaptive 20`, close calls can trigger a second run of the complete three-pass teacher.
+
+## Load standard LoRA with PEFT
+
+Use a fresh process in the `mini` directory. The two standard files are `standard-lora/adapter_config.json` and `standard-lora/adapter_model.safetensors`. This example does not import the particle runner or read its weights. It uses the verified **Inkling text tower**, which has the layer names in the PEFT configuration. Loading the multimodal wrapper directly changes the model paths.
+
+```python
+import torch
+from peft import PeftModel
+import inkling_deloop as ink
+
+base, tok = ink.load_base()
+model = PeftModel.from_pretrained(base, "standard-lora").eval().requires_grad_(False)
+question = "Which instrument measures water temperature?"
+choices = ["A ruler", "A thermometer", "A balance", "A clock"]
+with torch.no_grad(), ink.configured(base, passes=1, strength=0):
+    print(ink.answer(model, tok, question, choices))
+```
+
+Here `strength=0` disables the older particle integration in the base helper. PEFT still applies its ordinary LoRA at strength 1. The [CLI loader](standard_lora.py) also checks the two hashes, the rank, all 24 module names and the loaded tensors.
+
+## Load the full PLoRA in Python
+
+Start with a fresh base so PEFT is absent. The particle runner installs its hooks for the duration of the context and restores the original pass count afterwards.
 
 ```python
 import torch
 import inkling_deloop as ink
 import plora
 
-model, tokenizer = ink.load_base()
+model, tok = ink.load_base()
 state = plora.load_adapter(model)
-question = "Which instrument measures water temperature?"
-choices = ["A ruler", "A thermometer", "A balance", "A clock"]
-
 with torch.no_grad(), plora.configured(model, state, [0.5]):
-    letter, scores = ink.answer(model, tokenizer, question, choices)
-print(letter, scores)
+    print(ink.answer(model, tok, "Which instrument measures water temperature?",
+                     ["A ruler", "A thermometer", "A balance", "A clock"]))
 ```
 
-This runs Full PLoRA. For Attention-only PLoRA, import `attention_only` and use `attention_only.configured(model, state, [0.5])`. A static LoRA merge loses the per-token routing that makes this adapter work.
-
-## Files
-
-- [deloop.py](deloop.py) runs the example. [plora.py](plora.py) adds the complete adapter and [attention_only.py](attention_only.py) isolates its query and output branches.
-- [plora.json](plora.json) identifies the 12.3 MB checkpoint. The adapter and base weights are verified as they load.
-- [compare_passes.py](compare_passes.py) checks the [recorded comparisons](evaluation/passes/). The earlier `evaluate_arc.py` and `evaluate_two_pass.py` also support historical models. Those models have [separate weight files](https://huggingface.co/ntc-ai/deloop-inkling-mini/tree/a37ca1eb96de1507c30e77ee5cc56578279790a8).
-- [SHA256SUMS](SHA256SUMS) lists the files copied from Hugging Face. Run `(cd mini && sha256sum -c SHA256SUMS)` from the checkout root to check them.
+[Source manifest](plora.json) · [Conversion manifest](evaluation/standard_lora/distillation.json) · [Prediction files](evaluation/README.md) · [Checksums](SHA256SUMS)

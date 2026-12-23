@@ -22,7 +22,7 @@ FILENAME = "deloop-inkling-mini.safetensors"
 
 
 def load_adapter(model):
-    """Read the single distilled file. The base, critic and optimizer are excluded."""
+    """Read the complete PLoRA checkpoint. The base, critic and optimizer are excluded."""
     if (
         META["sha256"] != DIGEST
         or META["file"] != FILENAME

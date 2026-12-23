@@ -17,7 +17,7 @@ import transfer_joint2_selective as study
 
 ROOT = a.OUT / "easy-fixed"
 PLAN = ROOT / "plan.json"
-ARMS = {"native-one": [0], "distilled": [0.5], "native-two": [0, 0]}
+ARMS = {"native-one": [0], "plora-one": [0.5], "native-two": [0, 0]}
 check = bench.ev.check
 
 
@@ -147,7 +147,7 @@ def score():
         "closed": a.sha(ROOT / "closed.json"),
         "correct": counts,
         "hash": {k: bench.ev.logit_hash(series) for k, series in answers.items()},
-        "paired": bench.ev.paired(correct["distilled"], correct["native-one"]),
+        "paired": bench.ev.paired(correct["plora-one"], correct["native-one"]),
     }
     a.save(ROOT / "results.json", report)
     print(report)

@@ -16,3 +16,4 @@ dist/
 .coverage
 .venv-*/
 unbound-v3/
+mini/standard-lora/

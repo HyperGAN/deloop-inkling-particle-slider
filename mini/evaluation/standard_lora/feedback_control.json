@@ -1,0 +1,34 @@
+{
+  "diagnostic": "One-pass LoRA with full PLoRA feedback restored. Requires both files.",
+  "recipe": {
+    "source": "d80314164a06c85f2d1c562ef00bbd92d1ce077c0f365c8fe2fc93fa8d946ccd",
+    "files": {
+      "adapter_config.json": "cb4feb34420af797736fa59845d0cbe8efe04954d5e1ce303e1352f485308cda",
+      "adapter_model.safetensors": "6c85b41a78767e863198f5dd9f971d74154469ec0a768b0fb6927aa973c24e0b"
+    },
+    "base": "88e78b0126722a99dcecf26dd7b6cf242860d415f4f74b651e57b18d6abf3b88",
+    "runner": "03196dbc0b09b05dcb93121431ebc232762bab43bb98a96765714a8babc5b8da",
+    "strengths": {
+      "source_q_o": 0,
+      "source_feedback": 0.5,
+      "peft": 1
+    }
+  },
+  "scores_sha256": "eb119ac2484f91fcfd994be9f96f2321c9bf6e091a4d1802e46d6d7b7a4c6b48",
+  "choices_sha256": "00a25ebea7a674987f57b645f8c610a83befe0fa2b5b57426831d6ee10153244",
+  "logits_sha256": "90dbc8e84464293239793b45ba1fb50314f120cb9393165b5b39de4c980668be",
+  "n": 942,
+  "correct": 767,
+  "changes_from": {
+    "full-plora-1": {
+      "fixed": 8,
+      "lost": 13,
+      "agreement": 916
+    },
+    "distilled-lora-1": {
+      "fixed": 241,
+      "lost": 33,
+      "agreement": 630
+    }
+  }
+}

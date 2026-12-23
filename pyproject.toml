@@ -16,7 +16,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "numpy>=1.26"]
+dev = [
+  "pytest>=8",
+  "numpy>=1.26",
+  "peft==0.22.0; python_version >= '3.11'",
+]
 joint2 = [
   "particlegan==0.19.0",
   "pyarrow==26.0.1",

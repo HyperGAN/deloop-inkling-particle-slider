@@ -4,6 +4,8 @@
 
 The released **separate-896** student is a one-pass version of Inkling. It predicts two feedback signals with separate branches and shares a particle bank across those branches and all 24 attention projections. The two-pass and three-pass evaluations reuse its weights.
 
+We also [converted the released PLoRA to standard PEFT LoRA](standard_lora/README.md) using Particle Sliders’ projection fitter. That step starts from the public 896-update adapter. It runs independently of the original training caches.
+
 This directory contains the research code, including earlier comparisons. The [standalone runner](../../mini/) is the shortest way to answer a question or reproduce the published scores.
 
 ## Follow the released model through the code
@@ -15,7 +17,7 @@ This directory contains the research code, including earlier comparisons. The [s
 | What does the discriminator see? | [The Joint2 game](controller_game.py) and [the upstream critic](https://github.com/HyperGAN/particle-sliders/blob/97ce31edef25a4f62a53ad5494fbf7e6a103d6c9/packages/particle-sliders-core/src/particle_sliders/joint2.py) |
 | How are frozen teacher states checked? | [Setup and controls](controller_job.py) and [gradient checks](check_controller.py) |
 | How was the winner selected? | [Experiment plan](controller_trial.py), [training loop](train_controller.py) and [validation](score_controller.py) |
-| What changes at inference? | [Full PLoRA](../../mini/plora.py), [Attention-only PLoRA](../../mini/attention_only.py) and [adaptive fallback](../../mini/adaptive.py) |
+| What changes at inference? | [Full PLoRA](../../mini/plora.py), [standard PEFT LoRA](../../mini/standard_lora.py) and [adaptive fallback](../../mini/adaptive.py) |
 
 We screened three feedback designs for 112 updates and continued the validation winner to update 896. The optimizer schedule had a 6,000-update horizon. **896** is the number of updates the released checkpoint actually received. The [configuration](../../mini/two_pass.json), [learning curves](../../mini/evaluation/two_pass/curves-896.csv) and [strength grid](../../mini/evaluation/two_pass/validation_grid.csv) record that distinction.
 
@@ -50,4 +52,4 @@ The original drivers resume from a sequence of recorded experiments. They requir
 
 - The [toy experiment](../toy-deloop/run_toy.py) uses direct PyTorch distillation at one exit. It checks the original harness on a tiny random model.
 - The [early paired GAN experiment](../../PROBLEM.md) shows how a better hidden-state match could still leave a large answer gap. Files beginning with `empf_` support historical runs.
-- The [single-predictor study](https://huggingface.co/ntc-ai/deloop-inkling-mini/blob/a37ca1eb96de1507c30e77ee5cc56578279790a8/EXPERIMENT.md) compared 896 and 1,792 updates. The [two-pass addendum](https://huggingface.co/ntc-ai/deloop-inkling-mini/blob/a37ca1eb96de1507c30e77ee5cc56578279790a8/ADDENDUM.md) documents the transition to two independent predictors.
+- The [single-predictor study](https://huggingface.co/ntc-ai/deloop-inkling-mini/blob/d19e2152e5a942b18d7852948385e4629b8169bc/EXPERIMENT.md) compared 896 and 1,792 updates. The [two-pass addendum](https://huggingface.co/ntc-ai/deloop-inkling-mini/blob/d19e2152e5a942b18d7852948385e4629b8169bc/ADDENDUM.md) documents the transition to two independent predictors.

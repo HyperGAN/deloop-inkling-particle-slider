@@ -1,0 +1,33 @@
+{
+  "checkpoint_sha256": "90a82959f446f03806a981f920f457fa1e3e5f2507dd9598ba4a622b3674982f",
+  "plora_sha256": "d80314164a06c85f2d1c562ef00bbd92d1ce077c0f365c8fe2fc93fa8d946ccd",
+  "matching_tensors": 272,
+  "different_tensors": 0,
+  "checks": {
+    "full-plora-1": {
+      "panel": "pooled",
+      "strengths": [
+        0.5
+      ],
+      "correct": 772,
+      "items": 942,
+      "different_answers": 0,
+      "different_option_scores": 0,
+      "option_scores": 3768,
+      "option_scores_sha256": "476d15741141b0631d74c1a6d13be96313959477df9fcf2f6e45bf64e994a489"
+    },
+    "full-plora-late": {
+      "panel": "pooled",
+      "strengths": [
+        0.0,
+        0.75
+      ],
+      "correct": 860,
+      "items": 942,
+      "different_answers": 0,
+      "different_option_scores": 0,
+      "option_scores": 3768,
+      "option_scores_sha256": "7c53a0ba69129428549119614235bfe25259dd50562c29053d1b0ea5a4bb740b"
+    }
+  }
+}

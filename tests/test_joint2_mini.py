@@ -57,12 +57,31 @@ def package(tmp_path, monkeypatch):
 
 def test_demo_defaults_and_invalid_settings(package):
     parse = package.deloop.parse
+    for flag, strength in [
+        ("--original", 0.0),
+        ("--plora", 0.5),
+        ("--attention-only", 0.5),
+        ("--lora", 1.0),
+    ]:
+        for n in range(1, 4):
+            assert parse([flag, "--passes", str(n)]).strengths == (strength,) * n
+    assert parse(["--lora"]).strengths == (1.0,)
+    assert parse(["--lora", "--passes", "2"]).strengths == (1.0, 1.0)
+    assert parse(["--passes", "3", "--lora", "example"]).strengths == (1.0, 1.0, 1.0)
+    with pytest.raises(SystemExit):
+        parse(["--lora", "--adaptive", "20"])
+    with pytest.raises(SystemExit):
+        parse(["--lora", "--strengths", "1"])
     assert parse([]).strengths == (0.5,)
     assert parse(["--passes", "2"]).strengths == (0.0, 0.75)
     assert parse(["--passes", "3"]).strengths == (0.0, 0.0, 0.0)
     assert parse(["--adaptive", "20"]).adaptive == 20
     assert parse(["--strengths", "0", "0.75", "0"]).strengths == (0.0, 0.75, 0.0)
     for bad in (
+        ["--plora", "--lora"],
+        ["--plora", "--adaptive", "20"],
+        ["--original", "--plora"],
+        ["--original", "--strengths", "0"],
         ["--strengths", "nan"],
         ["--strengths", "inf"],
         ["--strengths", "-1"],
@@ -150,3 +169,25 @@ def test_missing_predictors_and_interruption(package):
     assert not any(
         m._forward_hooks or m._forward_pre_hooks for m in model.model.modules()
     )
+
+
+def test_demo_original_runs_with_no_particle_package(package, monkeypatch, capsys):
+    runner = package.deloop
+    monkeypatch.setitem(sys.modules, "plora", None)
+    monkeypatch.setitem(sys.modules, "standard_lora", None)
+    monkeypatch.setattr(sys, "argv", ["deloop.py", "--original", "--passes", "2"])
+    base = SimpleNamespace(
+        model=SimpleNamespace(config=SimpleNamespace(loop_num_passes=3))
+    )
+    monkeypatch.setattr(runner.ink, "load_base", lambda *_: (base, None), raising=False)
+    monkeypatch.setattr(runner.ink, "LETTERS", "ABCD", raising=False)
+
+    def fake_answer(model, *_):
+        assert model is base and model.model.config.loop_num_passes == 2
+        return "B", [0, 1, 0, 0]
+
+    monkeypatch.setattr(runner.ink, "answer", fake_answer, raising=False)
+    runner.main()
+    result = capsys.readouterr().out
+    assert "Original" in result and "B. A thermometer" in result
+    assert base.model.config.loop_num_passes == 3

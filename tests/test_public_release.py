@@ -26,12 +26,11 @@ def table(path, heading):
 @pytest.mark.parametrize(
     "panel,name,size", [("pooled", "ARC-Challenge", 942), ("easy", "ARC-Easy", 256)]
 )
-def test_main_tables_match_frozen_scores(panel, name, size):
+def test_feedback_tables_match_frozen_scores(panel, name, size):
     heading = f"{name} · {size}"
-    overview = table(ROOT / "README.md", heading)
-    results = table(ROOT / "docs/results.md", heading)
-    assert overview[0] == results[0] == [heading, *LABELS]
-    assert len(overview) == len(results) == 5
+    results = table(ROOT / "docs/feedback.md", heading)
+    assert results[0] == [heading, *LABELS]
+    assert len(results) == 5
     scores = SCORES["panels"][panel]
     for i, label in enumerate(("1 pass", "2 passes", "3 passes")):
         keys = [SCORES["columns"][mode][i] for mode in COLUMNS]
@@ -39,13 +38,10 @@ def test_main_tables_match_frozen_scores(panel, name, size):
         assert all(scores[key]["n"] == size for key in keys)
         assert scores[keys[1]]["strengths"] == scores[keys[2]]["strengths"]
         assert scores[keys[0]]["strengths"] == [0.0] * (i + 1)
-        percentages = [label]
         counts = [label]
         for n in hits:
             emphasis = "**" if n == max(hits) else ""
-            percentages.append(f"{emphasis}{n / size:.1%}{emphasis}")
             counts.append(f"{emphasis}{n} / {size}{emphasis}")
-        assert overview[i + 2] == percentages
         assert results[i + 2] == counts
 
 
@@ -54,16 +50,16 @@ def test_labels_point_to_the_correct_frozen_answers():
     assert SCORES["columns"] == {
         "original": ["native-one", "native-two", "native-three"],
         "attention-only": ["q-o-1", "q-o-2", "q-o-3"],
-        "full-plora": ["distilled", "two", "three-half"],
+        "full-plora": ["plora-one", "two", "three-half"],
     }
-    legend = table(MINI / "evaluation/README.md", "README column")[2:]
+    legend = table(MINI / "evaluation/README.md", "Archived setting")[2:]
     for (label, *ids), mode, name in zip(legend, COLUMNS, LABELS, strict=True):
         assert label == name
         assert [k.strip("`") for k in ids] == SCORES["columns"][mode]
 
 
 def test_gain_and_loss_counts_match_the_report():
-    changes = table(ROOT / "docs/results.md", "Questions")[2:]
+    changes = table(ROOT / "docs/feedback.md", "Questions")[2:]
     assert len(changes) == 6
     for row in changes:
         name, depth, fixed, lost, net, points = row
@@ -100,6 +96,17 @@ def test_bundled_release_files_are_intact():
     assert len(hashes) == len(entries)
     assert {p.name for p in MINI.glob("*.py")} <= hashes.keys()
     assert "evaluation/passes/scores.json" in hashes
+    assert {
+        "evaluation/standard_lora/" + name
+        for name in (
+            "calibration_ids.json",
+            "distillation.json",
+            "scores.json",
+            "pooled.csv",
+            "easy.csv",
+            "validation.csv",
+        )
+    } <= hashes.keys()
     assert "plora.json" in hashes
     for path, expected in hashes.items():
         assert (MINI / path).resolve().is_relative_to(MINI)

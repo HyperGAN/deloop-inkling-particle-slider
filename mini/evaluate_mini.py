@@ -1,4 +1,4 @@
-"""Check the published predictions or replay one setting on a CUDA GPU."""
+"""Archived PLoRA schedules and fallback. See compare_passes.py for standard LoRA."""
 
 import argparse
 import csv
@@ -17,7 +17,7 @@ EASY_SHA = "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177"
 CUTS = {20: 4.249967575073242, 30: 5.299924850463867}
 SCHEDULES = {
     "native-one": [0],
-    "distilled": [0.5],
+    "plora-one": [0.5],
     "native-two": [0, 0],
     "two": [0, 0.75],
     "native-three": [0, 0, 0],
@@ -30,10 +30,10 @@ SCHEDULES = {
     "three-strong": [0.75, 0.75, 0.75],
     "three-unit-last": [0, 0, 1],
 }
-# User-facing names for the full adapter. Preserve the original CSV and hash keys.
+# User-facing names for the full adapter. Resolve them to the columns in this archive.
 FULL_MODES = {
-    "full-plora-1": "distilled",
-    "full-plora-2": "two",
+    "full-plora-1": "plora-one",
+    "full-plora-late": "two",
     "full-plora-3": "three-half",
 }
 MODE_NAMES = {v: k for k, v in FULL_MODES.items()}
@@ -234,9 +234,11 @@ def main():
     )
     p.add_argument(
         "--mode",
-        type=lambda mode: MODE_NAMES.get(mode, mode),
+        type=lambda mode: MODE_NAMES.get(
+            "two" if mode == "full-plora-2" else mode, mode
+        ),
         choices=MODES,
-        help="Full PLoRA by default, with one pass on Challenge or two on Easy",
+        help="PLoRA only. One pass on Challenge or a scheduled second pass on Easy by default",
     )
     p.add_argument("--base", type=Path)
     p.add_argument("--device", default="cuda:0")
@@ -259,8 +261,12 @@ def main():
     if args.audit:
         audit(args.panel, rows, table, cases)
         return
-    mode = args.mode or ("full-plora-2" if args.panel == "easy" else "full-plora-1")
+    mode = args.mode or ("full-plora-late" if args.panel == "easy" else "full-plora-1")
     args.mode = FULL_MODES.get(mode, mode)
+    if args.mode == "two":
+        print(
+            "Archived two-pass PLoRA uses strengths 0 then 0.75. For fixed strength 0.5, run compare_passes.py --model full-plora --passes 2."
+        )
     if args.mode not in table:
         p.error(
             "Available settings for this panel include "

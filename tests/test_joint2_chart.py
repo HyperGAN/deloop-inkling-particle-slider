@@ -149,7 +149,7 @@ def comparison(monkeypatch):
         "native-one": [0],
         "native-two": [0, 0],
         "native-three": [0, 0, 0],
-        "distilled": [0.5],
+        "plora-one": [0.5],
         "two": [0, 0.75],
         "three-half": [0.5] * 3,
     }
@@ -158,11 +158,11 @@ def comparison(monkeypatch):
         "evaluate_mini",
         SimpleNamespace(ev=SimpleNamespace(check=check), SCHEDULES=schedules),
     )
-    monkeypatch.delitem(sys.modules, "compare_passes", raising=False)
+    monkeypatch.delitem(sys.modules, "compare_feedback", raising=False)
     try:
-        yield import_module("compare_passes")
+        yield import_module("compare_feedback")
     finally:
-        sys.modules.pop("compare_passes", None)
+        sys.modules.pop("compare_feedback", None)
 
 
 @pytest.mark.parametrize(
@@ -171,8 +171,6 @@ def comparison(monkeypatch):
         ("original", "original"),
         ("attention-only", "attention-only"),
         ("full-plora", "full-plora"),
-        ("plora", "attention-only"),
-        ("distilled", "full-plora"),
     ],
 )
 def test_cli_selects_the_named_intervention(
@@ -187,16 +185,12 @@ def test_cli_selects_the_named_intervention(
         monkeypatch.setattr(
             sys,
             "argv",
-            ["compare_passes.py", "--model", requested, "--passes", str(depth)],
+            ["compare_feedback.py", "--model", requested, "--passes", str(depth)],
         )
         tool.main()
         args = run.call_args.args[0]
         assert args.model == resolved and args.passes == depth
-        notice = capsys.readouterr().err
-        if requested != resolved:
-            assert tool.DISPLAY[resolved] in notice and f"--model {resolved}" in notice
-        else:
-            assert notice == ""
+        assert capsys.readouterr().err == ""
         original, full, attention = Mock(), Mock(), Mock(STRENGTHS=schedules)
         model, weights = object(), object()
         tool.context(original, full, attention, model, weights, args.model, depth)

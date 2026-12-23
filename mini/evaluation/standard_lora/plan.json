@@ -1,0 +1,87 @@
+{
+  "purpose": "Measure the transfer of the full one-pass PLoRA at strength 0.5 into one standard PEFT LoRA.",
+  "base_sha256": "88e78b0126722a99dcecf26dd7b6cf242860d415f4f74b651e57b18d6abf3b88",
+  "parent": "a37ca1eb96de1507c30e77ee5cc56578279790a8",
+  "adapter_sha256": "d80314164a06c85f2d1c562ef00bbd92d1ce077c0f365c8fe2fc93fa8d946ccd",
+  "source": "HyperGAN/particle-sliders@d1fa0e279c994fff4e25a474d5ebd49af0eff2a6",
+  "calibration": {
+    "questions": 896,
+    "rows_per_call": 16,
+    "label_free": true,
+    "selection": "None. Every original training prompt in order.",
+    "ridge_fraction": 0.01,
+    "projection_rank": 16,
+    "plora_strength": 0.5
+  },
+  "primary": {
+    "original": [
+      [
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "full-plora": [
+      [
+        0.5
+      ],
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5,
+        0.5
+      ]
+    ],
+    "distilled-lora": [
+      [
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "secondary": {
+    "description": "Prior scheduled two-pass setting and corresponding PEFT scaling.",
+    "full-plora": [
+      0,
+      0.75
+    ],
+    "distilled-lora": [
+      0,
+      1.5
+    ]
+  },
+  "acceptance": {
+    "role": "Reference transfer check at one pass. No tuning or retroactive choice.",
+    "split": "ARC-Challenge validation 247",
+    "tolerance": 0.25,
+    "measure": "absolute difference of net correct relative to original, divided by absolute PLoRA net correct",
+    "native": 63,
+    "plora": 201,
+    "translation": "Text-Vibe uses a style judge. For ARC use the actual one-letter score on the source validation prompts."
+  },
+  "tests": {
+    "pooled": 942,
+    "easy": 256,
+    "reuse": "Frozen base and PLoRA predictions and hashes where available. Score on identical test cases. Save every prediction for each new arm before scoring it.",
+    "no_selection": "No choice or adaptation on test questions."
+  },
+  "implementation": "Standard LoRA inference uses actual PEFT with PLoRA unloaded and no predicted feedback at any pass. Original Inkling provides its own feedback on repeats."
+}
